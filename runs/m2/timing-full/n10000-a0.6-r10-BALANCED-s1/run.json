@@ -1,0 +1,1 @@
+{"args":"cell --products 10000 --alpha 0.6 --rate 10 --mix BALANCED --seed 1 --warmup 20000 --measured 200000 --budgets 1500,500,5000 --out runs/m2/timing-full/n10000-a0.6-r10-BALANCED-s1","commit":"cbf6f06","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1200,"finishedAt":"2026-12-22T09:10:03.106929800Z","wallSeconds":266.9}
