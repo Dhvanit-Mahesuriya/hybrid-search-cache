@@ -43,7 +43,7 @@ Code commit for everything below: `cbf6f06`. Tests: runs/m2/review-tests.txt (93
   - medians, not means; no cache as the baseline when no TTL qualifies;
   - a missing, duplicated, mixed-version, uncommitted or short run;
   - an exact strategy returning a stale result; runs of other cells being ignored.
-- I added two no-verdict conditions you did not list, both stated in D9: a run with other settings than D9, and an exact strategy returning a stale result. Tell me if you want either removed.
+- I added two no-verdict conditions you did not list, both stated in D9: a run with other settings than D9, and an exact strategy returning a stale result. The student approved keeping both (2026-12-22).
 
 ## 4. Reporting
 - **(a) Searches by cause.** Each row now has `searches_noCache`, `searches_first`, `searches_evicted`, `searches_expired`, `searches_cleared`, `searches_invalidated` and `searches_refill`. Tests check that they add up to `listSearches`.

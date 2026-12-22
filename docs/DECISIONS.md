@@ -151,7 +151,7 @@ Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessar
 - **Winning cell.** A cell wins if C1 and C2 both hold. Equality counts as meeting a limit. All comparisons use exact integer arithmetic.
 - **Order of the verdict.** 0 winning cells at either size → no-go. Otherwise, 1 to 3 at either size → stop and discuss. Otherwise → go. Before this, D9 gave two answers for a case like 0 at one size and 2 at the other; it is no-go.
 - **No verdict** if any of the 80 decision runs (8 cells × 2 sizes × 5 seeds) is missing or duplicated, or if the runs come from different commits or from an uncommitted version.
-  - Two further no-verdict conditions, added by me (Claude) for the same reason, i.e. the data would not be what D9 describes:
+  - Two further no-verdict conditions, proposed by Claude and approved by the student on 2026-12-22, for the same reason (the data would not be what D9 describes):
     - a run with other settings than D9 (warm-up 20,000, measured 200,000, 5,000 queries);
     - an exact strategy (no cache, clear-all, delete-affected, repair) returning a stale result, which would be a simulator bug.
   - Runs of other cells (stress tests) are ignored by the decision.
