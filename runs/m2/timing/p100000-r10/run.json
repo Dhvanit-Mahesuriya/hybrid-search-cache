@@ -1,0 +1,1 @@
+{"args":"cell --products 100000 --alpha 0.9 --rate 10 --mix BALANCED --seed 1 --warmup 2000 --measured 20000 --budgets 1500,500,5000 --out D:/Projects/Project-1/hybrid-cache/runs/m2/timing/p100000-r10","commit":"145322a-dirty","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":3072,"finishedAt":"2026-12-22T06:53:24.875734600Z","wallSeconds":539.1}

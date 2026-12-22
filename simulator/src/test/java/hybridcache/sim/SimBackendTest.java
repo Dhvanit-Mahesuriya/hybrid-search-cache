@@ -59,4 +59,22 @@ class SimBackendTest {
         backend.apply(c);
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> backend.apply(c));
     }
+
+    /** The primitive reject test must agree with RANK_ORDER, including ties, -0.0 and equal IDs. */
+    @Test
+    void ranksAfterMatchesRankOrder() {
+        double[] scores = {-1.5, -0.0, 0.0, 1e-300, 0.25, 0.25 + Math.ulp(0.25), 3};
+        long[] ids = {-5, 0, 7, 8, Long.MAX_VALUE};
+        for (double s1 : scores) {
+            for (long i1 : ids) {
+                for (double s2 : scores) {
+                    for (long i2 : ids) {
+                        ScoredId worst = new ScoredId(i2, s2);
+                        boolean expected = ScoredId.RANK_ORDER.compare(new ScoredId(i1, s1), worst) > 0;
+                        assertEquals(expected, SimBackend.ranksAfter(s1, i1, worst), s1 + "/" + i1 + " vs " + worst);
+                    }
+                }
+            }
+        }
+    }
 }

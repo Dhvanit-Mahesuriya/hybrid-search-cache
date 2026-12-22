@@ -40,6 +40,12 @@ public final class Main {
                 lines.forEach(System.out::println);
             }
             case "cell" -> runCell(opt, params, out);
+            case "bench" -> {
+                String line = BackendBench.run(Integer.parseInt(opt.get("products")),
+                        Integer.parseInt(opt.getOrDefault("searches", "2000")), params);
+                Files.writeString(out.resolve("bench-" + opt.get("products") + ".json"), line + System.lineSeparator());
+                System.out.println(line);
+            }
             default -> throw new IllegalArgumentException("unknown command " + args[0]);
         }
         double seconds = (System.nanoTime() - started) / 1e9;

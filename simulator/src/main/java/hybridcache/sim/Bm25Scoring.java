@@ -5,6 +5,7 @@ import hybridcache.core.Product;
 import hybridcache.core.Query;
 import hybridcache.core.Scoring;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -22,6 +23,7 @@ final class Bm25Scoring implements Scoring {
     private final long documentCount;
     private final double averageLength;
     private final Map<String, Integer> documentFrequency = new HashMap<>();
+    private final Map<String, Double> idfCache = new HashMap<>(); // same values as idf(), computed once per term
 
     Bm25Scoring(Collection<Product> startingCatalogue) {
         long totalLength = 0;
@@ -47,17 +49,45 @@ final class Bm25Scoring implements Scoring {
     }
 
     private OptionalDouble bm25(Query query, Product product) {
-        double lengthNorm = K1 * (1 - B + B * product.length() / averageLength);
+        String[] terms = sortedTerms(query);
+        double score = textScore(terms, idfs(terms), product.termCounts(), product.length());
+        return Double.isNaN(score) ? OptionalDouble.empty() : OptionalDouble.of(score);
+    }
+
+    /**
+     * Query terms in sorted order. Query keeps its terms in a Set whose iteration order changes between JVM runs,
+     * and floating-point addition depends on order. Sorting makes every rerun of a seed give identical scores.
+     */
+    static String[] sortedTerms(Query query) {
+        String[] terms = query.terms().toArray(String[]::new);
+        Arrays.sort(terms);
+        return terms;
+    }
+
+    double[] idfs(String[] terms) {
+        double[] out = new double[terms.length];
+        for (int i = 0; i < terms.length; i++) {
+            out[i] = idfCache.computeIfAbsent(terms[i], this::idf);
+        }
+        return out;
+    }
+
+    /**
+     * BM25 of one product; NaN if it shares no term with the query. The only BM25 arithmetic in the simulator:
+     * the scoring interface and SimBackend's text search both call it, so their scores are identical.
+     */
+    double textScore(String[] sortedTerms, double[] idfs, Map<String, Integer> termCounts, int length) {
+        double lengthNorm = K1 * (1 - B + B * length / averageLength);
         double sum = 0;
         boolean matched = false;
-        for (String term : query.terms()) {
-            Integer tf = product.termCounts().get(term);
+        for (int i = 0; i < sortedTerms.length; i++) {
+            Integer tf = termCounts.get(sortedTerms[i]);
             if (tf != null) {
                 matched = true;
-                sum += idf(term) * tf * (K1 + 1) / (tf + lengthNorm);
+                sum += idfs[i] * tf * (K1 + 1) / (tf + lengthNorm);
             }
         }
-        return matched ? OptionalDouble.of(sum) : OptionalDouble.empty();
+        return matched ? sum : Double.NaN;
     }
 
     static double dot(float[] a, float[] b) {
