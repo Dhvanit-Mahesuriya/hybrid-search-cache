@@ -1,0 +1,4 @@
+# gradlew is a POSIX shell script: CRLF breaks it on Linux CI.
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary

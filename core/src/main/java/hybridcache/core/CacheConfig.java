@@ -7,23 +7,27 @@ package hybridcache.core;
  * @param rrfK    the RRF constant, 60 in the brief
  */
 public record CacheConfig(int topK, int depthL, int spareR, int rrfK, RefillPolicy refillPolicy) {
-    /** Bound on L and on R, so that D + 1 always fits in an int. */
-    public static final int MAX_LIST_SIZE = 100_000;
+    /** Bound on L and on R. Keeps D + 1 far from int overflow. */
+    public static final int MAX_LIST_SIZE = 10_000;
     /**
-     * Exact RRF comparison multiplies values up to about 2 * (rrfK + L)^3 in a long.
-     * Below this bound that product stays under Long.MAX_VALUE (overflow starts near 1.66 million).
+     * Bound on the RRF constant. Exact RRF comparison multiplies values up to about 2 * (rrfK + L)^3
+     * in a long; with both bounds that is below 3e12, far under Long.MAX_VALUE.
      */
-    public static final int MAX_RRF_K_PLUS_L = 1_000_000;
+    public static final int MAX_RRF_K = 1_000;
 
     public CacheConfig {
-        if (topK < 1 || depthL < topK || spareR < 0 || rrfK < 0) {
-            throw new IllegalArgumentException("need 1 <= K <= L, R >= 0, rrfK >= 0");
+        if (topK < 1 || depthL < topK) {
+            throw new IllegalArgumentException("need 1 <= K <= L, got K=" + topK + " L=" + depthL);
         }
-        if (depthL > MAX_LIST_SIZE || spareR > MAX_LIST_SIZE) {
-            throw new IllegalArgumentException("L and R must be at most " + MAX_LIST_SIZE);
+        if (depthL > MAX_LIST_SIZE || spareR < 0 || spareR > MAX_LIST_SIZE) {
+            throw new IllegalArgumentException("need L <= " + MAX_LIST_SIZE + " and 0 <= R <= " + MAX_LIST_SIZE
+                    + ", got L=" + depthL + " R=" + spareR);
         }
-        if ((long) rrfK + depthL >= MAX_RRF_K_PLUS_L) {
-            throw new IllegalArgumentException("rrfK + L must be below " + MAX_RRF_K_PLUS_L);
+        if (rrfK < 0 || rrfK > MAX_RRF_K) {
+            throw new IllegalArgumentException("need 0 <= rrfK <= " + MAX_RRF_K + ", got " + rrfK);
+        }
+        if (refillPolicy == null) {
+            throw new IllegalArgumentException("refillPolicy is required");
         }
     }
 

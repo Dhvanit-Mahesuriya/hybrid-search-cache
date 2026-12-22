@@ -13,12 +13,15 @@ import java.util.OptionalDouble;
 import java.util.Random;
 import java.util.Set;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Written by the adversarial review at the end of M1 (an independent subagent tried to break the claim).
+ * bug_* tests: defects it confirmed. They now expect a clear IllegalArgumentException for the bad input.
  * probe_* tests tried to break the claim and pass. gap_* tests pin behaviour outside the M1 claim.
- * The three defects it confirmed are kept as regression tests in RegressionCasesTest.
  */
 class AdversarialTest {
 
@@ -65,6 +68,49 @@ class AdversarialTest {
 
     private static Query q(String key, Filter f) {
         return new Query(key, Set.of("x"), new float[0], f);
+    }
+
+    // ---------------------------------------------------------------- confirmed bugs, now rejected inputs
+
+    /**
+     * Found by the review: CacheConfig accepted any rrfK, and rrfK = 2,000,000 overflowed the exact
+     * RRF comparison inside get(). rrfK is now limited to CacheConfig.MAX_RRF_K.
+     */
+    @Test
+    void bug_largeRrfKOverflowsExactComparison() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new CacheConfig(2, 2, 0, 2_000_000, RefillPolicy.LAZY));
+        assertTrue(e.getMessage().contains("rrfK"), e.getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> new CacheConfig(2, 2, 0, CacheConfig.MAX_RRF_K + 1, RefillPolicy.LAZY));
+        assertDoesNotThrow(() -> new CacheConfig(2, 2, 0, CacheConfig.MAX_RRF_K, RefillPolicy.LAZY));
+    }
+
+    /**
+     * Found by the review: L + R near Integer.MAX_VALUE overflowed capacityD() + 1 on the first miss.
+     * L and R are now limited to CacheConfig.MAX_LIST_SIZE each.
+     */
+    @Test
+    void bug_capacityOverflowCrashesOnFirstMiss() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new CacheConfig(1, 1, Integer.MAX_VALUE - 1, 60, RefillPolicy.LAZY));
+        assertTrue(e.getMessage().contains("R="), e.getMessage());
+        assertThrows(IllegalArgumentException.class,
+                () -> new CacheConfig(1, CacheConfig.MAX_LIST_SIZE + 1, 0, 60, RefillPolicy.LAZY));
+        assertDoesNotThrow(() -> new CacheConfig(1, CacheConfig.MAX_LIST_SIZE, CacheConfig.MAX_LIST_SIZE, 60,
+                RefillPolicy.LAZY));
+    }
+
+    /**
+     * Found by the review: Filter(-2, ...) meant "category -2" to the core but "any" to the checker.
+     * Categories below -1 are now rejected.
+     */
+    @Test
+    void bug_negativeCategoryOtherThanMinusOne_coreAndOracleDisagree() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new Filter(-2, Long.MIN_VALUE, Long.MAX_VALUE));
+        assertTrue(e.getMessage().contains("category"), e.getMessage());
+        assertDoesNotThrow(() -> new Filter(Filter.ANY_CATEGORY, 0, 10));
     }
 
     // ---------------------------------------------------------------- probes (expected to pass)

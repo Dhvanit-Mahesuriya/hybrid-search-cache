@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Seeded random operations, checked against brute force after every operation.
  * 300 seeds x 250 operations per refill policy = 150,000 operations in total.
- * A failure message starts with "seed=". Keep that seed in RegressionCasesTest.
+ * A failure message starts with "seed=". Keep that case as a permanent test (RegressionCasesTest).
  */
 class RandomOpsTest {
     static final int SEEDS = 300;

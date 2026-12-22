@@ -46,7 +46,7 @@ If the list is shorter than `L` and not exhausted, this does not hold. That is e
 
 ## Exact RRF
 - `rrf(d) = sum of 1 / (rrfK + rank)`. Two different rank pairs can give the same value: (80, 3) and (30, 24) both give 29/1260. Their `double` sums differ in the last bit, which would order the tie by rounding noise instead of by product ID.
-- The core therefore keeps RRF as a fraction (`RrfScore`) and compares by cross-multiplying `long` values with `Math.multiplyExact`, which throws on overflow. With two lists, the denominator is at most `(rrfK + L)^2`. Overflow needs `L` near a million, far beyond this project's settings.
+- The core therefore keeps RRF as a fraction (`RrfScore`) and compares by cross-multiplying `long` values with `Math.multiplyExact`, which throws on overflow. With two lists, the denominator is at most `(rrfK + L)^2`. A comparison multiplies values up to about `2 × (rrfK + L)^3`. `CacheConfig` limits `L` to 10,000 and `rrfK` to 1,000, so this stays below 3e12, far inside a `long` (D11).
 - The checker uses its own `BigInteger` fractions, so a bug in `RrfScore` cannot hide in both.
 
 ## Scores
@@ -60,21 +60,47 @@ If the list is shorter than `L` and not exhausted, this does not hold. That is e
 4. **Same scoring path.** The cache and the backend call the same `Scoring`. With Lucene in M3 this must stay true.
 
 ## Evidence (M1)
-- Golden test from the brief (`GoldenExampleTest`), both on fusion alone and through the cache.
-- One unit test per rule (`RankedListTest`, `RepairingCacheTest`, `RrfTest`), including the 29/1260 tie.
-- `RandomOpsTest`: 300 seeds × 250 operations × 2 refill policies = 150,000 operations. After each operation, the invariant is checked for every entry. Each read is compared with brute force. The test uses small vocabularies, 2-dimensional integer vectors, tiny price ranges, filters that match nothing, and `L` 1–5, `R` 0–3, `rrfK` ∈ {0, 1, 60}.
-- `RepairProperties`: jqwik generates the operation lists (300 tries), so a failure shrinks to a short case.
-- **Mutation check:** six deliberate bugs were injected one at a time. The random tests caught each one:
+Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
+
+- **Golden test** from the brief (`GoldenExampleTest`), both on fusion alone and through the cache.
+- **One unit test per rule** (`RankedListTest`, `RepairingCacheTest`, `RrfTest`), including the 29/1260 tie.
+- **`RandomOpsTest` (small and dense).**
+  - 300 seeds × 250 operations × 2 refill policies = 150,000 operations.
+  - After each operation, the invariant is checked for every entry, and each read is compared with brute force.
+  - Settings: small vocabularies, 2-dimensional integer vectors, tiny price ranges, filters that match nothing, `L` 1–5, `R` 0–3, `rrfK` ∈ {0, 1, 60}.
+  - It makes ties and empty lists common. But the catalogue holds only about 9 live products, so only about 9% of lists have a floor (external review). That is why the next test exists.
+- **`LargeRandomOpsTest` (production-sized).**
+  - Setup: one fixed seed, about 2,000 products, `K = 10`, `L = 100`, `R = 50`, 50,000 changes for each refill policy.
+  - Change mix: 30% insert, 30% delete, 25% price, 15% text and vector.
+  - Product IDs are random, so new products do not always lose ties.
+  - Every read (25,000 per policy) is compared with brute force. The full invariant is checked on every entry every 250 changes.
+  - It prints and asserts the share of non-exhausted lists (at least 50%; about 94% measured) and that refills happen.
+  - Refills are few here (9 per policy). With `R = 50` and balanced inserts and deletes, lists rarely fall below `L`. The refill path is exercised mainly by `RandomOpsTest` (971 lazy and 1,794 eager refills).
+- **Tightness after a build.** After every miss, `RandomOpsTest` checks that `floor` and `exhausted` are exactly what a fresh search implies. Without this check, a bug that only loses information (a floor set too high, `exhausted` never set) keeps reads correct but adds refills. That would distort the M2 search counts.
+- **Exact ties end to end.** The exact-tie case is too rare for the random tests. `RrfTest` covers it on fusion alone. `RepairingCacheTest.exactRrfTieThroughTheCache` covers it through the cache (`L = 80`). With RRF summed as doubles, that test fails (mutation checked).
+- **Mutation check.** Six deliberate bugs were injected one at a time, and the random tests caught each one:
   1. Rejecting the floor key
   2. Keeping `exhausted` after overflow
   3. Breaking RRF ties by the higher ID
   4. Never refilling
   5. No duplicate check
   6. Skipping any product already present
-- The exact-tie case is too rare for the random test, because ranks stay small. `RrfTest` covers it on fusion alone. `RepairingCacheTest.exactRrfTieThroughTheCache` covers it through the cache (L = 80). With RRF summed as doubles, that test fails. This mutation was checked.
-- After every miss, the random test also checks that `floor` and `exhausted` are exactly what a fresh search implies. Without this check, a bug that only loses information (a floor set too high, `exhausted` never set) keeps reads correct but adds refills. That would distort the M2 search counts.
-- **Adversarial review (independent subagent, given the brief and the code but not these conclusions):**
-  - It found no sequence that breaks the claim.
-  - It confirmed 3 defects, all from configuration or input values that were accepted but not handled: a huge `rrfK`, a huge `L + R`, and a category below -1. All are now rejected (D11) and kept in `RegressionCasesTest`.
-  - Its probes stay in `AdversarialTest`. They cover reused product IDs, deletes of unknown IDs, -0.0 scores, old changes replayed to both the catalogue and the cache, and an update at exactly `L` entries. The random part runs 400 seeds × 300 operations × 2 policies.
-  - The concerns it raised outside the claim are in DECISIONS D8 and D12.
+- **No property-testing library.** jqwik was removed because it prints a notice asking AI agents not to use it (D2). The seeded random tests remain. A failure prints its seed, and the case is kept as a permanent test.
+
+## Reviews of M1
+**Adversarial review (an independent subagent, given the brief and the code but not these conclusions):**
+- It found no sequence of operations that breaks the claim.
+- It confirmed 3 defects, all from inputs that were accepted but not handled:
+  - `rrfK = 2,000,000` overflowed the exact comparison.
+  - `L + R` near `Integer.MAX_VALUE` overflowed `D + 1`.
+  - Category -2 meant "category -2" to the core but "any" to the checker.
+- Inputs are now validated (D11): `L, R <= 10,000`, `rrfK <= 1,000`, category `>= -1`. The `bug_*` tests in `AdversarialTest` expect a clear `IllegalArgumentException`.
+- Its probes stay in `AdversarialTest`: reused product IDs, deletes of unknown IDs, -0.0 scores, old changes replayed to both the catalogue and the cache, and an update at exactly `L` entries. The random part runs 400 seeds × 300 operations × 2 policies.
+- The concerns it raised outside the claim are in DECISIONS D8 (a refill can mix states when the backend is ahead of the cache) and D12 (trusted cache key, `apply` not atomic if scoring throws, vectors not copied, late `seq` values).
+
+**External review (the student):**
+- It judged the repair logic correct.
+- It found that `RandomOpsTest` alone rarely exercises non-exhausted lists. `LargeRandomOpsTest` was added for this.
+- It required the input limits above.
+- It asked for jqwik to be removed.
+- It asked for the M2 workload clarifications now in D9 (query length, BM25 with frozen statistics, random IDs, the text–vector cluster link and a top-100 overlap check).

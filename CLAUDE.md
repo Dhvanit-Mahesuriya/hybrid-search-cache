@@ -8,7 +8,7 @@ M1: repair core (in-memory lists, exact RRF, repair rules, brute-force checker).
 ## Build
 - JDK 25 (Temurin). Gradle 9.9.4 through the wrapper.
 - `./gradlew test` runs every test. `./gradlew :core:test --tests '*Golden*'` runs one class.
-- Random tests print `seed=` on failure. Copy the seed into `RegressionCasesTest`.
+- Random tests print `seed=` on failure. Add a test that reruns that seed to `RegressionCasesTest` (create the class on the first failure).
 
 ## Invariants (see docs/CORRECTNESS.md)
 - A list contains every live product that passes the filters, matches, and ranks at or above `floor`.

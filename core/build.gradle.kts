@@ -9,13 +9,9 @@ java {
     }
 }
 
-// JUnit 5.14 is used instead of JUnit 6 because jqwik 1.10.2 runs on JUnit Platform 1.14 (see docs/DECISIONS.md).
-val junitVersion = "5.14.4"
-
 dependencies {
-    testImplementation(platform("org.junit:junit-bom:$junitVersion"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("net.jqwik:jqwik:1.10.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -24,9 +20,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.test {
-    useJUnitPlatform {
-        includeEngines("junit-jupiter", "jqwik")
-    }
+    useJUnitPlatform()
+    maxHeapSize = "1g"
     testLogging {
         events("passed", "failed", "skipped")
         showStandardStreams = true

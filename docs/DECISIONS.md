@@ -6,10 +6,11 @@ Each entry gives the choice, the alternatives, and the reason. Dates are when th
 - Alternatives: the installed Java 23 (not LTS, out of support); Maven.
 - Reason: the brief asks for the current LTS. Approved by the student in M0.
 
-## D2. JUnit 5.14.4 instead of JUnit 6 — 2026-12-22
-- jqwik 1.10.2 (latest) depends on JUnit Platform 1.14.4. JUnit 6 uses Platform 6. Mixing both on one test classpath risks engine conflicts.
-- Alternative: drop jqwik and keep only seeded random tests. Rejected: jqwik shrinks a failing operation list to a small case, which is worth more than the newer JUnit.
-- Revisit when jqwik supports Platform 6.
+## D2. JUnit 6.1.3 with seeded random tests; no jqwik — 2026-12-22 (revised the same day)
+- First version: JUnit 5.14.4, because jqwik 1.10.2 needs JUnit Platform 1.14.
+- Revised after the M1 review: jqwik prints a notice addressed to AI agents asking them not to use it. We respect that and removed jqwik and its property test.
+- With jqwik gone, nothing holds the project on JUnit 5, so it now uses JUnit 6.1.3 (the latest stable release).
+- What we lose: automatic shrinking of a failing case. We keep the seeded random tests (`RandomOpsTest`, `LargeRandomOpsTest`, `AdversarialTest`). Each failure prints its seed, and the case is kept as a regression test.
 
 ## D3. The repair technique is known; we apply and evaluate it — 2026-12-22
 - Keeping spare entries below the top `k` and querying the base data again ("refill") only when the view drops below `k` comes from Yi, Yu, Yang, Xia and Chen, "Efficient Maintenance of Materialized Top-k Views", ICDE 2003. Baikousi and Vassiliadis (Distributed and Parallel Databases 27, 2010) extend it to high deletion rates and to many views.
@@ -68,8 +69,8 @@ Approved by the student on 2026-12-22. **Do not change after seeing results.**
 - Vectors: 64 dimensions from 50 clusters. Prices log-normal. 20 categories.
 - Scores are fixed within the run (one statistics epoch).
 - Queries: 5,000 distinct. 50% have a category filter. 30% have a price-range filter. Popularity is Zipf with α ∈ {0.6, 0.9, 1.2}.
-- Query length distribution: to be stated in the M2 report.
-- Correlation between text and vector rankings: to be measured and stated in the M2 report (the cluster structure creates some correlation).
+- Query length distribution: see the clarifications below.
+- Correlation between text and vector rankings: see the clarifications below (cluster link, top-100 overlap).
 - Change rate: {1, 10, 100} changes per 1,000 requests.
 - Change mix (insert / delete / price / text):
   - Balanced: 25 / 25 / 40 / 10
@@ -95,15 +96,38 @@ Approved by the student on 2026-12-22. **Do not change after seeing results.**
 ### Note on the 30% figure
 Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessary query evaluations by up to 30% compared with TTL. Our threshold was chosen independently. The match is a coincidence.
 
+### Clarifications of 2026-12-22 (requested in the M1 review)
+**No M2 code and no M2 results exist yet.** These clarifications fill gaps in the workload above. Where they conflict with it, they replace it. They do not change the strategies, the counting, the conditions or the decision rule.
+
+1. **Query length.** A query has 1, 2, 3 or 4 terms, with probability 20%, 35%, 30% and 15%. This replaces "to be stated in the M2 report".
+2. **Text scoring is BM25 with frozen statistics, not a shared-term count.**
+   - Parameters: k1 = 1.2, b = 0.75, idf = ln(1 + (N − df + 0.5) / (df + 0.5)).
+   - N, the average document length and every term's df are computed once from the starting catalogue and then frozen for the whole run (one epoch). A term absent at the start has df = 0, where the formula is still defined.
+   - Product text length: log-normal with median 12 tokens, clipped to 3–60. Tokens are drawn with replacement, so term frequency varies.
+   - This replaces "8 terms per product".
+   - **Tie rate:** report, for each list kind, the share of adjacent pairs among the first D entries that have equal scores. Report it per catalogue size, before any strategy comparison.
+3. **Product IDs are assigned uniformly at random** from a large range, without repeats. A new product therefore does not always lose score ties to older products.
+4. **Link between text and vectors.**
+   - There are 50 topic clusters. Each has a centroid vector (random unit vector, 64 dimensions) and a topic vocabulary of 40 terms. The 2,000 terms are split evenly, 40 per cluster.
+   - A product belongs to one cluster, chosen uniformly.
+     - Each of its tokens comes from its cluster's topic vocabulary with probability 0.6 (Zipf s = 1.0 within the topic), or otherwise from the global Zipf over all 2,000 terms.
+     - Its vector is its centroid plus Gaussian noise (σ = 0.5 per dimension), normalized to unit length. Vector score is cosine similarity.
+   - A query belongs to one cluster, chosen uniformly.
+     - Its terms are drawn the same way as product tokens.
+     - With probability 0.8, its vector is drawn around the same cluster's centroid (same σ). Otherwise it is drawn around a different, uniformly chosen cluster's centroid.
+   - **Overlap check:** before comparing any strategies, measure and report the top-100 overlap of the two lists (|text top 100 ∩ vector top 100| / 100) over all queries, per catalogue size: mean, median and 10th and 90th percentiles.
+   - These parameters are fixed now. They will not be changed after seeing strategy results.
+
 ## D10. Adaptive spare entries (Yi et al., Section 7): proposed for M6, not in M1 — 2026-12-22
 - Yi et al. adjust `k_max` at runtime. They aim the refill interval at the observed ratio of refill cost to update cost (α = 2, β = γ = 0.5).
 - Proposal: if M2 says go, add "adaptive R per entry" as one more M6 ablation next to fixed R = 0, 10, 50, 100. It is a few dozen lines of code, and per-entry adaptation could save memory on rarely changed queries. Needs the student's approval.
 
-## D11. Configuration bounds — 2026-12-22
-- `L` and `R` are each at most 100,000, so `D + 1` fits in an `int`.
-- `rrfK + L` is below 1,000,000, so the exact RRF comparison (up to about `2 × (rrfK + L)^3`) fits in a `long`.
-- A filter category is `>= 0` or `-1` (any).
-- Found by the adversarial review: each value used to be accepted and then crashed or disagreed with the checker. Kept in `RegressionCasesTest`.
+## D11. Input bounds — 2026-12-22 (limits set by the M1 review)
+- `L` and `R` are each at most 10,000. `rrfK` is at most 1,000.
+- With these limits, the exact RRF comparison (up to about `2 × (rrfK + L)^3`, below 3e12) stays far inside a `long`, and `D + 1` cannot overflow an `int`.
+- A filter category must be `>= 0`, or `-1` for any category.
+- Bad values throw `IllegalArgumentException` with a message that names the value.
+- Found by the adversarial review: each value used to be accepted and then crashed, or disagreed with the checker. The `bug_*` tests in `AdversarialTest` now expect the exception.
 - Alternative: `BigInteger` fractions in the core. Rejected: slower on every fusion, for settings nobody needs.
 
 ## D12. Known limits of the M1 core (accepted for now) — 2026-12-22
