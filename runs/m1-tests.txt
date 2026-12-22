@@ -1,0 +1,54 @@
+# M1 test run, 2026-12-22T06:09:37Z
+# JDK: openjdk version "25.0.5.1" 2026-11-17 LTS
+# Hardware: 13th Gen Intel Core i7-1360P, 16 logical CPUs, 16 GB RAM, Windows 11
+# Command: ./gradlew clean test --rerun
+AdversarialTest > gap_lazyRefillWhileBackendAheadBreaksSeqPromise() PASSED
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [1] LAZY PASSED
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [2] EAGER PASSED
+AdversarialTest > probe_changesForUnknownProducts() PASSED
+AdversarialTest > probe_floorProductDeletedAndReinserted() PASSED
+AdversarialTest > probe_updateAtExactlyLDoesNotRefillBetweenDeleteAndInsert() PASSED
+AdversarialTest > probe_negativeZeroTiesWithZero() PASSED
+GoldenExampleTest > fuseFlipsOrderWithoutTheNewProduct() PASSED
+GoldenExampleTest > repairingCacheFollowsTheFlip() PASSED
+    RandomOpsTest policy=LAZY seeds=1..300 ops=75000 readsCompared=20591 listSearches=4571 refills=971 mismatches=0
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+    RandomOpsTest policy=EAGER seeds=1..300 ops=75000 readsCompared=20591 listSearches=5394 refills=1794 mismatches=0
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+RankedListTest > tieWithFloorScoreUsesProductId() PASSED
+RankedListTest > offerBelowFloorIsIgnored() PASSED
+RankedListTest > offerAboveFloorIsAdded() PASSED
+RankedListTest > offerBelowLastOfFullExhaustedListLeavesEntriesButEndsExhaustion() PASSED
+RankedListTest > offerIntoExhaustedListIsAlwaysAdded() PASSED
+RankedListTest > overflowDropsLastAndSetsFloor() PASSED
+RankedListTest > removeKeepsFloor() PASSED
+RankedListTest > needsRefillOnlyWhenShortAndNotExhausted() PASSED
+RankedListTest > reinsertAtFloorKeyIsAdded() PASSED
+RankedListTest > buildWithAtMostDMatchesIsExhausted() PASSED
+RankedListTest > emptyBuildIsExhausted() PASSED
+RankedListTest > findReturnsStoredEntry() PASSED
+RankedListTest > buildWithMoreThanDMatchesKeepsDAndSetsFloor() PASSED
+RegressionCasesTest > depthAndSpareAreBounded() PASSED
+RegressionCasesTest > rrfConstantPlusDepthIsBounded() PASSED
+RegressionCasesTest > categoryBelowMinusOneIsRejected() PASSED
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [1] LAZY PASSED
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [2] EAGER PASSED
+RepairingCacheTest > filterMatchingNothingStaysEmptyWithoutSearching() PASSED
+RepairingCacheTest > missCostsTwoListSearchesAndHitCostsNone() PASSED
+RepairingCacheTest > changesKeepApplyingToAShortList() PASSED
+RepairingCacheTest > lazyRefillWaitsForReadAndSearchesOnlyTheShortList() PASSED
+RepairingCacheTest > duplicateChangeIsIgnored() PASSED
+RepairingCacheTest > eagerRefillSearchesImmediately() PASSED
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [1] LAZY PASSED
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [2] EAGER PASSED
+RepairingCacheTest > emptyCatalogThenInsert() PASSED
+RepairingCacheTest > priceChangeMovesProductOutOfAndIntoFilter() PASSED
+RrfTest > productInBothListsBeatsOneInOnlyOne() PASSED
+RrfTest > onlyTheFirstLEntriesCount() PASSED
+RrfTest > exactTieIsBrokenByLowerProductId() PASSED
+RrfTest > equalFractionsCompareEqualEvenThoughDoublesDiffer() PASSED
+RrfTest > emptyListsGiveEmptyResult() PASSED
+    tries = 300                   | # of calls to property
+    checks = 300                  | # of not rejected calls
+RepairProperties > repairedResultsEqualFreshSearch PASSED
+BUILD SUCCESSFUL in 22s
