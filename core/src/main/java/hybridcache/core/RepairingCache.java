@@ -1,5 +1,6 @@
 package hybridcache.core;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -54,8 +55,13 @@ public final class RepairingCache {
         return entry.topK();
     }
 
-    /** Applies one change to every cached entry. A change already applied to an entry is skipped. */
-    public void apply(Change change) {
+    /**
+     * Applies one change to every cached entry. A change already applied to an entry is skipped.
+     * Returns the entries whose lists changed (repaired, or refilled under EAGER), so a caller can re-measure
+     * only those.
+     */
+    public List<CacheEntry> apply(Change change) {
+        List<CacheEntry> changedEntries = new ArrayList<>();
         for (CacheEntry entry : entries.values()) {
             if (change.seq() <= entry.lastAppliedSeq()) {
                 continue;
@@ -70,9 +76,13 @@ public final class RepairingCache {
             }
             // Checked only after the whole change, so an update (delete + insert) never refills in between.
             if (config.refillPolicy() == RefillPolicy.EAGER) {
-                refillShortLists(entry);
+                changed |= refillShortLists(entry);
+            }
+            if (changed) {
+                changedEntries.add(entry);
             }
         }
+        return changedEntries;
     }
 
     /** Returns true if the list's entries changed. */
@@ -101,13 +111,17 @@ public final class RepairingCache {
         return score.isPresent() ? Optional.of(new ScoredId(product.id(), score.getAsDouble())) : Optional.empty();
     }
 
-    private void refillShortLists(CacheEntry entry) {
+    /** Returns true if a list was refilled. */
+    private boolean refillShortLists(CacheEntry entry) {
+        boolean refilled = false;
         for (ListKind kind : ListKind.values()) {
             if (entry.list(kind).needsRefill(config.depthL())) {
                 refills++;
                 entry.setList(kind, search(entry.query(), kind));
+                refilled = true;
             }
         }
+        return refilled;
     }
 
     private RankedList search(Query query, ListKind kind) {

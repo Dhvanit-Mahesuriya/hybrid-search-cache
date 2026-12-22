@@ -19,5 +19,8 @@ interface Strategy {
 
     long accountedBytes();
 
+    /** List-searches so far, split by cause, indexed by SearchCause.ordinal(). The parts sum to listSearches(). */
+    long[] searchesByCause();
+
     int entries();
 }

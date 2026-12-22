@@ -12,6 +12,7 @@ import java.util.List;
 final class NoCache implements Strategy {
     private final SimParams params;
     private final CountingBackend backend;
+    private final long[] causes = new long[SearchCause.values().length];
 
     NoCache(SimParams params, SearchBackend backend) {
         this.params = params;
@@ -31,7 +32,13 @@ final class NoCache implements Strategy {
 
     @Override
     public List<Long> read(Query query, long now) {
+        causes[SearchCause.NO_CACHE.ordinal()] += 2;
         return searchAndFuse(params, backend, query);
+    }
+
+    @Override
+    public long[] searchesByCause() {
+        return causes.clone();
     }
 
     @Override

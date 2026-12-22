@@ -8,6 +8,8 @@ package hybridcache.sim;
 record StrategyResult(
         String strategy,
         long budgetBytes,
+        boolean budgetIndependent,
+        long[] searchesByCause,
         long reads,
         long staleReads,
         long hits,
@@ -40,16 +42,24 @@ record StrategyResult(
         return endEntries == 0 ? 0 : (double) endBytes / endEntries;
     }
 
+    long searches(SearchCause cause) {
+        return searchesByCause[cause.ordinal()];
+    }
+
     String toJson() {
+        StringBuilder causes = new StringBuilder();
+        for (SearchCause c : SearchCause.values()) {
+            causes.append(",\"searches_").append(c.jsonName()).append("\":").append(searches(c));
+        }
         return String.format(java.util.Locale.ROOT,
-                "{\"strategy\":\"%s\",\"budgetBytes\":%d,\"reads\":%d,\"staleReads\":%d,\"staleRate\":%.6f,"
+                "{\"strategy\":\"%s\",\"budgetIndependent\":%b,\"budgetBytes\":%d,\"reads\":%d,\"staleReads\":%d,\"staleRate\":%.6f,"
                         + "\"hits\":%d,\"hitRatio\":%.6f,\"listSearches\":%d,\"listSearchesPer1000\":%.3f,"
                         + "\"changes\":%d,\"readNanosMean\":%.1f,\"readP50\":%d,\"readP95\":%d,\"readP99\":%d,"
                         + "\"changeNanosMean\":%.1f,\"changeP50\":%d,\"changeP95\":%d,\"changeP99\":%d,"
-                        + "\"endEntries\":%d,\"endBytes\":%d,\"bytesPerEntry\":%.1f}",
-                strategy, budgetBytes, reads, staleReads, staleRate(), hits, hitRatio(), listSearches,
+                        + "\"endEntries\":%d,\"endBytes\":%d,\"bytesPerEntry\":%.1f%s}",
+                strategy, budgetIndependent, budgetBytes, reads, staleReads, staleRate(), hits, hitRatio(), listSearches,
                 listSearchesPer1000(), changes, mean(readNanosTotal, reads), readP50, readP95, readP99,
-                mean(changeNanosTotal, changes), changeP50, changeP95, changeP99, endEntries, endBytes, bytesPerEntry());
+                mean(changeNanosTotal, changes), changeP50, changeP95, changeP99, endEntries, endBytes, bytesPerEntry(), causes);
     }
 
     private static double mean(long total, long n) {

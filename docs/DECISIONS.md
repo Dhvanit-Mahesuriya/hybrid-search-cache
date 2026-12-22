@@ -140,6 +140,22 @@ Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessar
 13. **Change arrivals:** before each request, a change happens with probability rate / 1,000 (Bernoulli). Each change's type follows the mix.
     - Reason: changes arrive at random times, not on a fixed beat. A fixed beat could line up with TTL expiry times.
 
+### Third clarification of 2026-12-22: how the decision is computed (requested in the Stage A review)
+**Context.** Seven small trial runs existed when this was written (Stage A, runs/m2/timing and runs/m2/timing-parallel). They used α = 0.9 only and a tenth of the full length, and no comparison was drawn from them. **No threshold changes:** 1% stale rate, 30% fewer searches, 4 of 8 cells, both sizes, median of 5 seeds all stay as written above. This clarification removes ambiguity only. The program is `Decision.java` (`decide` command).
+
+- **Medians over the 5 seeds.** For each cell and each TTL value, take the median stale rate and the median list-searches over the seeds.
+- **Qualifying TTL.** A TTL value qualifies if its median stale rate is at most 1% (equal to 1% qualifies).
+- **Best TTL.** The qualifying TTL value with the lowest median list-searches; on a tie, the smaller TTL. If no TTL qualifies, C1 compares with no cache.
+- **C1.** Median repair searches ≤ 0.70 × the best TTL's median searches.
+- **C2.** Median repair searches ≤ 0.70 × delete-affected's median searches. Repair and delete-affected use the main budget (1,500 full entries).
+- **Winning cell.** A cell wins if C1 and C2 both hold. Equality counts as meeting a limit. All comparisons use exact integer arithmetic.
+- **Order of the verdict.** 0 winning cells at either size → no-go. Otherwise, 1 to 3 at either size → stop and discuss. Otherwise → go. Before this, D9 gave two answers for a case like 0 at one size and 2 at the other; it is no-go.
+- **No verdict** if any of the 80 decision runs (8 cells × 2 sizes × 5 seeds) is missing or duplicated, or if the runs come from different commits or from an uncommitted version.
+  - Two further no-verdict conditions, added by me (Claude) for the same reason, i.e. the data would not be what D9 describes:
+    - a run with other settings than D9 (warm-up 20,000, measured 200,000, 5,000 queries);
+    - an exact strategy (no cache, clear-all, delete-affected, repair) returning a stale result, which would be a simulator bug.
+  - Runs of other cells (stress tests) are ignored by the decision.
+
 ## D10. Adaptive spare entries (Yi et al., Section 7): proposed for M6, not in M1 — 2026-12-22
 - Yi et al. adjust `k_max` at runtime. They aim the refill interval at the observed ratio of refill cost to update cost (α = 2, β = γ = 0.5).
 - Proposal: if M2 says go, add "adaptive R per entry" as one more M6 ablation next to fixed R = 0, 10, 50, 100. It is a few dozen lines of code, and per-entry adaptation could save memory on rarely changed queries. Needs the student's approval.
@@ -166,8 +182,36 @@ These choices were made while building Stage A, before any comparison. None of t
 - **Latency histogram.** 32 buckets per power of two. A percentile reports its bucket's upper edge, so it is never below the true value and at most 1/32 above it.
 - **Hit.** A read that sent no search to the backend.
 - **TTL in logical time.** An entry created at request t serves requests t to t + T − 1. TTL = 1 never serves a hit.
-- **Delete-affected detail.** A list is invalid after a change if the product was in its first L entries with another score or no longer matches, or if a new match ranks above the L-th entry, or if the list held every match and a new match appears. An invalid list holds nothing until the next read searches it again (cost 1, searching L + 1 to know whether more matches exist).
+- **Delete-affected detail.** A list is invalid after a change if the product was in its first L entries with another score or no longer matches, or if a new match ranks above the L-th entry, or if the list holds fewer than L entries (it held every match) and a new match appears. A list holding exactly L entries is full: a new match that ranks after its L-th entry leaves the first L unchanged and invalidates nothing (D9). *(Wording corrected on 2026-12-22: it said "held every match", which also covered a list of exactly L matches. The code always followed D9; the reference comparison found the wording.)* An invalid list holds nothing until the next read searches it again (cost 1, searching L + 1 to know whether more matches exist).
 - **Memory model (logical bytes, `MemoryModel.java`).** Entry overhead 48; key 8; term 4 each; vector 4 per float; filter 20; result ID 8 each; list entry 16; list header 24 per list; timestamp 8; sequence number 8. The M2 matcher scans every entry on a change and keeps no index, so the index costs 0 bytes. A full repair entry (3 terms, 64 floats, K = 10, two lists of D = 150) is 5,280 bytes. The main budget is 1,500 × 5,280 = 7,920,000 bytes; sensitivity budgets 2,640,000 and 26,400,000.
 - **LRU.** Reads make an entry most recent. A size change after a product change does not. The entry being read is evicted last, and only if it alone exceeds the budget.
 - **Deterministic BM25.** `Query` keeps terms in a `Set` whose order changes between JVM runs, and floating-point addition depends on order. BM25 adds terms in sorted order, so a seed gives identical scores in every run. Found while profiling, before any comparison.
 - **Speed-ups that change no result.** The backend uses flat arrays, an early reject before the heap, and four vector sums at a time, each still added in index order. It also caches idf and uses one BM25 function for both paths. Checks: `SimBackendTest` compares every search with the brute-force oracle across thousands of changes. Three timing cells were run before and after the speed-ups; all 24 non-timing fields of all 58 strategy rows were identical (runs/m2/timing vs runs/m2/timing-parallel).
+
+### D13 details for an independent reimplementation — 2026-12-22 (added after the Stage A review, before any comparison)
+These state what the Stage A code already does, so a second implementation can be written from the documents alone.
+
+- **Events and time.** The workload is a list of events: a read of a query, or a change (insert/update as one upsert, or a delete). Reads are numbered 0, 1, 2, … including warm-up; this number is the logical time `now` passed to TTL. Changes do not advance `now`.
+- **Warm-up.** The first W reads are warm-up. Measurement starts at read number W. Changes that come after read W − 1 but before read W are not measured. List-search counts start from zero at read W (searches made earlier are not counted). With W = 0, measurement starts before the first event, so every change is measured.
+- **Fresh result and stale.** For each read, the fresh result is the top K of RRF over the first L entries of the exact text and vector lists of the live catalogue (ties as in CORRECTNESS.md). A strategy's answer is stale if it is not exactly equal (same IDs, same order).
+- **Hit.** A measured read during which the strategy sent no search.
+- **No cache.** Each read: one text search and one vector search of depth L. 2 searches.
+- **TTL(T).** Stores the fused top K with its creation time c. A read at `now` is a hit if an entry exists and `now − c < T`. Otherwise: search both lists at depth L (2 searches), fuse, store with c = `now` (replacing any old entry). Changes are ignored. Bytes: `ttlEntry(number of result IDs)`.
+- **Clear-all.** Stores the fused top K. A read of a stored query is a hit. A miss searches both lists at depth L (2 searches). Any change removes every entry. Bytes: `clearAllEntry(number of result IDs)`.
+- **Delete-affected.** Per list, stores the first min(L, matches) entries of a search of depth L + 1, plus whether that search returned at most L entries ("held every match"). A miss searches both lists (2 searches). A read of a stored query re-searches each invalid list (1 search each), searches nothing else, and fuses again if any list was re-searched. Invalidation rule: as written in D13 above; an invalid list holds 0 entries until searched. Bytes: `listEntry(query, number of IDs of the last fused result, text entries held, vector entries held)`, re-measured after every read and after every change that invalidates a list.
+- **Repair.** The M1 `RepairingCache` with lazy refill (rules in CORRECTNESS.md), capacity D = L + R per list, searches of depth D + 1. A miss costs 2 searches, a refill 1. Bytes: `listEntry(query, number of IDs of the last fused result, text list size, vector list size)`, re-measured after reads and after changes.
+- **Memory constants.** As listed in D13 above. `ttlEntry(n) = 48 + 8 + 8n + 8`; `clearAllEntry(n) = 48 + 8 + 8n`; `listEntry = 48 + 8 + 4·terms + 4·vector length + 20 + 8·resultIds + 2·24 + 16·(text entries + vector entries) + 8`. Budget for b full entries = b × 5,280 bytes.
+- **LRU.** One budget per strategy instance. A read makes its entry most recently used (a new entry is added as most recent). A size change caused by a product change keeps the entry's recency. After a read, while total bytes exceed the budget, evict least recently used entries other than the one just read; evict that one only if it alone exceeds the budget. After a change (repair), evict least recently used entries until the total fits. An evicted entry is gone; the next read of it is a miss.
+
+### D13 changes after the Stage A review — 2026-12-22 (no D9 rule changes)
+- **TTL and clear-all run once per cell**, under the smallest budget, and the row stands for every budget (`budgetIndependent: true`). They hold at most one entry per query: 5,000 × 144 bytes = 720,000 bytes, below the smallest budget (2,640,000). If one ever evicts, the run stops.
+- **Kept backend results survive harmless changes.** A kept list is dropped only if the change can alter it: the product was in the list and now no longer matches or has another score; or it was not in the list, now matches, and either the list held every match or the product ranks above the last kept entry.
+- **Every 100th read**, both kept lists of the query are compared with a full search of the same depth; a difference stops the run. `checkSearches` counts these searches.
+- **Searches by cause** (reporting only): no cache, first request, evicted, expired, cleared, invalidated, refill. They add up to the list-search count (tested).
+- **Repair re-measures only entries whose lists changed.** `RepairingCache.apply` now returns those entries. A result's size changes only on reads, which re-measure anyway.
+- **Checks of these changes.**
+  - The 4 saved trial cells were rerun. All 7 counts of all 58 old rows are identical (runs/m2/trial-v2 against runs/m2/timing-parallel).
+  - The 100k cell needed 8,299 full searches instead of 34,372.
+- **Independent reference.** `RefSimulation` (test code) was written by a separate agent from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares every count over 3 mixes × 2 budgets × R ∈ {0, 5, 50}. R = 0 triggers 37–116 refills.
+  - The comparison found one wrong sentence in D13 (corrected above, marked). The code was right.
+- **Planted bugs.** `simulator/mutations.py` plants 21 bugs one at a time; all 21 make a test fail (runs/m2/mutations.txt).

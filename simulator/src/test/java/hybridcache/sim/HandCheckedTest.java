@@ -160,4 +160,42 @@ class HandCheckedTest {
     private static Map<String, StrategyResult> byName(List<StrategyResult> results) {
         return results.stream().collect(java.util.stream.Collectors.toMap(StrategyResult::strategy, x -> x));
     }
+
+    /** A TTL or clear-all instance that stands for every budget must stop the run if it ever evicts. */
+    @Test
+    void budgetIndependentStrategiesStopOnEviction() {
+        Query q1 = ScriptedWorld.query("q1");
+        Query q2 = ScriptedWorld.query("q2");
+        ScriptedWorld w = new ScriptedWorld().add(1, 2.0, 2).add(2, 1.0, 1).read(q1).read(q2);
+        long oneEntry = MemoryModel.ttlEntry(2);
+        for (boolean ttl : new boolean[]{true, false}) {
+            SimBackend backend = w.backend(P);
+            Strategy strategy = ttl ? new TtlCache(P, 100, backend, oneEntry, true)
+                    : new ClearAllCache(P, backend, oneEntry, true);
+            org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> Simulation.run(backend, P,
+                    List.of(new Simulation.Entrant(strategy, oneEntry, true)), w.events.iterator(), 0), strategy.name());
+        }
+    }
+
+    /** Causes on the scripted case of staleRateHitsAndSearches. */
+    @Test
+    void searchesByCause() {
+        Query q = ScriptedWorld.query("q");
+        ScriptedWorld w = new ScriptedWorld().add(1, 2.0, 2).add(2, 1.0, 1)
+                .read(q).delete(1).read(q).read(q).read(q);
+        SimBackend backend = w.backend(P);
+        List<Simulation.Entrant> lineUp = List.of(
+                new Simulation.Entrant(new TtlCache(P, 3, backend, BIG), BIG),
+                new Simulation.Entrant(new ClearAllCache(P, backend, BIG), BIG),
+                new Simulation.Entrant(new DeleteAffectedCache(P, w.scoring, backend, BIG), BIG),
+                new Simulation.Entrant(new NoCache(P, backend), 0));
+        Map<String, StrategyResult> r = byName(Simulation.run(backend, P, lineUp, w.events.iterator(), 0));
+        assertEquals(2, r.get("ttl-3").searches(SearchCause.FIRST));
+        assertEquals(2, r.get("ttl-3").searches(SearchCause.EXPIRED));
+        assertEquals(2, r.get("clear-all").searches(SearchCause.FIRST));
+        assertEquals(2, r.get("clear-all").searches(SearchCause.CLEARED));
+        assertEquals(2, r.get("delete-affected").searches(SearchCause.FIRST));
+        assertEquals(2, r.get("delete-affected").searches(SearchCause.INVALIDATED));
+        assertEquals(8, r.get("no-cache").searches(SearchCause.NO_CACHE));
+    }
 }

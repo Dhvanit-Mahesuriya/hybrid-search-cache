@@ -40,6 +40,22 @@ public final class Main {
                 lines.forEach(System.out::println);
             }
             case "cell" -> runCell(opt, params, out);
+            case "batch" -> {
+                if (!"decision".equals(opt.get("plan"))) {
+                    throw new IllegalArgumentException("--plan decision is the only plan");
+                }
+                String[] shard = opt.getOrDefault("shard", "0/1").split("/");
+                Batch.run(Batch.decisionPlan(), out, Integer.parseInt(shard[0]), Integer.parseInt(shard[1]),
+                        "true".equals(opt.get("allow-dirty")), args);
+                return;
+            }
+            case "decide" -> {
+                Decision.Outcome o = Decision.decide(RunStore.load(Path.of(opt.get("runs"))));
+                String report = Decision.report(o);
+                Files.writeString(out.resolve("decision.md"), report);
+                System.out.print(report);
+                return;
+            }
             case "bench" -> {
                 String line = BackendBench.run(Integer.parseInt(opt.get("products")),
                         Integer.parseInt(opt.getOrDefault("searches", "2000")), params);
@@ -66,25 +82,8 @@ public final class Main {
         int measured = Integer.parseInt(opt.getOrDefault("measured", "200000"));
         int[] budgetEntries = Arrays.stream(opt.getOrDefault("budgets", "1500").split(","))
                 .mapToInt(Integer::parseInt).toArray();
-        long[] budgets = Arrays.stream(budgetEntries).mapToLong(b -> Strategies.budgetBytes(params, b)).toArray();
-
-        Workload workload = new Workload(config);
-        Bm25Scoring scoring = new Bm25Scoring(workload.startingCatalogue());
-        SimBackend backend = new SimBackend(scoring, workload.startingCatalogue(), params.capacityD() + 1);
-        List<Simulation.Entrant> lineUp = Strategies.lineUp(params, scoring, backend, budgets);
-        List<StrategyResult> results = Simulation.run(backend, params, lineUp, workload.events(warmup + measured), warmup);
-
-        String cell = String.format(Locale.ROOT,
-                "\"simulated\":true,\"products\":%d,\"queries\":%d,\"alpha\":%s,\"rate\":%d,\"mix\":\"%s\",\"seed\":%d,"
-                        + "\"warmup\":%d,\"measured\":%d,\"computedSearches\":%d,",
-                config.products(), config.queries(), config.zipfAlpha(), config.changesPer1000(), config.mix(),
-                config.seed(), warmup, measured, backend.computedSearches());
-        List<String> lines = new ArrayList<>();
-        for (StrategyResult r : results) {
-            long entries = r.budgetBytes() == 0 ? 0 : Math.round((double) r.budgetBytes() / Strategies.budgetBytes(params, 1));
-            lines.add("{" + cell + "\"budgetEntries\":" + entries + "," + r.toJson().substring(1));
-        }
-        Files.write(out.resolve("results.jsonl"), lines);
+        CellRunner.Output o = CellRunner.run(config, warmup, measured, budgetEntries, new String[]{"cell"});
+        Files.write(out.resolve("results.jsonl"), o.results());
     }
 
     private static Map<String, String> options(String[] args) {

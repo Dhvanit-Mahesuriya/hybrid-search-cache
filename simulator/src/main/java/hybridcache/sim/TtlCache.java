@@ -21,8 +21,19 @@ final class TtlCache implements Strategy {
     private final CountingBackend backend;
     private final LruBudget lru;
     private final Map<String, Entry> entries = new HashMap<>();
+    private final Map<String, SearchCause> gone = new HashMap<>();
+    private final long[] causes = new long[SearchCause.values().length];
+    private final boolean stopOnEviction;
 
     TtlCache(SimParams params, long ttl, SearchBackend backend, long budgetBytes) {
+        this(params, ttl, backend, budgetBytes, false);
+    }
+
+    /**
+     * With {@code stopOnEviction}, one instance stands for every budget (review item 1a): its largest possible
+     * size is below the smallest budget, so it never evicts. If it ever does, the run stops.
+     */
+    TtlCache(SimParams params, long ttl, SearchBackend backend, long budgetBytes, boolean stopOnEviction) {
         if (ttl < 1) {
             throw new IllegalArgumentException("ttl must be >= 1");
         }
@@ -30,6 +41,7 @@ final class TtlCache implements Strategy {
         this.ttl = ttl;
         this.backend = new CountingBackend(backend);
         this.lru = new LruBudget(budgetBytes);
+        this.stopOnEviction = stopOnEviction;
     }
 
     @Override
@@ -44,17 +56,30 @@ final class TtlCache implements Strategy {
             lru.touch(query.key());
             return e.topK();
         }
+        SearchCause cause = e != null ? SearchCause.EXPIRED : gone.getOrDefault(query.key(), SearchCause.FIRST);
+        causes[cause.ordinal()] += 2;
         List<Long> fresh = NoCache.searchAndFuse(params, backend, query);
         entries.put(query.key(), new Entry(fresh, now));
         lru.setSize(query.key(), MemoryModel.ttlEntry(fresh.size()));
         lru.touch(query.key());
-        lru.evictToFit(query.key()).forEach(entries::remove);
+        for (String key : lru.evictToFit(query.key())) {
+            if (stopOnEviction) {
+                throw new IllegalStateException(name() + " evicted " + key + ": it no longer stands for every budget");
+            }
+            entries.remove(key);
+            gone.put(key, SearchCause.EVICTED);
+        }
         return fresh;
     }
 
     @Override
     public void change(Change change) {
         // TTL ignores changes by design; results go stale until they expire.
+    }
+
+    @Override
+    public long[] searchesByCause() {
+        return causes.clone();
     }
 
     @Override

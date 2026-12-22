@@ -56,6 +56,8 @@ final class DeleteAffectedCache implements Strategy {
     private final CountingBackend backend;
     private final LruBudget lru;
     private final Map<String, Entry> entries = new HashMap<>();
+    private final Map<String, SearchCause> gone = new HashMap<>();
+    private final long[] causes = new long[SearchCause.values().length];
 
     DeleteAffectedCache(SimParams params, Scoring scoring, SearchBackend backend, long budgetBytes) {
         this.params = params;
@@ -72,7 +74,9 @@ final class DeleteAffectedCache implements Strategy {
     @Override
     public List<Long> read(Query query, long now) {
         Entry e = entries.get(query.key());
+        SearchCause cause = SearchCause.INVALIDATED;
         if (e == null) {
+            cause = gone.getOrDefault(query.key(), SearchCause.FIRST);
             e = new Entry(query);
             entries.put(query.key(), e);
         } else {
@@ -81,6 +85,7 @@ final class DeleteAffectedCache implements Strategy {
         for (ListKind kind : ListKind.values()) {
             StoredList list = e.lists.get(kind);
             if (list == null || !list.valid) {
+                causes[cause.ordinal()]++;
                 e.lists.put(kind, new StoredList(backend.search(query, kind, params.depthL() + 1), params.depthL()));
                 e.fused = false;
             }
@@ -91,7 +96,10 @@ final class DeleteAffectedCache implements Strategy {
             e.fused = true;
         }
         lru.setSize(query.key(), size(e));
-        lru.evictToFit(query.key()).forEach(entries::remove);
+        for (String key : lru.evictToFit(query.key())) {
+            entries.remove(key);
+            gone.put(key, SearchCause.EVICTED);
+        }
         return e.topK;
     }
 
@@ -148,6 +156,11 @@ final class DeleteAffectedCache implements Strategy {
     private long size(Entry e) {
         return MemoryModel.listEntry(e.query, e.topK.size(),
                 e.lists.get(ListKind.TEXT).entries.size(), e.lists.get(ListKind.VECTOR).entries.size());
+    }
+
+    @Override
+    public long[] searchesByCause() {
+        return causes.clone();
     }
 
     @Override

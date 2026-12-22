@@ -77,4 +77,50 @@ class SimBackendTest {
             }
         }
     }
+
+    /** A kept list that is no longer exact must be caught by the periodic full-search check. */
+    @Test
+    void fullSearchCheckCatchesAStaleKeptList() {
+        ScriptedWorld w = new ScriptedWorld().add(1, 2.0, 2).add(2, 1.0, 1);
+        SimBackend backend = w.backend(SimParams.DEFAULT);
+        Query q = ScriptedWorld.query("q");
+        backend.search(q, ListKind.TEXT, 10);
+        backend.checkAgainstFullSearch(q); // kept list is exact: no throw
+        backend.applyLeavingMemoStaleForTest(new Change.Delete(1, 1));
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> backend.checkAgainstFullSearch(q));
+    }
+
+    /**
+     * Kept lists survive changes that cannot alter them (review item 1b), and are dropped when they can.
+     * L-depth lists of 2 with products scored 3, 2, 1: the kept top 2 is [A, B] and does not hold every match.
+     */
+    @Test
+    void keptListsAreDroppedOnlyWhenAChangeCanAlterThem() {
+        ScriptedWorld w = new ScriptedWorld().add(1, 3.0, 3).add(2, 2.0, 2).add(3, 1.0, 1);
+        SimBackend backend = new SimBackend(w.scoring, w.start, 2);
+        Query q = ScriptedWorld.query("q");
+        backend.search(q, ListKind.TEXT, 2);
+        assertEquals(1, backend.computedSearches());
+
+        w.scoring.set(4, 0.5, 0.5); // new product below the last kept entry
+        backend.apply(new Change.Upsert(1, ScriptedWorld.product(4)));
+        backend.apply(new Change.Delete(2, 3)); // product outside the kept list
+        backend.apply(new Change.Upsert(3, ScriptedWorld.product(2))); // same scores: unchanged
+        backend.search(q, ListKind.TEXT, 2);
+        assertEquals(1, backend.computedSearches(), "none of these changes can alter the kept top 2");
+
+        w.scoring.set(5, 2.5, 2.5); // new product above the last kept entry
+        backend.apply(new Change.Upsert(4, ScriptedWorld.product(5)));
+        assertEquals(List.of(1L, 5L), SimBackend.ids(backend.search(q, ListKind.TEXT, 2)));
+        assertEquals(2, backend.computedSearches());
+
+        w.scoring.set(2, 2.0, 9); // only the vector score of a kept product changes
+        backend.apply(new Change.Upsert(5, ScriptedWorld.product(2)));
+        backend.search(q, ListKind.TEXT, 2);
+        assertEquals(2, backend.computedSearches(), "product 2 is outside the text top 2 and its text score is the same");
+
+        backend.apply(new Change.Delete(6, 1)); // a kept product is deleted
+        assertEquals(List.of(5L, 2L), SimBackend.ids(backend.search(q, ListKind.TEXT, 2)));
+        assertEquals(3, backend.computedSearches());
+    }
 }

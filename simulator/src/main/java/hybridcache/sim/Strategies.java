@@ -14,15 +14,20 @@ final class Strategies {
     private Strategies() {
     }
 
-    /** No cache once, then TTL sweep, clear-all, delete-affected and repair for each budget. */
+    /**
+     * No cache; the TTL sweep and clear-all once, under the smallest budget; then delete-affected and repair
+     * for each budget. TTL and clear-all store at most one small entry per query, so they stay below every
+     * budget; they stop the run if they ever evict (review of Stage A, item 1a).
+     */
     static List<Simulation.Entrant> lineUp(SimParams params, Scoring scoring, SearchBackend backend, long[] budgetsBytes) {
         List<Simulation.Entrant> out = new ArrayList<>();
         out.add(new Simulation.Entrant(new NoCache(params, backend), 0));
+        long smallest = java.util.Arrays.stream(budgetsBytes).min().orElseThrow();
+        for (long ttl : TTL_SWEEP) {
+            out.add(new Simulation.Entrant(new TtlCache(params, ttl, backend, smallest, true), smallest, true));
+        }
+        out.add(new Simulation.Entrant(new ClearAllCache(params, backend, smallest, true), smallest, true));
         for (long budget : budgetsBytes) {
-            for (long ttl : TTL_SWEEP) {
-                out.add(new Simulation.Entrant(new TtlCache(params, ttl, backend, budget), budget));
-            }
-            out.add(new Simulation.Entrant(new ClearAllCache(params, backend, budget), budget));
             out.add(new Simulation.Entrant(new DeleteAffectedCache(params, scoring, backend, budget), budget));
             out.add(new Simulation.Entrant(new RepairStrategy(params, scoring, backend, budget), budget));
         }

@@ -17,6 +17,8 @@ final class Simulation {
     private static final class Tracker {
         final Strategy strategy;
         final long budgetBytes;
+        final boolean budgetIndependent;
+        long[] causesAtStart = new long[SearchCause.values().length];
         final LatencyHistogram readTimes = new LatencyHistogram();
         final LatencyHistogram changeTimes = new LatencyHistogram();
         long reads;
@@ -25,23 +27,31 @@ final class Simulation {
         long changes;
         long searchesAtStart;
 
-        Tracker(Strategy strategy, long budgetBytes) {
+        Tracker(Strategy strategy, long budgetBytes, boolean budgetIndependent) {
             this.strategy = strategy;
             this.budgetBytes = budgetBytes;
+            this.budgetIndependent = budgetIndependent;
         }
     }
 
     private Simulation() {
     }
 
-    record Entrant(Strategy strategy, long budgetBytes) {
+    /** {@code budgetIndependent}: one instance stands for every budget (it can never fill the smallest). */
+    record Entrant(Strategy strategy, long budgetBytes, boolean budgetIndependent) {
+        Entrant(Strategy strategy, long budgetBytes) {
+            this(strategy, budgetBytes, false);
+        }
     }
+
+    /** Every this many reads, the kept lists of the query are checked against a full search. */
+    static final int CHECK_EVERY = 100;
 
     static List<StrategyResult> run(SimBackend backend, SimParams params, List<Entrant> entrants,
                                     Iterator<Event> events, long warmupReads) {
         List<Tracker> trackers = new ArrayList<>();
         for (Entrant e : entrants) {
-            trackers.add(new Tracker(e.strategy(), e.budgetBytes()));
+            trackers.add(new Tracker(e.strategy(), e.budgetBytes(), e.budgetIndependent()));
         }
         long readIndex = 0;
         boolean measuring = warmupReads == 0;
@@ -65,9 +75,13 @@ final class Simulation {
                         measuring = true;
                         for (Tracker t : trackers) {
                             t.searchesAtStart = t.strategy.listSearches();
+                            t.causesAtStart = t.strategy.searchesByCause();
                         }
                     }
                     Query q = r.query();
+                    if ((readIndex + 1) % CHECK_EVERY == 0) {
+                        backend.checkAgainstFullSearch(q);
+                    }
                     List<Long> fresh = backend.freshTopK(q, params.depthL(), params.topK(), params.rrfK());
                     for (Tracker t : trackers) {
                         long before = t.strategy.listSearches();
@@ -91,7 +105,11 @@ final class Simulation {
         }
         List<StrategyResult> results = new ArrayList<>();
         for (Tracker t : trackers) {
-            results.add(new StrategyResult(t.strategy.name(), t.budgetBytes, t.reads, t.stale, t.hits,
+            long[] causes = t.strategy.searchesByCause();
+            for (int i = 0; i < causes.length; i++) {
+                causes[i] -= t.causesAtStart[i];
+            }
+            results.add(new StrategyResult(t.strategy.name(), t.budgetBytes, t.budgetIndependent, causes, t.reads, t.stale, t.hits,
                     t.strategy.listSearches() - t.searchesAtStart, t.changes,
                     t.readTimes.sumNanos(), t.readTimes.percentile(0.50), t.readTimes.percentile(0.95),
                     t.readTimes.percentile(0.99),

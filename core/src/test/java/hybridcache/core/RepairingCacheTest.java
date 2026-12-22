@@ -220,4 +220,34 @@ class RepairingCacheTest {
         assertEquals(List.of(1L), f.cache.get(ANY));
         assertEquals(2, f.searches());
     }
+
+    /**
+     * apply reports exactly the entries whose lists changed, so a caller can re-measure only those.
+     * Query "cheap" sees only products priced at most 150; product 1 is cheap, product 2 is not.
+     */
+    @Test
+    void applyReportsOnlyEntriesWhoseListsChanged() {
+        Fixture f = new Fixture(2, 2, 1, RefillPolicy.LAZY).put(1, 1.0, 1, 100, 0).put(2, 2.0, 2, 200, 0);
+        Query all = new Query("all", Set.of("x"), new float[0], Filter.ANY);
+        Query cheap = new Query("cheap", Set.of("x"), new float[0], new Filter(Filter.ANY_CATEGORY, 0, 150));
+        f.cache.get(all);
+        f.cache.get(cheap);
+
+        f.scoring.set(3, 3.0, 3);
+        Change insertExpensive = new Change.Upsert(++f.seq, new Product(3, Set.of(), new float[0], 300, 0));
+        f.catalog.apply(insertExpensive);
+        assertEquals(List.of("all"), keys(f.cache.apply(insertExpensive)));
+
+        Change samePrice = new Change.Upsert(++f.seq, new Product(3, Set.of(), new float[0], 310, 0));
+        f.catalog.apply(samePrice);
+        assertEquals(List.of(), keys(f.cache.apply(samePrice)), "same scores, same filter membership: nothing changed");
+
+        Change deleteCheap = new Change.Delete(++f.seq, 1);
+        f.catalog.apply(deleteCheap);
+        assertEquals(List.of("all", "cheap"), keys(f.cache.apply(deleteCheap)));
+    }
+
+    private static List<String> keys(List<CacheEntry> entries) {
+        return entries.stream().map(e -> e.query().key()).sorted().toList();
+    }
 }

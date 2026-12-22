@@ -43,6 +43,15 @@ class NeverStaleTest {
                 assertTrue(r.endBytes() <= r.budgetBytes(), r.strategy() + " exceeds its budget");
             }
         }
+        for (StrategyResult r : results) {
+            long sum = 0;
+            for (SearchCause c : SearchCause.values()) {
+                sum += r.searches(c);
+            }
+            assertEquals(r.listSearches(), sum, r.strategy() + ": searches by cause must add up");
+            assertEquals(r.strategy().startsWith("ttl") || r.strategy().equals("clear-all"), r.budgetIndependent());
+        }
+        assertTrue(backend.checkSearches() > 0, "the periodic full-search check must run");
         StrategyResult repair = find(results, "repair");
         StrategyResult deleteAffected = find(results, "delete-affected");
         assertTrue(repair.endEntries() < 400 && repair.endEntries() > 0, "the budget must force eviction");

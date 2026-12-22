@@ -48,7 +48,8 @@ final class SimBackend implements SearchBackend {
     private final Map<String, Set<Long>> postings = new HashMap<>();
     private final Map<ListKind, Map<String, Memo>> memo = new EnumMap<>(ListKind.class);
     private long seq = 0;
-    private long computedSearches = 0;
+    private long computedSearches = 0; // full searches made to answer searches
+    private long checkSearches = 0; // full searches made only to check kept lists
 
     SimBackend(Scoring scoring, Collection<Product> startingCatalogue, int memoDepth) {
         this.scoring = scoring;
@@ -62,6 +63,16 @@ final class SimBackend implements SearchBackend {
     }
 
     void apply(Change change) {
+        applyToCatalogue(change);
+        updateMemo(change);
+    }
+
+    /** Test hook: changes the catalogue but leaves every kept result as it was, so a check must catch it. */
+    void applyLeavingMemoStaleForTest(Change change) {
+        applyToCatalogue(change);
+    }
+
+    private void applyToCatalogue(Change change) {
         if (change.seq() <= seq) {
             throw new IllegalStateException("change " + change.seq() + " after " + seq);
         }
@@ -73,11 +84,76 @@ final class SimBackend implements SearchBackend {
             case Change.Delete d -> removeIfPresent(d.productId());
         }
         seq = change.seq();
-        memo.values().forEach(Map::clear);
+    }
+
+    /**
+     * Drops a kept list only if the change can alter it (review of Stage A, item 1b):
+     * the product was in the list and now no longer matches or has another score; or it was not in the list,
+     * now matches, and either the list held every match or the product ranks above its last entry.
+     * Any other change leaves the list's top {@code depth} exactly as a new search would return it.
+     */
+    private void updateMemo(Change change) {
+        long id = switch (change) {
+            case Change.Upsert u -> u.product().id();
+            case Change.Delete d -> d.productId();
+        };
+        Product now = change instanceof Change.Upsert u ? u.product() : null;
+        for (ListKind kind : ListKind.values()) {
+            memo.get(kind).values().removeIf(m -> canAlter(m, kind, id, now));
+        }
+    }
+
+    private boolean canAlter(Memo m, ListKind kind, long id, Product now) {
+        ScoredId old = m.find(id);
+        ScoredId fresh = null;
+        if (now != null && m.query().filter().passes(now)) {
+            OptionalDouble score = scoring.score(kind, m.query(), now);
+            if (score.isPresent()) {
+                fresh = new ScoredId(id, score.getAsDouble());
+            }
+        }
+        if (old != null) {
+            return !old.equals(fresh);
+        }
+        if (fresh == null) {
+            return false;
+        }
+        return m.top().size() < m.depth() || !ranksAfter(fresh.score(), id, m.top().getLast());
+    }
+
+    /**
+     * Every 100th read the simulation calls this (review item 1c): both kept lists of the query are compared
+     * with a full search of the same depth. A difference means the memo rules are wrong; the run stops.
+     */
+    void checkAgainstFullSearch(Query query) {
+        for (ListKind kind : ListKind.values()) {
+            Memo m = memo.get(kind).get(query.key());
+            if (m == null) {
+                continue;
+            }
+            checkSearches++;
+            List<ScoredId> full = compute(query, kind, m.depth());
+            if (!full.equals(m.top())) {
+                throw new IllegalStateException("kept " + kind + " list of " + query.key()
+                        + " differs from a full search after change " + seq);
+            }
+        }
     }
 
     /** A result computed with limit {@code depth}: the first min(depth, matches) entries, exact. */
-    private record Memo(int depth, List<ScoredId> top) {
+    private record Memo(Query query, int depth, List<ScoredId> top, long[] ids) {
+        Memo(Query query, int depth, List<ScoredId> top) {
+            this(query, depth, top, top.stream().mapToLong(ScoredId::productId).toArray());
+        }
+
+        ScoredId find(long id) {
+            for (int i = 0; i < ids.length; i++) {
+                if (ids[i] == id) {
+                    return top.get(i);
+                }
+            }
+            return null;
+        }
     }
 
     @Override
@@ -86,7 +162,8 @@ final class SimBackend implements SearchBackend {
         Memo m = byQuery.get(query.key());
         if (m == null || m.depth() < limit) {
             int depth = Math.max(limit, memoDepth);
-            m = new Memo(depth, compute(query, kind, depth));
+            computedSearches++;
+            m = new Memo(query, depth, compute(query, kind, depth));
             byQuery.put(query.key(), m);
         }
         return m.top().size() <= limit ? m.top() : m.top().subList(0, limit);
@@ -107,7 +184,6 @@ final class SimBackend implements SearchBackend {
     }
 
     private List<ScoredId> compute(Query query, ListKind kind, int limit) {
-        computedSearches++;
         if (kind == ListKind.VECTOR && scoring instanceof Bm25Scoring && dim >= 0 && query.vector().length == dim) {
             return vectorScan(query, limit);
         }
@@ -320,6 +396,10 @@ final class SimBackend implements SearchBackend {
 
     List<Product> liveProducts() {
         return Arrays.asList(slotProduct).subList(0, size);
+    }
+
+    long checkSearches() {
+        return checkSearches;
     }
 
     long computedSearches() {
