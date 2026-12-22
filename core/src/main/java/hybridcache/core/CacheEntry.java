@@ -46,7 +46,8 @@ public final class CacheEntry {
         return fusedIsCurrent;
     }
 
-    List<Long> topK() {
+    /** The last fused result; it may be out of date until the next read. */
+    public List<Long> topK() {
         return topK;
     }
 

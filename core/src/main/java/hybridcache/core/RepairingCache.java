@@ -115,6 +115,11 @@ public final class RepairingCache {
         return RankedList.build(backend.search(query, kind, config.capacityD() + 1), config.capacityD());
     }
 
+    /** Drops a cached entry, for example when an LRU budget evicts it. Returns true if it existed. */
+    public boolean remove(String queryKey) {
+        return entries.remove(queryKey) != null;
+    }
+
     public Optional<CacheEntry> entry(Query query) {
         return Optional.ofNullable(entries.get(query.key()));
     }

@@ -1,0 +1,62 @@
+package hybridcache.sim;
+
+import hybridcache.check.BruteForceOracle;
+import hybridcache.core.Change;
+import hybridcache.core.ListKind;
+import hybridcache.core.Query;
+import hybridcache.core.ScoredId;
+import org.junit.jupiter.api.Test;
+
+import java.util.Iterator;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The speed-ups in SimBackend (inverted index, bounded heap, memo with prefixes) must not change any result.
+ * Checked against the independent brute-force oracle from core's test fixtures, through many changes.
+ */
+class SimBackendTest {
+
+    @Test
+    void searchesEqualBruteForceThroughChanges() {
+        for (ChangeMix mix : ChangeMix.values()) {
+            WorkloadConfig config = new WorkloadConfig(600, 60, 0.9, 300, mix, 7);
+            Workload workload = new Workload(config);
+            Bm25Scoring scoring = new Bm25Scoring(workload.startingCatalogue());
+            SimBackend backend = new SimBackend(scoring, workload.startingCatalogue(), 151);
+            BruteForceOracle oracle = new BruteForceOracle(scoring);
+            Iterator<Event> events = workload.events(3_000);
+            int checked = 0;
+            while (events.hasNext()) {
+                Event e = events.next();
+                if (e instanceof Event.Write w) {
+                    backend.apply(w.change());
+                    continue;
+                }
+                Query q = ((Event.Read) e).query();
+                for (ListKind kind : ListKind.values()) {
+                    List<ScoredId> expected = oracle.freshList(backend.liveProducts(), q, kind);
+                    for (int limit : new int[]{151, 1, 100, 151, 400}) { // repeated and growing limits exercise the memo
+                        List<ScoredId> got = backend.search(q, kind, limit);
+                        assertEquals(expected.subList(0, Math.min(limit, expected.size())), got,
+                                "mix=" + mix + " query=" + q.key() + " kind=" + kind + " limit=" + limit);
+                    }
+                }
+                assertEquals(oracle.freshTopK(backend.liveProducts(), q, 100, 10, 60), backend.freshTopK(q, 100, 10, 60));
+                checked++;
+            }
+            assertTrue(checked > 2_000);
+        }
+    }
+
+    @Test
+    void changesMustArriveInOrder() {
+        Workload workload = new Workload(new WorkloadConfig(10, 5, 0.9, 0, ChangeMix.BALANCED, 1));
+        SimBackend backend = new SimBackend(new Bm25Scoring(workload.startingCatalogue()), workload.startingCatalogue(), 10);
+        Change c = workload.nextChange();
+        backend.apply(c);
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> backend.apply(c));
+    }
+}
