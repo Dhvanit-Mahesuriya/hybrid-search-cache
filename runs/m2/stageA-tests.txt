@@ -1,0 +1,222 @@
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:compileTestFixturesJava UP-TO-DATE
+> Task :core:processTestFixturesResources NO-SOURCE
+> Task :core:testFixturesClasses UP-TO-DATE
+> Task :core:testFixturesJar UP-TO-DATE
+> Task :core:compileTestJava UP-TO-DATE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :core:test
+
+AdversarialTest > bug_negativeCategoryOtherThanMinusOne_coreAndOracleDisagree() PASSED
+
+AdversarialTest > gap_lazyRefillWhileBackendAheadBreaksSeqPromise() PASSED
+
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [1] LAZY PASSED
+
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [2] EAGER PASSED
+
+AdversarialTest > probe_changesForUnknownProducts() PASSED
+
+AdversarialTest > probe_floorProductDeletedAndReinserted() PASSED
+
+AdversarialTest > probe_updateAtExactlyLDoesNotRefillBetweenDeleteAndInsert() PASSED
+
+AdversarialTest > probe_negativeZeroTiesWithZero() PASSED
+
+AdversarialTest > bug_capacityOverflowCrashesOnFirstMiss() PASSED
+
+AdversarialTest > bug_largeRrfKOverflowsExactComparison() PASSED
+
+GoldenExampleTest > fuseFlipsOrderWithoutTheNewProduct() PASSED
+
+GoldenExampleTest > repairingCacheFollowsTheFlip() PASSED
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [1] LAZY STANDARD_OUT
+    LargeRandomOpsTest policy=LAZY seed=20261222 products~2000 live=2102 changes=50000 readsCompared=25000 listsNotExhausted=94.0% listSearches=57 refills=9 misses=24 mismatches=0
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [2] EAGER STANDARD_OUT
+    LargeRandomOpsTest policy=EAGER seed=20261222 products~2000 live=2102 changes=50000 readsCompared=25000 listsNotExhausted=93.9% listSearches=57 refills=9 misses=24 mismatches=0
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY STANDARD_OUT
+    RandomOpsTest policy=LAZY seeds=1..300 ops=75000 readsCompared=20591 listSearches=4571 refills=971 mismatches=0
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER STANDARD_OUT
+    RandomOpsTest policy=EAGER seeds=1..300 ops=75000 readsCompared=20591 listSearches=5394 refills=1794 mismatches=0
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+
+RankedListTest > tieWithFloorScoreUsesProductId() PASSED
+
+RankedListTest > offerBelowFloorIsIgnored() PASSED
+
+RankedListTest > offerAboveFloorIsAdded() PASSED
+
+RankedListTest > offerBelowLastOfFullExhaustedListLeavesEntriesButEndsExhaustion() PASSED
+
+RankedListTest > offerIntoExhaustedListIsAlwaysAdded() PASSED
+
+RankedListTest > overflowDropsLastAndSetsFloor() PASSED
+
+RankedListTest > removeKeepsFloor() PASSED
+
+RankedListTest > needsRefillOnlyWhenShortAndNotExhausted() PASSED
+
+RankedListTest > reinsertAtFloorKeyIsAdded() PASSED
+
+RankedListTest > buildWithAtMostDMatchesIsExhausted() PASSED
+
+RankedListTest > emptyBuildIsExhausted() PASSED
+
+RankedListTest > findReturnsStoredEntry() PASSED
+
+RankedListTest > buildWithMoreThanDMatchesKeepsDAndSetsFloor() PASSED
+
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [1] LAZY PASSED
+
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [2] EAGER PASSED
+
+RepairingCacheTest > filterMatchingNothingStaysEmptyWithoutSearching() PASSED
+
+RepairingCacheTest > missCostsTwoListSearchesAndHitCostsNone() PASSED
+
+RepairingCacheTest > changesKeepApplyingToAShortList() PASSED
+
+RepairingCacheTest > lazyRefillWaitsForReadAndSearchesOnlyTheShortList() PASSED
+
+RepairingCacheTest > duplicateChangeIsIgnored() PASSED
+
+RepairingCacheTest > eagerRefillSearchesImmediately() PASSED
+
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [1] LAZY PASSED
+
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [2] EAGER PASSED
+
+RepairingCacheTest > emptyCatalogThenInsert() PASSED
+
+RepairingCacheTest > priceChangeMovesProductOutOfAndIntoFilter() PASSED
+
+RrfTest > productInBothListsBeatsOneInOnlyOne() PASSED
+
+RrfTest > onlyTheFirstLEntriesCount() PASSED
+
+RrfTest > exactTieIsBrokenByLowerProductId() PASSED
+
+RrfTest > equalFractionsCompareEqualEvenThoughDoublesDiffer() PASSED
+
+RrfTest > emptyListsGiveEmptyResult() PASSED
+
+> Task :simulator:compileJava UP-TO-DATE
+> Task :simulator:processResources NO-SOURCE
+> Task :simulator:classes UP-TO-DATE
+> Task :simulator:compileTestJava UP-TO-DATE
+> Task :simulator:processTestResources NO-SOURCE
+> Task :simulator:testClasses UP-TO-DATE
+
+> Task :simulator:test
+
+HandCheckedTest > histogramNeverReportsBelowTheTrueValue() PASSED
+
+HandCheckedTest > staleRateHitsAndSearches() PASSED
+
+HandCheckedTest > memoryModelByHand() PASSED
+
+HandCheckedTest > deleteAffectedInvalidatesOnlyWhatChanges() PASSED
+
+HandCheckedTest > strategyReportsAccountedBytes() PASSED
+
+HandCheckedTest > lruEvictsLeastRecentlyUsed() PASSED
+
+HandCheckedTest > lruBudgetUnit() PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [1] BALANCED STANDARD_OUT
+    NeverStaleTest mix=BALANCED {"strategy":"no-cache","budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":22496.1,"readP50":17919,"readP95":56319,"readP99":106495,"changeNanosMean":863.1,"changeP50":503,"changeP95":1503,"changeP99":7935,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-1","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":21826.6,"readP50":16895,"readP95":54271,"readP99":106495,"changeNanosMean":512.4,"changeP50":303,"changeP95":703,"changeP99":6783,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-2","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":23307.0,"readP50":15359,"readP95":49151,"readP99":100351,"changeNanosMean":88.8,"changeP50":101,"changeP95":203,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-5","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":18230.7,"readP50":14591,"readP95":46079,"readP99":94207,"changeNanosMean":78.8,"changeP50":101,"changeP95":203,"changeP99":503,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-10","budgetBytes":211200,"reads":5000,"staleReads":2,"staleRate":0.000400,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":17255.0,"readP50":13823,"readP95":45055,"readP99":94207,"changeNanosMean":72.6,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-20","budgetBytes":211200,"reads":5000,"staleReads":4,"staleRate":0.000800,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":15592.8,"readP50":13055,"readP95":43007,"readP99":81919,"changeNanosMean":88.8,"changeP50":101,"changeP95":203,"changeP99":503,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-50","budgetBytes":211200,"reads":5000,"staleReads":10,"staleRate":0.002000,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":14876.8,"readP50":11519,"readP95":41983,"readP99":86015,"changeNanosMean":76.8,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-100","budgetBytes":211200,"reads":5000,"staleReads":30,"staleRate":0.006000,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":12284.7,"readP50":4223,"readP95":39935,"readP99":90111,"changeNanosMean":72.6,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-200","budgetBytes":211200,"reads":5000,"staleReads":46,"staleRate":0.009200,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":9711.7,"readP50":1119,"readP95":35839,"readP99":71679,"changeNanosMean":78.4,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-500","budgetBytes":211200,"reads":5000,"staleReads":150,"staleRate":0.030000,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":7222.9,"readP50":703,"readP95":31231,"readP99":63487,"changeNanosMean":122.8,"changeP50":101,"changeP95":203,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-1000","budgetBytes":211200,"reads":5000,"staleReads":387,"staleRate":0.077400,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":5172.0,"readP50":503,"readP95":26623,"readP99":55295,"changeNanosMean":77.2,"changeP50":101,"changeP95":203,"changeP99":407,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-2000","budgetBytes":211200,"reads":5000,"staleReads":935,"staleRate":0.187000,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":3330.4,"readP50":407,"readP95":19967,"readP99":44031,"changeNanosMean":78.0,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-5000","budgetBytes":211200,"reads":5000,"staleReads":1845,"staleRate":0.369000,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":1852.4,"readP50":407,"readP95":9215,"readP99":35839,"changeNanosMean":66.8,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-10000","budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1154.5,"readP50":407,"readP95":1311,"readP99":23039,"changeNanosMean":76.8,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-20000","budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1098.7,"readP50":303,"readP95":1215,"readP99":23551,"changeNanosMean":73.4,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-50000","budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1132.9,"readP50":407,"readP95":1311,"readP99":23039,"changeNanosMean":73.9,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-100000","budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1074.5,"readP50":407,"readP95":1215,"readP99":23551,"changeNanosMean":464.3,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=BALANCED {"strategy":"clear-all","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":17300.6,"readP50":13823,"readP95":48127,"readP99":100351,"changeNanosMean":5709.1,"changeP50":3839,"changeP95":11519,"changeP99":69631,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0}
+    NeverStaleTest mix=BALANCED {"strategy":"delete-affected","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2889,"hitRatio":0.577800,"listSearches":4060,"listSearchesPer1000":812.000,"changes":241,"readNanosMean":13666.5,"readP50":4351,"readP95":47103,"readP99":98303,"changeNanosMean":343276.8,"changeP50":319487,"changeP95":622591,"changeP99":917503,"endEntries":96,"endBytes":210624,"bytesPerEntry":2194.0}
+    NeverStaleTest mix=BALANCED {"strategy":"repair","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2789,"hitRatio":0.557800,"listSearches":4422,"listSearchesPer1000":884.400,"changes":241,"readNanosMean":20526.1,"readP50":5119,"readP95":62463,"readP99":124927,"changeNanosMean":274589.6,"changeP50":237567,"changeP95":622591,"changeP99":770047,"endEntries":75,"endBytes":209800,"bytesPerEntry":2797.3}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [1] BALANCED PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [2] PRICE_HEAVY STANDARD_OUT
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"no-cache","budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":26629.2,"readP50":18943,"readP95":73727,"readP99":135167,"changeNanosMean":440.7,"changeP50":303,"changeP95":1007,"changeP99":1407,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-1","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":25000.8,"readP50":17919,"readP95":67583,"readP99":124927,"changeNanosMean":293.8,"changeP50":203,"changeP95":703,"changeP99":815,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-2","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":23217.6,"readP50":16383,"readP95":61439,"readP99":118783,"changeNanosMean":45.6,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-5","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":21925.2,"readP50":15359,"readP95":59391,"readP99":114687,"changeNanosMean":56.0,"changeP50":101,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-10","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":19910.8,"readP50":14591,"readP95":57343,"readP99":106495,"changeNanosMean":44.8,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-20","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":18407.9,"readP50":13823,"readP95":56319,"readP99":102399,"changeNanosMean":46.9,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-50","budgetBytes":211200,"reads":5000,"staleReads":5,"staleRate":0.001000,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":15972.0,"readP50":12287,"readP95":52223,"readP99":102399,"changeNanosMean":49.8,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-100","budgetBytes":211200,"reads":5000,"staleReads":26,"staleRate":0.005200,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":13184.9,"readP50":4735,"readP95":48127,"readP99":94207,"changeNanosMean":51.9,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-200","budgetBytes":211200,"reads":5000,"staleReads":48,"staleRate":0.009600,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":11286.4,"readP50":1215,"readP95":44031,"readP99":90111,"changeNanosMean":51.5,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-500","budgetBytes":211200,"reads":5000,"staleReads":163,"staleRate":0.032600,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":7847.9,"readP50":703,"readP95":35839,"readP99":77823,"changeNanosMean":43.6,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-1000","budgetBytes":211200,"reads":5000,"staleReads":307,"staleRate":0.061400,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":5714.9,"readP50":503,"readP95":30207,"readP99":58367,"changeNanosMean":49.0,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-2000","budgetBytes":211200,"reads":5000,"staleReads":496,"staleRate":0.099200,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":3576.7,"readP50":407,"readP95":22015,"readP99":50175,"changeNanosMean":48.1,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-5000","budgetBytes":211200,"reads":5000,"staleReads":922,"staleRate":0.184400,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":2274.5,"readP50":407,"readP95":8703,"readP99":44031,"changeNanosMean":49.0,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-10000","budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1137.9,"readP50":303,"readP95":1311,"readP99":27135,"changeNanosMean":54.8,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-20000","budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1104.8,"readP50":303,"readP95":1407,"readP99":26111,"changeNanosMean":48.1,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-50000","budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1123.0,"readP50":303,"readP95":1215,"readP99":26623,"changeNanosMean":47.7,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-100000","budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1248.3,"readP50":303,"readP95":1311,"readP99":26111,"changeNanosMean":51.5,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"clear-all","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":18428.1,"readP50":13311,"readP95":55295,"readP99":110591,"changeNanosMean":1580.9,"changeP50":1311,"changeP95":3135,"changeP99":4031,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"delete-affected","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2940,"hitRatio":0.588000,"listSearches":4041,"listSearchesPer1000":808.200,"changes":241,"readNanosMean":15141.4,"readP50":1727,"readP95":51199,"readP99":100351,"changeNanosMean":400916.6,"changeP50":335871,"changeP95":901119,"changeP99":1343487,"endEntries":94,"endBytes":210452,"bytesPerEntry":2238.9}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"repair","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2785,"hitRatio":0.557000,"listSearches":4430,"listSearchesPer1000":886.000,"changes":241,"readNanosMean":17225.8,"readP50":3327,"readP95":69631,"readP99":143359,"changeNanosMean":325430.7,"changeP50":225279,"changeP95":753663,"changeP99":1474559,"endEntries":75,"endBytes":210528,"bytesPerEntry":2807.0}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [2] PRICE_HEAVY PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [3] CHURN STANDARD_OUT
+    NeverStaleTest mix=CHURN {"strategy":"no-cache","budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":27799.6,"readP50":18943,"readP95":77823,"readP99":147455,"changeNanosMean":505.8,"changeP50":303,"changeP95":1215,"changeP99":4479,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-1","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":25600.0,"readP50":17919,"readP95":71679,"readP99":135167,"changeNanosMean":292.9,"changeP50":203,"changeP95":703,"changeP99":1119,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-2","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":23740.0,"readP50":16127,"readP95":67583,"readP99":129023,"changeNanosMean":44.4,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-5","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":22523.3,"readP50":15103,"readP95":63487,"readP99":120831,"changeNanosMean":42.3,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-10","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":21819.2,"readP50":14335,"readP95":59391,"readP99":124927,"changeNanosMean":45.6,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-20","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":18939.2,"readP50":13567,"readP95":57343,"readP99":114687,"changeNanosMean":47.3,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-50","budgetBytes":211200,"reads":5000,"staleReads":21,"staleRate":0.004200,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":16783.4,"readP50":12031,"readP95":54271,"readP99":106495,"changeNanosMean":42.7,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-100","budgetBytes":211200,"reads":5000,"staleReads":41,"staleRate":0.008200,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":13960.2,"readP50":4607,"readP95":51199,"readP99":106495,"changeNanosMean":41.9,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-200","budgetBytes":211200,"reads":5000,"staleReads":120,"staleRate":0.024000,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":11701.2,"readP50":1311,"readP95":47103,"readP99":98303,"changeNanosMean":46.9,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-500","budgetBytes":211200,"reads":5000,"staleReads":322,"staleRate":0.064400,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":8109.6,"readP50":703,"readP95":38911,"readP99":83967,"changeNanosMean":46.5,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-1000","budgetBytes":211200,"reads":5000,"staleReads":646,"staleRate":0.129200,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":6429.6,"readP50":503,"readP95":30207,"readP99":88063,"changeNanosMean":50.2,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57280,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-2000","budgetBytes":211200,"reads":5000,"staleReads":1365,"staleRate":0.273000,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":3557.2,"readP50":407,"readP95":20991,"readP99":50175,"changeNanosMean":45.6,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-5000","budgetBytes":211200,"reads":5000,"staleReads":2568,"staleRate":0.513600,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":1834.7,"readP50":407,"readP95":6015,"readP99":37887,"changeNanosMean":49.8,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-10000","budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1911.5,"readP50":303,"readP95":1407,"readP99":28159,"changeNanosMean":49.0,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-20000","budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1209.3,"readP50":303,"readP95":1503,"readP99":27135,"changeNanosMean":44.8,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-50000","budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1205.2,"readP50":303,"readP95":1407,"readP99":27647,"changeNanosMean":44.0,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-100000","budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1201.9,"readP50":303,"readP95":1311,"readP99":28159,"changeNanosMean":44.8,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8}
+    NeverStaleTest mix=CHURN {"strategy":"clear-all","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":18313.0,"readP50":13311,"readP95":57343,"readP99":112639,"changeNanosMean":1694.6,"changeP50":1311,"changeP95":3647,"changeP99":4607,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0}
+    NeverStaleTest mix=CHURN {"strategy":"delete-affected","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2823,"hitRatio":0.564600,"listSearches":4100,"listSearchesPer1000":820.000,"changes":241,"readNanosMean":13158.5,"readP50":2239,"readP95":55295,"readP99":112639,"changeNanosMean":379391.3,"changeP50":303103,"changeP95":884735,"changeP99":1310719,"endEntries":110,"endBytes":210244,"bytesPerEntry":1911.3}
+    NeverStaleTest mix=CHURN {"strategy":"repair","budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2791,"hitRatio":0.558200,"listSearches":4418,"listSearchesPer1000":883.600,"changes":241,"readNanosMean":18298.4,"readP50":4223,"readP95":75775,"readP99":143359,"changeNanosMean":238460.6,"changeP50":188415,"changeP95":655359,"changeP99":917503,"endEntries":75,"endBytes":209784,"bytesPerEntry":2797.1}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [3] CHURN PASSED
+
+SimBackendTest > ranksAfterMatchesRankOrder() PASSED
+
+SimBackendTest > searchesEqualBruteForceThroughChanges() PASSED
+
+SimBackendTest > changesMustArriveInOrder() PASSED
+
+BUILD SUCCESSFUL in 1m 51s
+9 actionable tasks: 2 executed, 7 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

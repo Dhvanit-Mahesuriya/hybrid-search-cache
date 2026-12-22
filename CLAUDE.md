@@ -5,7 +5,9 @@ Temporary folder name: `hybrid-cache`. The student chooses the final name. Full 
 ## Current milestone
 M2: go or no-go simulator (module `simulator`). M1 is approved.
 - Stage A: simulator, five strategies, tests, tie rate and overlap, runtime estimate, small trial run. Stop after Stage A.
+- Stage A status: done, waiting for approval. Report: runs/m2/STAGE_A.md.
 - Stage B (only after approval): the full comparison and the decision under D9.
+- Run the simulator with `java` directly (installDist), not `gradlew run`: Gradle timing is noisier. Free memory on this machine is low; a 100k cell needs about 450 MB of live heap.
 
 ## Build
 - JDK 25 (Temurin). Gradle 9.9.4 through the wrapper.
