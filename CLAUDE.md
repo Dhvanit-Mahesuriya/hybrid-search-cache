@@ -3,7 +3,9 @@
 Temporary folder name: `hybrid-cache`. The student chooses the final name. Full brief: `../PROJECT_PROMPT.md`.
 
 ## Current milestone
-M1: repair core (in-memory lists, exact RRF, repair rules, brute-force checker). Stop after M1 and wait for approval.
+M2: go or no-go simulator (module `simulator`). M1 is approved.
+- Stage A: simulator, five strategies, tests, tie rate and overlap, runtime estimate, small trial run. Stop after Stage A.
+- Stage B (only after approval): the full comparison and the decision under D9.
 
 ## Build
 - JDK 25 (Temurin). Gradle 9.9.4 through the wrapper.

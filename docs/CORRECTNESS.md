@@ -98,7 +98,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - Its probes stay in `AdversarialTest`: reused product IDs, deletes of unknown IDs, -0.0 scores, old changes replayed to both the catalogue and the cache, and an update at exactly `L` entries. The random part runs 400 seeds × 300 operations × 2 policies.
 - The concerns it raised outside the claim are in DECISIONS D8 (a refill can mix states when the backend is ahead of the cache) and D12 (trusted cache key, `apply` not atomic if scoring throws, vectors not copied, late `seq` values).
 
-**External review (the student):**
+**External review (AI-assisted, requested by the student):**
 - It judged the repair logic correct.
 - It found that `RandomOpsTest` alone rarely exercises non-exhausted lists. `LargeRandomOpsTest` was added for this.
 - It required the input limits above.

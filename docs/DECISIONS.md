@@ -111,12 +111,34 @@ Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessar
    - There are 50 topic clusters. Each has a centroid vector (random unit vector, 64 dimensions) and a topic vocabulary of 40 terms. The 2,000 terms are split evenly, 40 per cluster.
    - A product belongs to one cluster, chosen uniformly.
      - Each of its tokens comes from its cluster's topic vocabulary with probability 0.6 (Zipf s = 1.0 within the topic), or otherwise from the global Zipf over all 2,000 terms.
-     - Its vector is its centroid plus Gaussian noise (σ = 0.5 per dimension), normalized to unit length. Vector score is cosine similarity.
+     - Its vector is its centroid plus Gaussian noise (σ = 0.2 per dimension; see clarification 5), normalized to unit length. Vector score is cosine similarity.
    - A query belongs to one cluster, chosen uniformly.
      - Its terms are drawn the same way as product tokens.
      - With probability 0.8, its vector is drawn around the same cluster's centroid (same σ). Otherwise it is drawn around a different, uniformly chosen cluster's centroid.
    - **Overlap check:** before comparing any strategies, measure and report the top-100 overlap of the two lists (|text top 100 ∩ vector top 100| / 100) over all queries, per catalogue size: mean, median and 10th and 90th percentiles.
    - These parameters are fixed now. They will not be changed after seeing strategy results.
+
+### Second clarifications of 2026-12-22 (requested when M1 was approved)
+**No M2 code and no M2 results exist yet.** As before, these fill gaps and change no strategy, count, condition or decision rule.
+
+5. **Vector noise σ = 0.2, not 0.5,** for products and queries.
+   - Reason: in 64 dimensions, noise of σ per dimension has length about σ·√64 = 8σ. With σ = 0.5 that is about 4, against a centroid of length 1, so the topics almost disappear. With σ = 0.2 the noise length is about 1.6. The cluster still shows, but neighbours are far from identical.
+6. **Product text length:** log-normal with median 12 tokens and log-σ = 0.5, clipped to 3–60.
+   - Reason: most product titles are short, with a tail of longer descriptions. This gives a 5th–95th percentile of about 5–27 tokens.
+7. **Prices:** log-normal with median 2,000 cents and log-σ = 1.0, clipped to 100–1,000,000 cents.
+   - Reason: a general store spans cheap and expensive items over several orders of magnitude.
+8. **A changed price** is the old price times exp(N(0, 0.15²)), rounded to whole cents, clipped as above.
+   - Reason: real price changes are mostly small relative moves, such as discounts and adjustments, not fresh random prices. A product near a filter boundary can still cross it. A fresh random price would move almost every product across boundaries and overstate the work price changes cause.
+9. **Price-range filters (30% of queries):** a band between two quantiles of the starting price distribution. The width is uniform between 10% and 50% of the products, and the start is uniform over the positions where it fits.
+   - Reason: a band defined by quantiles never starts empty, and it keeps 10–50% of the catalogue, which is how shoppers use price filters. Its edges fall where products are dense, so price changes really do cross them.
+10. **Categories:** each product gets one of 20 categories uniformly, independent of its topic cluster. A category filter (50% of queries) picks one category uniformly.
+    - Reason: there is no data on how categories relate to text topics. Independence is the simplest assumption, and it is stated, not hidden.
+11. **Products picked for deletes and updates:** uniformly at random among live products. An insert creates a new product from the same generator, with a new random ID.
+    - Reason: we have no data on which products change. Uniform choice is neutral. It does not favour products that are in popular results, which would make every change hit more cached lists, or products that are in none. This is a stated limitation.
+12. **Text change:** the product's text is regenerated from its own cluster (new length, new tokens), and its vector is redrawn around its cluster centroid. Category and price stay the same.
+    - Reason: a text edit means a rewritten description, which also needs a new embedding (brief Section 3.3).
+13. **Change arrivals:** before each request, a change happens with probability rate / 1,000 (Bernoulli). Each change's type follows the mix.
+    - Reason: changes arrive at random times, not on a fixed beat. A fixed beat could line up with TTL expiry times.
 
 ## D10. Adaptive spare entries (Yi et al., Section 7): proposed for M6, not in M1 — 2026-12-22
 - Yi et al. adjust `k_max` at runtime. They aim the refill interval at the observed ratio of refill cost to update cost (α = 2, β = γ = 0.5).
