@@ -54,7 +54,7 @@ The rules were fixed before the code was written. A design passes only if it nee
   <img src="docs/assets/repair-light.svg" width="100%" alt="Searches that repair needs, compared with the best simple cache, in 8 traffic settings and for two catalogue sizes. Repair wins at 0.7 times or less. It gets there once, with 0.69 times at 10,000 products. In 14 of 16 cases it needs more searches than the best simple cache, up to 6.5 times as many.">
 </picture>
 
-Each row is one traffic setting. The best simple cache is the better one of the two usual ways. Repair had to reach the green zone in 4 of 8 rows for both sizes, and it got there once ([full report](runs/m2/decision-report/decision.md)).
+Each row is one traffic setting. The best simple cache is the better one of the two usual ways. An expiry time counts only if at most 1% of its answers are old. Repair had to reach the green zone in 4 of 8 rows for both sizes, and it got there once ([full report](runs/m2/decision-report/decision.md)).
 
 **Why it lost:** an answer that can be repaired takes more memory. At 100,000 products it is about 4,840 bytes, against 3,440 for the cache that deletes affected answers. With the same memory, about 1,630 queries fit, against 2,300. The extra evictions cost more searches than repair saved.
 

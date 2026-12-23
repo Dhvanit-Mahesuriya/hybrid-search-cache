@@ -66,6 +66,12 @@ class Drawing:
                     f"<defs>{shapes}</defs>\n" + "\n".join(self.body) + "\n</svg>\n")
 
 
+def background(d, colour):
+    """The colour of the page, so it is not seen. If the theme changes while the page is open, the old picture stays
+    until the page is loaded again, and its text must stay readable."""
+    d.add(f'<rect width="{d.width}" height="{d.height}" rx="6" fill="{colour}"/>')
+
+
 def width_of(words, size, weight, stretch):
     glyphs = FONT.getGlyphSet(location={"wght": weight, "wdth": stretch})
     return sum(glyphs[CMAP[ord(c)]].width for c in words) * size / UPEM
@@ -220,6 +226,7 @@ def life(theme):
                            "entry of 5,280 bytes: both lists with spare entries. When a product changes, its lists are "
                            "corrected. When memory is full, it becomes a small entry of 1,760 bytes: only the answer. A small "
                            "entry is deleted when a change could alter its answer.")
+    background(d, c["page"])
     box, top, high = 236, 74, 158  # the full entry; the small one is drawn smaller, but not to scale
     full, small, small_box, small_high = 176, 584, 186, 112
 
@@ -294,6 +301,7 @@ def chart(theme):
     wins = sum(r <= .7 for r in data.values())
     d = Drawing(1000, 540, f"Searches of repair compared with the best simple cache in 16 traffic settings. Repair wins at "
                            f"0.7 times or less. It wins {wins} of 16. The worst value is {max(data.values()):.1f} times.")
+    background(d, c["page"])
     x = lambda ratio: left + (math.log2(ratio) + 1) / 4 * (right - left)
     bottom = top + 2 * 34 + 8 * step + 10
     d.add(f'<rect x="{left}" y="{top - 6}" width="{x(.7) - left:.1f}" height="{bottom - top + 6}" fill="{c["win"]}" fill-opacity="{c["tint"]}"/>')
