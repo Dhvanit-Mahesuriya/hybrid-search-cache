@@ -36,19 +36,12 @@ This project builds caches that must always return what a fresh search would ret
 
 The first two are the usual ways. Repair and shrink are the designs that this project tests. This is the life of an answer in the shrink design:
 
-```mermaid
-flowchart LR
-    ask(["New query:<br/>2 searches"]) --> full["<b>Full entry</b><br/>both lists with spare entries"]
-    full -- "product changes:<br/>correct the lists" --> full
-    full -- "memory is full" --> small["<b>Small entry</b><br/>only the answer"]
-    small -- "a change could<br/>alter the answer" --> gone(["Deleted"])
-    classDef blue fill:#4a9cf0,stroke:#4a9cf0,color:#12233f
-    classDef green fill:#00b093,stroke:#00b093,color:#12233f
-    classDef orange fill:#e76624,stroke:#e76624,color:#12233f
-    class full blue
-    class small green
-    class gone orange
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shrink-dark.svg">
+  <img src="docs/assets/shrink-light.svg" width="100%" alt="The life of an answer in the shrink design. A new query costs 2 searches and is stored as a full entry of 5,280 bytes: both lists with spare entries. When a product changes, its lists are corrected. When memory is full, it becomes a small entry of 1,760 bytes: only the answer. A small entry is deleted when a change could alter its answer.">
+</picture>
+
+A **full entry** is repaired when a product changes. When memory is full, the full entry read longest ago shrinks to a **small entry**. The sizes are counted for vectors of 384 dimensions, as small real models use.
 
 ## Results
 
@@ -67,7 +60,7 @@ Each row is one traffic setting. The best simple cache is the better one of the 
 
 ### Shrink: not decided yet
 
-Shrink attacks exactly this problem. When memory is full, an old entry keeps only its answer, which takes 1,760 bytes instead of 5,280 (counted with vectors of 384 dimensions, as small real models use). The design is built and reviewed, and its 80 deciding runs come next. Its rules are fixed in [docs/DECISIONS.md](docs/DECISIONS.md), section D14.
+Shrink attacks exactly this problem: an old entry keeps only its answer and takes a third of the memory. The design is built and reviewed, and its 80 deciding runs come next. Its rules are fixed in [docs/DECISIONS.md](docs/DECISIONS.md), section D14.
 
 ## How the results are checked
 

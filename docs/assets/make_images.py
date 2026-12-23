@@ -4,6 +4,7 @@ Usage (from the repository root): python docs/assets/make_images.py
   banner.svg                          the animated picture at the top
   preview.svg                         the picture for link previews (GitHub needs it as a PNG file)
   repair-light.svg, repair-dark.svg   the result chart of the first design
+  shrink-light.svg, shrink-dark.svg   the life of a cached answer in the shrink design
 
 The chart reads its numbers from runs/m2/decision-report/decision.md, so it always shows the saved runs.
 Needs the Python package fontTools and the font Bahnschrift, which is part of Windows. Letters are stored as shapes,
@@ -204,11 +205,72 @@ def preview():
     d.save("preview.svg")
 
 
+# ------------------------------------------------------------------ the two themes of GitHub
+
+THEMES = {"light": dict(ink="#1f2328", quiet="#59636e", grid="#d1d9e0", mark="#257de0", win="#00b894", tint=.18, page="#ffffff", box=.07),
+          "dark": dict(ink="#f0f6fc", quiet="#9198a1", grid="#3d444d", mark="#338ced", win="#00a888", tint=.26, page="#0d1117", box=.12)}
+
+
+# ------------------------------------------------------------------ the life of an answer
+
+def life(theme):
+    """New query, full entry, small entry, deleted. The small pictures use the bars of the banner."""
+    c = THEMES[theme]
+    d = Drawing(1000, 330, "The life of an answer in the shrink design. A new query costs 2 searches and is stored as a full "
+                           "entry of 5,280 bytes: both lists with spare entries. When a product changes, its lists are "
+                           "corrected. When memory is full, it becomes a small entry of 1,760 bytes: only the answer. A small "
+                           "entry is deleted when a change could alter its answer.")
+    box, top, high = 236, 74, 158  # the full entry; the small one is drawn smaller, but not to scale
+    full, small, small_box, small_high = 176, 584, 186, 112
+
+    def bars(x, y, width, count, colours, faded=0):
+        for i in range(count + faded):
+            at = x
+            for colour in colours:
+                part = (width - 2 * (len(colours) - 1)) / len(colours)
+                if i < count:
+                    d.add(f'<rect x="{at:.1f}" y="{y + i * 17 + (7 if i >= count else 0)}" width="{part:.1f}" height="11" rx="2.5" fill="{colour}"/>')
+                else:
+                    d.add(f'<rect x="{at + .75:.1f}" y="{y + i * 17 + 7.75}" width="{part - 1.5:.1f}" height="9.5" rx="2" fill="{colour}" '
+                          f'fill-opacity=".2" stroke="{colour}" stroke-width="1.5"/>')
+                at += part + 2
+
+    def arrow(x1, x2, y, words):
+        d.add(f'<path d="M{x1} {y}H{x2 - 9}" stroke="{c["quiet"]}" stroke-width="2.5"/>'
+              f'<path d="M{x2} {y}l-12 -7v14z" fill="{c["quiet"]}"/>')
+        for i, line in enumerate(words):
+            d.text(line, (x1 + x2 - 6) / 2, y - 12 - 22 * (len(words) - 1 - i), 18, c["quiet"], 400, 92, anchor="middle")
+
+    def entry(x, y, width, height, colour, name, content, size):
+        d.add(f'<rect x="{x + 1.5}" y="{y + 1.5}" width="{width - 3}" height="{height - 3}" rx="10" fill="{colour}" '
+              f'fill-opacity="{c["box"]}" stroke="{colour}" stroke-width="3"/>')
+        d.text(name, x + 18, y + 33, 23, c["ink"], 600)
+        d.text(content, x + width / 2, top + high + 30, 18, c["ink"], 400, 95, anchor="middle")
+        d.text(size, x + width / 2, top + high + 55, 18, c["quiet"], 400, 95, anchor="middle")
+
+    middle = top + high / 2 + 8
+    d.text("New query", 0, middle - 4, 23, c["ink"], 600)
+    d.text("2 searches", 0, middle + 22, 18, c["quiet"], 400, 95)
+    arrow(118, full - 4, middle, ())
+    entry(full, top, box, high, TEXT, "Full entry", "both lists, spare entries", "5,280 bytes")
+    bars(full + 18, top + 50, 94, 3, [TEXT], 2)
+    bars(full + 124, top + 50, 94, 3, [VECTOR], 2)
+    # the loop above the full entry
+    a, b = full + 74, full + box - 74
+    d.add(f'<path d="M{b} {top - 4}V{top - 20}a10 10 0 0 0 -10 -10H{a + 10}a10 10 0 0 0 -10 10V{top - 13}" fill="none" stroke="{c["quiet"]}" stroke-width="2.5"/>'
+          f'<path d="M{a} {top - 3}l-7 -12h14z" fill="{c["quiet"]}"/>')
+    d.text("a product changes: lists are corrected", full + box / 2, top - 43, 18, c["quiet"], 400, 92, anchor="middle")
+    arrow(full + box + 6, small - 4, middle, ("memory", "is full"))
+    small_top = middle - small_high / 2
+    entry(small, small_top, small_box, small_high, VECTOR, "Small entry", "only the answer", "1,760 bytes")
+    bars(small + 18, small_top + 48, small_box - 36, 3, [TEXT, VECTOR])
+    arrow(small + small_box + 6, 908, middle, ("a change", "could alter", "the answer"))
+    d.add(f'<path d="M914 {middle}l12 -21h70a4 4 0 0 1 4 4v34a4 4 0 0 1 -4 4h-70z" fill="{CHANGED}"/><circle cx="927" cy="{middle}" r="3.2" fill="{c["page"]}"/>')
+    d.text("Deleted", 936, middle + 6.5, 17.5, NAVY, 700, 88)
+    d.save(f"shrink-{theme}.svg")
+
+
 # ------------------------------------------------------------------ the result chart
-
-THEMES = {"light": dict(ink="#1f2328", quiet="#59636e", grid="#d1d9e0", mark="#257de0", win="#00b894", tint=.18, page="#ffffff"),
-          "dark": dict(ink="#f0f6fc", quiet="#9198a1", grid="#3d444d", mark="#338ced", win="#00a888", tint=.26, page="#0d1117")}
-
 
 def ratios():
     """(products, skew, rate, mix) -> searches of repair divided by those of the best simple cache."""
@@ -271,4 +333,5 @@ if __name__ == "__main__":
     preview()
     for t in THEMES:
         chart(t)
+        life(t)
     print("drawn:", ", ".join(sorted(f for f in os.listdir(HERE) if f.endswith(".svg"))))
