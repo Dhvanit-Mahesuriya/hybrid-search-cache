@@ -62,7 +62,7 @@ final class Simulation {
                     backend.apply(w.change());
                     for (Tracker t : trackers) {
                         long start = System.nanoTime();
-                        t.strategy.change(w.change());
+                        t.strategy.change(w.change(), w.before());
                         long elapsed = System.nanoTime() - start;
                         if (measuring) {
                             t.changes++;

@@ -2,6 +2,7 @@ package hybridcache.sim;
 
 import hybridcache.core.Change;
 import hybridcache.core.ListKind;
+import hybridcache.core.Product;
 import hybridcache.core.Query;
 import hybridcache.core.Rrf;
 import hybridcache.core.SearchBackend;
@@ -42,7 +43,7 @@ final class NoCache implements Strategy {
     }
 
     @Override
-    public void change(Change change) {
+    public void change(Change change, Product before) {
         // Nothing is stored, so nothing can go stale.
     }
 

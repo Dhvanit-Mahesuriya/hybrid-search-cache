@@ -102,25 +102,26 @@ final class Workload {
                 Event read = new Event.Read(queries.get(popularityRankToQuery[popularity.sample(trafficRnd)]));
                 if (trafficRnd.nextInt(1000) < config.changesPer1000()) {
                     pending = read;
-                    return new Event.Write(nextChange());
+                    return nextChange();
                 }
                 return read;
             }
         };
     }
 
-    Change nextChange() {
+    /** The next product change, with the version it replaces. Remembering that version draws no random number. */
+    Event.Write nextChange() {
         int w = changeRnd.nextInt(100);
         ChangeMix mix = config.mix();
         if (w < mix.insert || liveIds.isEmpty()) {
             Product p = newProduct(changeRnd);
             addLive(p);
-            return new Change.Upsert(++seq, p);
+            return new Event.Write(new Change.Upsert(++seq, p), null);
         }
         Product old = live.get(liveIds.get(changeRnd.nextInt(liveIds.size())));
         if (w < mix.insert + mix.delete) {
             removeLive(old.id());
-            return new Change.Delete(++seq, old.id());
+            return new Event.Write(new Change.Delete(++seq, old.id()), old);
         }
         Product updated;
         if (w < mix.insert + mix.delete + mix.price) {
@@ -132,7 +133,7 @@ final class Workload {
                     old.priceCents(), old.category());
         }
         live.put(updated.id(), updated);
-        return new Change.Upsert(++seq, updated);
+        return new Event.Write(new Change.Upsert(++seq, updated), old);
     }
 
     private Product newProduct(Random rnd) {

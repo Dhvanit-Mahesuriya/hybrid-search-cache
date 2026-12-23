@@ -55,15 +55,21 @@ final class DeleteAffectedCache implements Strategy {
     private final Scoring scoring;
     private final CountingBackend backend;
     private final LruBudget lru;
+    private final EntrySize entrySize;
     private final Map<String, Entry> entries = new HashMap<>();
     private final Map<String, SearchCause> gone = new HashMap<>();
     private final long[] causes = new long[SearchCause.values().length];
 
     DeleteAffectedCache(SimParams params, Scoring scoring, SearchBackend backend, long budgetBytes) {
+        this(params, scoring, backend, budgetBytes, MemoryModel::listEntry);
+    }
+
+    DeleteAffectedCache(SimParams params, Scoring scoring, SearchBackend backend, long budgetBytes, EntrySize entrySize) {
         this.params = params;
         this.scoring = scoring;
         this.backend = new CountingBackend(backend);
         this.lru = new LruBudget(budgetBytes);
+        this.entrySize = entrySize;
     }
 
     @Override
@@ -104,7 +110,7 @@ final class DeleteAffectedCache implements Strategy {
     }
 
     @Override
-    public void change(Change change) {
+    public void change(Change change, Product before) {
         for (Entry e : entries.values()) {
             boolean shrank = false;
             for (ListKind kind : ListKind.values()) {
@@ -154,7 +160,7 @@ final class DeleteAffectedCache implements Strategy {
     }
 
     private long size(Entry e) {
-        return MemoryModel.listEntry(e.query, e.topK.size(),
+        return entrySize.of(e.query, e.topK.size(),
                 e.lists.get(ListKind.TEXT).entries.size(), e.lists.get(ListKind.VECTOR).entries.size());
     }
 

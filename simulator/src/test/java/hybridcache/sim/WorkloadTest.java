@@ -19,6 +19,7 @@ import java.util.Random;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -106,7 +107,7 @@ class WorkloadTest {
         double sumSq = 0;
         int n = 0;
         for (int i = 0; i < 20_000; i++) {
-            Change c = w.nextChange();
+            Change c = w.nextChange().change();
             if (c instanceof Change.Upsert u) {
                 Product old = live.get(u.product().id());
                 if (old != null && old.termCounts().equals(u.product().termCounts()) && old.priceCents() >= 200
@@ -143,7 +144,7 @@ class WorkloadTest {
         Map<Long, Integer> picked = new HashMap<>();
         int n = 40_000;
         for (int i = 0; i < n; i++) {
-            Change c = w.nextChange();
+            Change c = w.nextChange().change();
             switch (c) {
                 case Change.Delete d -> {
                     assertTrue(live.remove(d.productId()) != null, "deletes pick a live product");
@@ -248,7 +249,7 @@ class WorkloadTest {
         Set<Long> live = new HashSet<>(starting);
         List<Long> inserted = new ArrayList<>();
         for (int i = 0; i < 14_000; i++) {
-            switch (w.nextChange()) {
+            switch (w.nextChange().change()) {
                 case Change.Delete d -> live.remove(d.productId());
                 case Change.Upsert u -> {
                     if (live.add(u.product().id())) {
@@ -333,5 +334,27 @@ class WorkloadTest {
         // Rank 1 of Zipf(0.9) over 5,000 queries has probability 1 / H(5000, 0.9) = 1 / 14.0068.
         int top = perQuery.values().stream().mapToInt(Integer::intValue).max().orElseThrow();
         assertEquals(200_000 / 14.0068, top, 400, "reads of the most popular query");
+    }
+
+    /** D14 rule 5: every change event carries the live version just before it, or null for a new product. */
+    @ParameterizedTest
+    @EnumSource(ChangeMix.class)
+    void everyChangeCarriesTheVersionItReplaces(ChangeMix mix) {
+        Workload w = new Workload(new WorkloadConfig(500, 50, 0.9, 10, mix, 14));
+        Map<Long, Product> live = new HashMap<>();
+        for (Product p : w.startingCatalogue()) {
+            live.put(p.id(), p);
+        }
+        int replaced = 0;
+        for (int i = 0; i < 3_000; i++) {
+            Event.Write write = w.nextChange();
+            Product expected = switch (write.change()) {
+                case Change.Upsert u -> live.put(u.product().id(), u.product());
+                case Change.Delete d -> live.remove(d.productId());
+            };
+            assertSame(expected, write.before(), "change " + write.change().seq());
+            replaced += expected == null ? 0 : 1;
+        }
+        assertTrue(replaced > 1_000 && replaced < 3_000, "inserts and other changes must both occur: " + replaced);
     }
 }

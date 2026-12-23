@@ -39,19 +39,34 @@ final class MemoryModel {
         return ENTRY_OVERHEAD + QUERY_KEY + (long) RESULT_ID * resultCount;
     }
 
-    /** Entries that keep ranked lists (delete-affected and repair). */
+    /** Entries that keep ranked lists (delete-affected and repair), as counted in D9. */
     static long listEntry(Query query, int resultCount, int textEntries, int vectorEntries) {
+        return listEntry(query, resultCount, textEntries, vectorEntries, query.vector().length, LIST_ENTRY);
+    }
+
+    /**
+     * D14: the same entry, but the stored query vector counts as {@code vectorDims} components, whatever the length
+     * of the simulated one, and a list entry counts as {@code listEntryBytes}. A small entry has no list entries:
+     * its two list headers hold the key at place L and the flag (D15).
+     */
+    static EntrySize counting(int vectorDims, int listEntryBytes) {
+        return (query, resultCount, textEntries, vectorEntries) ->
+                listEntry(query, resultCount, textEntries, vectorEntries, vectorDims, listEntryBytes);
+    }
+
+    private static long listEntry(Query query, int resultCount, int textEntries, int vectorEntries, int vectorDims,
+                                  int listEntryBytes) {
         return ENTRY_OVERHEAD + QUERY_KEY
                 + (long) TERM * query.terms().size()
-                + (long) VECTOR_COMPONENT * query.vector().length
+                + (long) VECTOR_COMPONENT * vectorDims
                 + FILTER
                 + (long) RESULT_ID * resultCount
-                + 2L * LIST_HEADER + (long) LIST_ENTRY * (textEntries + vectorEntries)
+                + 2L * LIST_HEADER + (long) listEntryBytes * (textEntries + vectorEntries)
                 + SEQ;
     }
 
-    static long repairEntry(CacheEntry entry, int resultCount) {
-        return listEntry(entry.query(), resultCount, entry.list(ListKind.TEXT).size(), entry.list(ListKind.VECTOR).size());
+    static long repairEntry(EntrySize size, CacheEntry entry, int resultCount) {
+        return size.of(entry.query(), resultCount, entry.list(ListKind.TEXT).size(), entry.list(ListKind.VECTOR).size());
     }
 
     /** A repair entry with full lists (D entries each), K results, 3 terms and a 64-dim vector. */

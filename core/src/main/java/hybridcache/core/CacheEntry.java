@@ -42,7 +42,8 @@ public final class CacheEntry {
         lastAppliedSeq = seq;
     }
 
-    boolean fusedIsCurrent() {
+    /** False if a list changed since the last read. Then {@link #topK()} may be out of date. */
+    public boolean fusedIsCurrent() {
         return fusedIsCurrent;
     }
 

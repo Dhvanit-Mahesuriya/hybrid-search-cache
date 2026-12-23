@@ -6,13 +6,13 @@ enum SearchCause {
     NO_CACHE,
     /** The query was never stored before. */
     FIRST,
-    /** The query was stored, then evicted by the LRU budget. */
+    /** The query was stored, then evicted by the LRU budget (D14: by rule 3 or 4). */
     EVICTED,
     /** TTL: the stored result was too old. */
     EXPIRED,
     /** Clear-all: a change removed every entry. */
     CLEARED,
-    /** Delete-affected: a change invalidated this list. */
+    /** Delete-affected: a change invalidated this list. D14: a change deleted the small entry (rule 5). */
     INVALIDATED,
     /** Repair: a list fell below L and was refilled. */
     REFILL;

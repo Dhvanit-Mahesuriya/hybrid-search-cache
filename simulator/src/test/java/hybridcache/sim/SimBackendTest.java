@@ -55,7 +55,7 @@ class SimBackendTest {
     void changesMustArriveInOrder() {
         Workload workload = new Workload(new WorkloadConfig(10, 5, 0.9, 0, ChangeMix.BALANCED, 1));
         SimBackend backend = new SimBackend(new Bm25Scoring(workload.startingCatalogue()), workload.startingCatalogue(), 10);
-        Change c = workload.nextChange();
+        Change c = workload.nextChange().change();
         backend.apply(c);
         org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> backend.apply(c));
     }

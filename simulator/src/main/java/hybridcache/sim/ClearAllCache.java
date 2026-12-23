@@ -1,6 +1,7 @@
 package hybridcache.sim;
 
 import hybridcache.core.Change;
+import hybridcache.core.Product;
 import hybridcache.core.Query;
 import hybridcache.core.SearchBackend;
 
@@ -57,7 +58,7 @@ final class ClearAllCache implements Strategy {
     }
 
     @Override
-    public void change(Change change) {
+    public void change(Change change, Product before) {
         for (String key : entries.keySet()) {
             gone.put(key, SearchCause.CLEARED);
         }

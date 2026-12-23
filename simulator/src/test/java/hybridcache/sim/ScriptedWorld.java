@@ -37,14 +37,14 @@ final class ScriptedWorld {
     }
 
     ScriptedWorld delete(long id) {
-        events.add(new Event.Write(new Change.Delete(++seq, id)));
+        events.add(new Event.Write(new Change.Delete(++seq, id), product(id)));
         return this;
     }
 
     /** Inserts a new product; its scores must already be in the table. */
     ScriptedWorld insert(long id, Double text, double vector) {
         scoring.set(id, text, vector);
-        events.add(new Event.Write(new Change.Upsert(++seq, product(id))));
+        events.add(new Event.Write(new Change.Upsert(++seq, product(id)), null));
         return this;
     }
 
