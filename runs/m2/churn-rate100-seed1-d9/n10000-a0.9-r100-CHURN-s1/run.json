@@ -1,0 +1,1 @@
+{"args":"cell --products 10000 --budgets 1500,500,5000 --alpha 0.9 --rate 100 --mix CHURN --seed 1 --out D:/Projects/Project-1/hybrid-cache/runs/m2/churn-rate100-seed1-d9/n10000-a0.9-r100-CHURN-s1","commit":"b5b67fc","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":700,"finishedAt":"2026-12-23T08:31:30.510695200Z","wallSeconds":800.8}

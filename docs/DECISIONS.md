@@ -333,8 +333,10 @@ The D9 plan and its decision program stay as they are, so the D9 verdict can sti
 | Cells out of 8 | 384 dimensions: 10,000 products | 100,000 products | 64 dimensions: 10,000 products | 100,000 products |
 |---|---|---|---|---|
 | Shrink wins | 8 | 8 | 8 | 8 |
-| Small entries only wins | 5 | 7 | 3 | 7 |
+| Small entries only wins | 5 | 8 (corrected, see below) | 3 | 7 |
 | Shrink needs at least 30% fewer list-searches than small entries only | 2 | 0 | 7 | 4 |
+
+**Correction, 2026-12-23, before the 80 runs.** The table first said 7 instead of 8. The reviewer's prototype kept deleted small entries in memory until they were evicted. D14 deletes them at once, and the simulator gives 8 of 8 on seed 1 (runs/m2/check-seed1.txt). No rule changed.
 
 So the simplicity rule will probably choose small entries only. This was known when 384 was chosen. The reason for 384 is that it matches the real system.
 
@@ -365,3 +367,13 @@ Written before the code and before any result. The simulator and the independent
   - 3 for the 8-byte check;
   - 4 for the 64-dimension check.
 - **Old versions.** Each change event of the simulator carries the old version. The reference does not use it. It looks the old version up in its own catalogue, so a wrong old version in an event shows up as a difference in the counts.
+
+### Checks on seed 1, before the 80 runs
+- **Same D9 counts.** The 16 D9 cells were run again with the new code. All 384 rows are identical to the saved D9 runs in all 33 fields that are not times.
+- **Formula.** Small entries only at 64 dimensions and the main budget needs exactly 2 × (reads − hits) list-searches, as calculated in D14, in 16 of 16 cells.
+- **No stale results.** No exact strategy returned one, also with CHURN at 100 changes per 1,000 reads. At 100,000 products that CHURN run was shortened to 25,000 reads.
+- **Time of one full run,** alone on the machine (α = 0.9, 10 changes per 1,000 reads, BALANCED): 317 s with 10,000 products and 461 s with 100,000. The other seed-1 runs shared the machine with two more, so their times must not be used.
+- **Planted bugs.** The tests catch all 22 bugs planted for D14 (runs/m2/mutations-d14.txt) and again all 24 older ones (runs/m2/mutations-d9-again.txt).
+- **Outside review of commit b5b67fc: passed.** It found one gap in the tests: C1 and C2 always agreed in the made-up results. Two new tests check each condition alone. The programs did not change after b5b67fc.
+
+`python simulator/check_seed1.py` repeats the first three checks on the saved runs. Its output is runs/m2/check-seed1.txt.

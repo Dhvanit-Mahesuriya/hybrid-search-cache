@@ -1,0 +1,1 @@
+{"args":"batch --plan d14 --seeds 1 --shard 15/16 --out D:/Projects/Project-1/hybrid-cache/runs/m2/d14-seed1 run=n100000-a1.2-r10-PRICE_HEAVY-s1","commit":"b5b67fc","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":900,"finishedAt":"2026-12-23T08:21:34.246044Z","wallSeconds":357.1}
