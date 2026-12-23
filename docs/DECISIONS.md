@@ -343,3 +343,25 @@ So the simplicity rule will probably choose small entries only. This was known w
 - The result depends on the vector size. With 384 dimensions the vector takes 1,536 of the 1,760 bytes of a small entry. With a larger model, fewer small entries fit.
 - Only the counted bytes use 384 dimensions. The rankings, how often a change matters, and the CPU times are those of 64-dimension vectors. Scoring a 384-dimension vector takes longer.
 - Every change is checked against every entry, with up to four scores per small entry (two lists, two versions). RELATED_WORK.md names two ways to avoid this.
+
+## D15. How the simulator implements D14 (implementation choices, not D14 rules) — 2026-12-23
+Written before the code and before any result. The simulator and the independent reference both follow this text. Everything not named here is as in D13.
+
+- **One order.** Every entry, full or small, remembers the number of its last read. "Read longest ago" means the lowest number. A change, a shrink and a new size do not alter it.
+- **Making room.** This happens after a read, and after a change has reached every entry. Repeat while the total exceeds the budget:
+  1. If there is a full entry, take the one read longest ago. If one of its lists needs a refill, remove the entry. Otherwise store it as a small entry. If a list changed since the last read, fuse first.
+  2. If there is no full entry, remove the small entry read longest ago.
+- **Keys.** The old version of a product is the live one just before the change, or none. The new version is none after a delete. A version that does not pass the filter, or does not match, has no key.
+- **Small entries only.** A miss searches both lists to depth `L`. If a search returns fewer than `L` matches, the flag is set. Otherwise the last match is the stored key.
+- **Bytes.** An entry with lists takes `48 + 8 + 4·terms + 4·V + 20 + 8·result IDs + 2·24 + E·(text entries + vector entries) + 8`.
+  - `V` is the counted vector size, 384 or 64. `E` is the size of a list entry, 16 or 8.
+  - A small entry has no list entries. The 24 bytes of each list header hold the stored key (score 8, ID 8) and the flag.
+  - "Result IDs" is the length of the last fused result. Sizes are taken again after a read, after a change of a list, and after shrinking.
+- **Searches by cause.** A miss counts 2 under the reason why the query is not stored: first request, evicted (rule 3 or 4), or invalidated (rule 5). A refill counts 1.
+- **TTL and clear-all** store no query vector. They run once under the smallest budget, as in D13. At most 5,000 × 144 = 720,000 bytes are needed, below the 792,000 of that budget.
+- **Rows.** Each run has 37:
+  - 18 that do not depend on the budget: no cache, 16 TTL values and clear-all;
+  - 12 with 384 dimensions: delete-affected, shrink, full entries only and small entries only, at three budgets;
+  - 3 for the 8-byte check;
+  - 4 for the 64-dimension check.
+- **Old versions.** Each change event of the simulator carries the old version. The reference does not use it. It looks the old version up in its own catalogue, so a wrong old version in an event shows up as a difference in the counts.
