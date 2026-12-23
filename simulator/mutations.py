@@ -3,7 +3,10 @@
 Usage (from the repository root): python simulator/mutations.py [part of a bug name] [test filter]
   all bugs, all simulator tests:  python simulator/mutations.py > runs/m2/mutations.txt
   only the three D9 settings:     python simulator/mutations.py "D9 setting" "*WorkloadTest*"
+  only the bugs of D14:           python simulator/mutations.py "D14" "*D14*"
 Each source file is restored byte for byte after its run; the script stops if a restore does not match.
+Options through the environment: MUTATIONS_SHARD=0/2 runs every second bug, and MUTATIONS_GRADLE names another
+Gradle script. With both, two exported copies of the repository can share the work.
 """
 import os
 import re
@@ -11,7 +14,7 @@ import subprocess
 import sys
 
 SRC = "simulator/src/main/java/hybridcache/sim/"
-GW = "D:/Projects/Project-1/gw.sh"
+GW = os.environ.get("MUTATIONS_GRADLE", "D:/Projects/Project-1/gw.sh")
 
 MUTATIONS = [
     ("delete-affected drops a list after a harmless price change", "DeleteAffectedCache.java",
@@ -64,13 +67,58 @@ MUTATIONS = [
      [("QUERY_SAME_CLUSTER = 0.8;", "QUERY_SAME_CLUSTER = 0.7;")]),
     ("D9 setting: product IDs in creation order", "Workload.java",
      [("id = 1 + (long) (idRnd.nextDouble() * MAX_ID);", "id = usedIds.size() + 1;")]),
+    # The eight bugs that the student asked for when approving D14. The last one is planted in two places.
+    ("D14: shrinks without fusing again after a change", "ShrinkCache.java",
+     [("if (!entry.fusedIsCurrent()) {", "if (false) {")]),
+    ("D14: checks only the new key, not the old key", "SmallEntry.java",
+     [("return ranksAtOrAbove(oldKey, keyAtL) || ranksAtOrAbove(newKey, keyAtL);",
+       "return ranksAtOrAbove(newKey, keyAtL);")]),
+    ("D14: 'above' instead of 'at or above' the stored key", "SmallEntry.java",
+     [("ScoredId.RANK_ORDER.compare(key, keyAtL) <= 0;", "ScoredId.RANK_ORDER.compare(key, keyAtL) < 0;")]),
+    ("D14: a list with fewer than L matches is treated as not affected", "SmallEntry.java",
+     [("return true; // fewer than L matches", "return false; // fewer than L matches")]),
+    ("D14: a full entry that needs a refill is shrunk instead of removed", "ShrinkCache.java",
+     [("            if (needsRefill(entry)) {", "            if (false) {")]),
+    ("D14: small entries are evicted while full entries are left", "ShrinkCache.java",
+     [("            if (full.size() == 0) {", "            if (small.size() > 0) {")]),
+    ("D14: shrinking counts as a read", "ShrinkCache.java",
+     [("    private final SmallEntries small;\n", "    private final SmallEntries small;\n    private long lastNow;\n"),
+      ("        String key = query.key();\n", "        String key = query.key();\n        lastNow = now;\n"),
+      ("long lastRead = full.lastRead(key);", "long lastRead = lastNow;")]),
+    ("D14: wrong byte count after shrinking (two list entries too many)", "SmallEntries.java",
+     [("entrySize.of(entry.query(), entry.topK().size(), 0, 0)", "entrySize.of(entry.query(), entry.topK().size(), 1, 1)")]),
+    ("D14: wrong byte count after a change (full entries not measured again)", "ShrinkCache.java",
+     [("            full.resize(entry.query().key(), MemoryModel.repairEntry(entrySize, entry, entry.topK().size()));\n", "")]),
+    # Further bugs around D14, chosen by Claude.
+    ("D14 extra: an event carries the new version as the old one", "Workload.java",
+     [("return new Event.Write(new Change.Upsert(++seq, updated), old);",
+       "return new Event.Write(new Change.Upsert(++seq, updated), updated);")]),
+    ("D14 extra: a deleted small entry still counts its bytes", "ByLastRead.java",
+     [("            totalBytes -= slot.bytes;\n", "            totalBytes -= slot.entry instanceof SmallEntry ? 0 : slot.bytes;\n")]),
+    ("D14 extra: reading a small entry does not update its last read", "SmallEntries.java",
+     [("        stored.markRead(key, now);\n", "")]),
+    ("D14 extra: 64 instead of 384 dimensions decide", "D14.java",
+     [("static final int VECTOR_DIMS = 384;", "static final int VECTOR_DIMS = 64;")]),
+    ("D14 extra: R = 50 instead of 10", "D14.java",
+     [("new SimParams(10, 100, 10, 60)", "new SimParams(10, 100, 50, 60)")]),
+    ("D14 extra decision: small entries only replace shrink without their own go", "DecisionD14.java",
+     [("return smallOnly == Decision.Verdict.GO ? Result.GO_WITH_SMALL_ENTRIES_ONLY : Result.DISCUSS;",
+       "return Result.GO_WITH_SMALL_ENTRIES_ONLY;")]),
+    ("D14 extra decision: the simplicity rule adds up both sizes", "DecisionD14.java",
+     [("            if (count(cells, n, CellResult::fullEntriesHelp) >= 4) {",
+       "            if (cells.stream().filter(CellResult::fullEntriesHelp).count() >= 4) {")]),
+    ("D14 extra decision: 1 to 4 winning cells mean discuss", "DecisionD14.java",
+     [("fewest <= 3 ? Decision.Verdict.DISCUSS", "fewest <= 4 ? Decision.Verdict.DISCUSS")]),
+    ("D14 extra decision: runs with seeds 1 to 5 are accepted", "DecisionD14.java",
+     [("if (seed < D14.FIRST_SEED || seed > D14.LAST_SEED) {", "if (seed > D14.LAST_SEED) {")]),
 ]
 
 
 def main():
     part = sys.argv[1] if len(sys.argv) > 1 else ""
     tests = ["--tests", sys.argv[2]] if len(sys.argv) > 2 else []
-    chosen = [m for m in MUTATIONS if part in m[0]]
+    shard, shards = map(int, os.environ.get("MUTATIONS_SHARD", "0/1").split("/"))
+    chosen = [m for m in MUTATIONS if part in m[0]][shard::shards]
     caught = 0
     for name, file, edits in chosen:
         path = SRC + file
