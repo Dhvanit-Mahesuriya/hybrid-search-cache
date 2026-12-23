@@ -4,7 +4,7 @@ This project applies known top-k view maintenance to cached hybrid search result
 
 We did not find an existing system that repairs cached RRF results. Our search was limited, so this is not proof that none exists.
 
-Status: the two top-k papers were read in full (Yi et al.) or in their main sections (Baikousi and Vassiliadis: Sections 1–3, 5.3–5.4, 6–7). The three caching papers have so far been checked only at the abstract and metadata level. They will be read in full before this document is finished.
+Status: Yi et al., Blanco et al., Bai and Junqueira, and the two "Second Chance" papers were read in full. Baikousi and Vassiliadis was read in its main sections (1–3, 5.3–5.4, 6–7). Of Bortnikov et al. we could read only the abstract, because the full text is not freely available. Aker and ARCADE have so far been checked only at the abstract and metadata level. They will be read in full before this document is finished.
 
 ## Top-k materialized view maintenance (the technique we use)
 
@@ -45,10 +45,77 @@ Link: https://www.cs.uoi.gr/~pvassil/publications/2010_DAPD/DAPD_2010_SpringerOn
 ## Caching search results under index updates
 
 ### Blanco, Bortnikov, Junqueira, Lempel, Telloli and Zaragoza, "Caching Search Engine Results over Incremental Indices", SIGIR 2010, pp. 82–89
-- Predicts which cached text queries an index update affects, and invalidates only those.
-- Reports up to 30% fewer unnecessary query evaluations than a TTL scheme.
-- It invalidates; it does not repair. It does not cover vector search or rank fusion.
-- This is close to our "delete affected entries" baseline.
+Link: https://www.dc.fi.udc.es/~roi/publications/sigir2010b.pdf (DOI 10.1145/1835449.1835466)
+
+- **Problem.** The index of a search engine keeps changing, so cached results become stale.
+- **Idea.** A "cache invalidation predictor" has two parts. One makes a short description (a "synopsis") of each new or changed document: a chosen share of its top TF-IDF terms. The other finds the cached queries that the synopsis matches, and invalidates them.
+- **Score thresholding (Section 4.1.2).** The synopsis is scored for the cached query with the engine's own ranking function. The query is invalidated only if this score is higher than the score of its last cached result.
+  - The authors call this imperfect. Term statistics drift, so an old cached score and a new score cannot be compared exactly.
+- **Deletes.** A cached result that contains a deleted document is always invalidated.
+- **Bounds.** A revision can be ignored if it differs from the old text by less than a threshold. An age limit (TTL) bounds how long a missed change stays visible.
+- **Result.** Tested on the history of Wikipedia with 9,234 distinct queries from a Yahoo! log. At the same share of stale results, needless query evaluations were 25–30% lower than with TTL alone.
+- **Not covered:** repairing a result, vector search, rank fusion, and a limit on cache size.
+- **Relevance to us.** Close to our "delete affected entries" baseline. The small entries of D14 use the same idea: compare the changed product's score with a stored score.
+- **Differences in D14.**
+  - There are two lists per query. The threshold is the key (score, then ID) at place `L` = 100 of each list, not the score of the last shown result.
+  - The old version of the product is checked too. A small entry does not store which products are among its first `L`.
+  - Statistics are frozen within an epoch and the whole product is scored, so the comparison is exact.
+
+### Bortnikov, Lempel and Vornovitsky, "Caching for Realtime Search", ECIR 2011, LNCS 6611, pp. 104–116
+DOI 10.1007/978-3-642-20161-5_12
+
+- **Only the abstract was read.** The full text is sold by the publisher, and we found no free copy. The points below come from the abstract and from the description by Bai and Junqueira (pp. 649–650).
+- **Idea.** Follows up on Blanco et al., with two of the same authors: new rules for the cache invalidation predictor, tested in a more realistic setting. The cached queries are kept in an index of their terms. A changed document is run as a query against this index to find the cached results it may affect.
+- **Result.** A cache that only evicts by last use (LRU) does not keep results fresh. With their predictors, 97% of the queries get a fresh result, with little effect on the hit rate.
+- **Does it already do what small entries do?** As far as the abstract shows, yes in the main idea: a cache of final results from which index changes remove the affected ones. It is not exact (97% fresh). Which scores it stores and compares can be settled only with the full text.
+- **Relevance to us.** An index over the cached queries would avoid checking every change against every entry.
+
+### Bai and Junqueira, "Online Result Cache Invalidation for Real-time Web Search", SIGIR 2012, pp. 641–650
+Link: https://static.aminer.org/pdf/20170130/pdfs/sigir/zds7up1wbmu3ym49wjkhrc6qlseohync.pdf (DOI 10.1145/2348283.2348369)
+
+- **Problem.** With Blanco et al., every index change is compared with every cached query. The cost of a change grows with the size of the cache.
+- **Idea.** Decide when a cached result is read, not when a document changes. Recently added and changed documents are kept in a small extra index. On a hit, the query is run against this small index. The cached result is dropped in two cases:
+  - one of its documents was deleted after the result was stored;
+  - a document in the small index that is not in the cached result scores higher than the last (k-th) cached document.
+- **Shortcuts.** A result is returned without this check if it is younger than a chosen age (which can return a stale result), or if one of the query's terms has not been touched by any change since (which is safe, because a match must contain all terms).
+- **Not exact.** Changes of order inside the top k are ignored, and old changes leave the small index. With 100,000 documents in it, 0.25% of the answers were stale.
+- **Result.** Tested on documents and queries of Yahoo! News, with a cache of unlimited size. Compared with Blanco et al.: about 50% fewer stale results, 90% fewer needless invalidations, and 73% more events handled per second.
+- **Does it already do what small entries do?** **Yes, in the main idea.** It keeps only the final result of a query, and drops it when a changed document scores higher than the last cached one.
+- **Not covered:** two lists with fusion, vector search, a limit on cache size, and the old version of a changed document.
+- **Relevance to us.** Checking at read time would also avoid comparing every change with every entry.
+
+### "Second Chance": large and small cache entries
+- Altingovde, Ozcan, Cambazoglu and Ulusoy, "Second Chance: A Hybrid Approach for Dynamic Result Caching in Search Engines", ECIR 2011, LNCS 6611, pp. 510–516. Link: http://www.cs.bilkent.edu.tr/~oulusoy/ecir11.pdf (DOI 10.1007/978-3-642-20161-5_51)
+- Ozcan, Altingovde, Cambazoglu and Ulusoy, "Second Chance: A Hybrid Approach for Dynamic Result Caching and Prefetching in Search Engines", ACM Transactions on the Web 8(1), Article 3, 2013. Link: http://www.cs.bilkent.edu.tr/~oulusoy/acm_tweb2014.pdf (DOI 10.1145/2536777)
+
+- **Idea.** The result cache has two parts. The "HTML" part stores complete result pages. The "docID" part stores only the document IDs, assumed to be 64 times smaller. A new result goes into both parts. When its page is evicted (LRU), its IDs can still be there, so the query gets a "second chance".
+- **Cost of a hit.** A hit on a page is free. A hit on IDs saves the ranking work, but the documents are fetched and the snippets built again. The page then goes back into the large part.
+- **Memory.** A fixed share of the cache belongs to each part. The best share depends on the cache size.
+- **Findings.** With a suitable share, the mixed cache has a lower average query time than a cache of pages only. The smaller the cache, the larger the best share for IDs. For a small cache, IDs only can even be best.
+- **What the 2013 article adds.** More cost settings, prefetching of further result pages, and a classifier that keeps queries expected only once out of the large part.
+- **Changes to the index are not covered.** The 2013 article says so. It names combining such a cache with invalidation methods as future work (p. 3:20), and cites Blanco et al. among those methods.
+- **Relevance to us.** The full and small entries of D14 follow this idea.
+- **Differences in D14.**
+  - An entry is either full or small, never both. No share is fixed: full entries are shrunk when memory is full, and small ones are evicted only when no full one is left.
+  - A small entry holds the final top 10, so a hit costs no search. It stays small.
+  - Both kinds follow product changes. Full entries are repaired. Small ones are deleted when a change may affect them.
+
+### What D14 takes from where
+D14 (docs/DECISIONS.md) combines known ideas:
+
+| Part of D14 | Known from |
+|---|---|
+| Spare entries and refills in full entries | Yi et al. 2003 |
+| Keeping only the final result, and deleting it when a changed product's score passes a stored score | Blanco et al. 2010; Bai and Junqueira 2012; in its main idea also Bortnikov et al. 2011 (abstract) |
+| Large and small entries, with the small one outliving the large one | Altingovde et al. 2011; Ozcan et al. 2013 |
+| Combining two entry sizes with invalidation | Suggested as future work by Ozcan et al. 2013 |
+
+**Small entries are a known idea.** The three invalidation papers already cache final results and delete the ones that a change may affect. Our small entries adapt this to fused results:
+- They store the key at place `L` of both lists, because RRF uses the first `L` matches of each list, not only the results shown.
+- They check the old and the new version of a product.
+- With statistics frozen within an epoch, this gives no stale result at all. The papers accept a small share of stale results.
+
+We have not searched thoroughly for later work that combines two entry sizes with invalidation.
 
 ### Oh et al., "Aker: Density-Aware Approximate Caching for Vector Search", PVLDB 19(10): 2727–2740, 2026; arXiv 2609.03712
 - Approximate cache for disk-based approximate nearest-neighbour search, with similarity thresholds per query.
@@ -65,7 +132,10 @@ Link: https://www.cs.uoi.gr/~pvassil/publications/2010_DAPD/DAPD_2010_SpringerOn
 |---|---|---|---|---|---|
 | Yi et al. 2003 | One top-k view, by refill | No | No | No | No |
 | Baikousi and Vassiliadis 2010 | Many top-k views, sized for deletions | No | No | No | No |
-| Blanco et al. 2010 | Invalidates cached text results | No | Not handled by repair | No | No |
+| Blanco et al. 2010 | Invalidates cached text results | No | Named as a source of error | No | No |
+| Bortnikov et al. 2011 (abstract only) | Invalidates cached text results | No | Not known | No | No |
+| Bai and Junqueira 2012 | Invalidates cached text results when they are read | No | Needs regular updates of the statistics | No | No |
+| Altingovde et al. 2011; Ozcan et al. 2013 | Large and small cached text results; no index changes | No | Not covered | No | No |
 | Aker 2026 | Approximate vector cache | No | No | Yes | No |
 | ARCADE 2026 | Materialized views for continuous hybrid queries | To confirm | To confirm | Yes | To confirm |
-| This project | Repairs cached RRF results | RRF | Frozen per epoch | Yes (exact first) | Yes |
+| This project | Repairs cached RRF results (M1); shrinks them when memory is full (D14) | RRF | Frozen per epoch | Yes (exact first) | Yes |

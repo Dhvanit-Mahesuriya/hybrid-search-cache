@@ -238,3 +238,108 @@ These state what the Stage A code already does, so a second implementation can b
 - Three D9 settings had no test of their own: the 0.6 share of topic words, the 0.8 share of query vectors drawn near the query's own topic, and random product IDs. `WorkloadTest` now checks all three.
 - Topics are not visible from outside the generator, so the tests read a topic from the vector (nearest of 50 centres). That is wrong for about 1% of vectors, so the expected values are 0.60 and 0.79, not 0.608 and 0.80. The comments in the tests explain this.
 - **Planted bugs.** Topic words at 0.5, query vectors at 0.7, and product IDs in creation order: each makes exactly its own test fail (runs/m2/mutations-d9-settings.txt). `simulator/mutations.py` now plants 24 bugs. The other 21 were not run again, because no code outside the tests changed.
+
+## D14. Strategy "shrink": full entries become small when memory is full — approved 2026-12-23
+**Status: approved by the student on 2026-12-23, with changes that are included below.** This text was committed before any code for it was written. **Do not change it after seeing results.**
+
+**Why.** Repair failed D9 because its entries are too large. Apart from first requests, its searches came from eviction, not from product changes ("Result of D9"). Shrink keeps an answer for many more queries in the same memory.
+
+**Credit.** This design combines known ideas: spare entries and refills (Yi et al. 2003), deleting a cached result by comparing scores with a stored score (Blanco et al. 2010, Bai and Junqueira 2012), and large and small cache entries (Altingovde et al. 2011, Ozcan et al. 2013). The main idea of a small entry is therefore known. See RELATED_WORK.md.
+
+### Design
+`K = 10`, `L = 100`. A **key** is a (score, product ID) pair. The higher score ranks first, then the lower ID.
+
+1. **Miss.** Search both lists (cost 2) and store a **full entry**: both lists, kept correct by the M1 repair code, with `R = 10`.
+2. **Memory full.** Shrink the full entry that was read longest ago. A **small entry** keeps the query, the final top 10, and for each list the key at place `L`, or a flag if the list has fewer than `L` matches.
+3. **Refill needed.** If a list of that full entry needs a refill, remove the entry instead of shrinking it.
+4. **Eviction.** Evict small entries, the one read longest ago first, only when no full entry is left to shrink.
+5. **Product change.** Each change event carries the old and the new version of the product. For every small entry and each list, compute the old and the new key.
+   - If they are equal, or the product matches in neither version, nothing changed.
+   - Otherwise delete the small entry if the old or the new key ranks at or above the stored key, or if the list has fewer than `L` matches.
+6. **Reading a small entry** costs 0 searches and keeps it small.
+
+Details that the rules leave open (proposed by Claude, approved with this decision):
+- **Fuse before shrinking.** The M1 code fuses only on reads. If a list changed since the last read, fuse again before storing the top 10. Otherwise a small entry could start with an old answer.
+- **Order.** Shrinking is not a read. The entry just read is the last full one to be shrunk, but it is shrunk before any small entry is evicted (rule 4).
+- **When.** Room is made after a miss, after a refill, and after a change that made lists longer.
+- **Causes.** Searches after rule 3 or 4 count as "evicted", searches after rule 5 as "invalidated".
+- **Old versions** are added to the simulated events without a new random draw. A seed still gives the same workload.
+
+### Why a small entry can never return a wrong result
+A small entry is never edited, only kept or deleted. So it is enough to show that it is right when it is made, and stays right while it is kept.
+
+1. **What the answer depends on.** RRF uses only the IDs and places of the first `L` matches of each list.
+2. **Right when made.** The first `L` entries of a full entry are the first `L` matches of a fresh search, unless a refill is needed (CORRECTNESS.md). In that case the entry is removed instead (rule 3).
+3. **What the stored key says.** A match is among the first `L` exactly when its key ranks at or above the key at place `L`. No two products share a key, because the key contains the ID.
+4. **One product changes.** Scores are fixed, so only this product's key can change. For each list:
+   - Equal keys, or no match in either version: the list is the same.
+   - Fewer than `L` matches: every match is among the first `L`, so the change may matter. The entry is deleted.
+   - The old key ranks at or above the stored key: the product was among the first `L`. The new key does: it enters them. In both cases the entry is deleted.
+   - Otherwise the product was not among them and does not enter them. These matches, their order and the key at place `L` stay the same.
+5. **Many changes.** After each change, the entry is gone, or both lists still have the same first `L` matches and the stored keys are still right. So step 4 also holds for the next change.
+
+The old version is needed because a small entry does not store which products are among its first `L`. The rule may delete an entry whose top 10 would not have changed. That costs searches, but never gives a wrong result.
+
+*Example* with stored key (7.5, ID 8). Product 5 rises from score 3.0 to 7.5. Its key (7.5, 5) ranks above (7.5, 8), so the entry is deleted. If product 9 does the same, (7.5, 9) ranks below (7.5, 8), so the entry is kept.
+
+**Assumptions:**
+- Scores are fixed within a statistics epoch. Entries of an older epoch are never used (M3).
+- Every change reaches the cache, in order, with the exact old version. A repeated change does no harm. A lost change or a wrong old version could leave a wrong entry, so the outbox must store both versions (M4).
+- Keys come from the same scoring code as the searches, so equal scores are equal bit for bit.
+- No change comes between the searches of a miss and storing the entry (D8, M4).
+- Searches are exact (CORRECTNESS.md, assumption 2).
+
+### Test
+As D9 with its clarifications, except:
+
+1. **Seeds 6 to 10,** because the design was chosen after looking at seeds 1 to 5. No strategy has been run on seeds 6 to 10. Development and timing runs never use them. (Two unit tests use seeds 6 and 7 for small workloads, without any strategy.)
+2. **Strategies.** No cache, TTL (16 values), clear-all, delete-affected, shrink, and the two parts of shrink alone. D9's repair with `R = 50` is not run again.
+   - *Full entries only:* the M1 repair cache with `R = 10`.
+   - *Small entries only:* a miss costs 2 and stores a small entry at once.
+3. **Counted vector size: 384 dimensions.** The real system (M3) will use a small embedding model, and these usually have 384 dimensions. So the memory model counts 1,536 bytes for every stored query vector. This applies to every strategy that stores the query vector: delete-affected, shrink, full entries only and small entries only.
+   - This size decides C1, C2, the verdict and the simplicity rule.
+   - Only the counted bytes change. The simulated vectors and all scores stay at 64 dimensions.
+4. **Budgets.** The same bytes as in D9. The 1,500-entry budget (7,920,000 bytes) decides. 500 (2,640,000) and 150 (792,000) are sensitivity checks.
+5. **Conditions and verdict.** Shrink takes the place of repair in C1, C2 and the verdict order.
+6. **Simplicity rule.** Keep full entries only if shrink needs at least 30% fewer list-searches than small entries only (median ≤ 0.70 × median, main budget), in at least 4 of 8 cells at one of the sizes (one is enough). Otherwise use small entries only.
+   - This rule is applied only after a "go" for shrink. Small entries only may then replace shrink only if it would get a "go" itself, by the same C1, C2 and verdict order. If it would not, the result is "stop and discuss". (Proposed by Claude, accepted by the student.)
+7. **8-byte check.** Repeat the main budget with 8 instead of 16 bytes per list entry, for delete-affected, full entries only, and the full entries of shrink. The vector size stays at 384. The budget in bytes and all other sizes stay the same. Small entries only stores no lists, so its result does not change. This is a sensitivity check.
+8. **64-dimension check.** Repeat the main budget with 256 bytes per stored query vector, for the same four strategies as in point 3. This is a sensitivity check.
+9. **No verdict** under the conditions of D9, with seeds 6 to 10. The exact strategies are now no cache, clear-all, delete-affected, shrink, full entries only and small entries only.
+10. **Reported beside the verdict:** C1 and C2 for small entries only, searches by cause, full and small entries at the end, and CPU time per change and per read.
+
+The D9 plan and its decision program stay as they are, so the D9 verdict can still be reproduced.
+
+### Sizes (memory model of D13, only the vector size is new)
+| Entry with 3 terms, 10 results and full lists | 384 dimensions (decides) | 384, 8 bytes per list entry | 64 dimensions |
+|---|---|---|---|
+| Full entry, `R = 10` | 5,280 | 3,520 | 4,000 |
+| Delete-affected | 4,960 | 3,360 | 3,680 |
+| Small entry | 1,760 | 1,760 | 480 |
+
+- **384 dimensions.** The main budget holds 1,500 full entries or 4,500 small ones. The 500-entry budget holds 500 or 1,500, the 150-entry budget 150 or 450. (A full entry takes exactly as many bytes as a full entry of D9, which had 64 dimensions and `R = 50`.)
+- Not all 5,000 queries fit as small entries, so small entries can be evicted at the main budget. A full entry takes the room of three small ones. By rule 4, full entries stay only while there is room beside the small ones, for example after product changes deleted some.
+- **64 dimensions.** All 5,000 queries fit as small entries in 2,420,000 bytes. Beside them, the main budget has room for about 1,570 full entries. No small entry is ever evicted.
+
+### Known before the test
+**What was known when.** The student set the design, the seeds, the budgets and the 30% limits first. Then the facts below became known. After that, the student changed the counted vector size from 64 to 384 dimensions.
+
+1. **Calculated from the saved D9 runs (seeds 1 to 5). True only for 64 dimensions,** where the main budget never evicts a small entry.
+   - Small entries only misses exactly the reads on which delete-affected with 5,000 entries (no evictions) had to search. So its list-searches are 2 × (reads − hits) of that saved row. It would win 3 of 8 cells at 10,000 products and 7 of 8 at 100,000.
+   - Shrink never needs more searches than small entries only. If no change touched the first `L` matches since the last read, both answer without a search. Otherwise small entries only pays 2, the most that shrink can pay.
+   - With 384 dimensions, small entries can be evicted. Then neither statement has to hold.
+2. **A quick prototype by an outside reviewer,** on seed 1 only, in all 16 cells at the main budget. Its code and output are not in this repository. The student passed on these counts:
+
+| Cells out of 8 | 384 dimensions: 10,000 products | 100,000 products | 64 dimensions: 10,000 products | 100,000 products |
+|---|---|---|---|---|
+| Shrink wins | 8 | 8 | 8 | 8 |
+| Small entries only wins | 5 | 7 | 3 | 7 |
+| Shrink needs at least 30% fewer list-searches than small entries only | 2 | 0 | 7 | 4 |
+
+So the simplicity rule will probably choose small entries only. This was known when 384 was chosen. The reason for 384 is that it matches the real system.
+
+### Limits
+- Seeds 6 to 10 come from the same workload model. They show whether the result depends on the random draws, not whether it holds for real traffic.
+- The result depends on the vector size. With 384 dimensions the vector takes 1,536 of the 1,760 bytes of a small entry. With a larger model, fewer small entries fit.
+- Only the counted bytes use 384 dimensions. The rankings, how often a change matters, and the CPU times are those of 64-dimension vectors. Scoring a 384-dimension vector takes longer.
+- Every change is checked against every entry, with up to four scores per small entry (two lists, two versions). RELATED_WORK.md names two ways to avoid this.
