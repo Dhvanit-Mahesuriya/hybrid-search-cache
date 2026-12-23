@@ -156,6 +156,24 @@ Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessar
     - an exact strategy (no cache, clear-all, delete-affected, repair) returning a stale result, which would be a simulator bug.
   - Runs of other cells (stress tests) are ignored by the decision.
 
+## Result of D9 — 2026-12-23: NO_GO
+Simulated data. The student accepted this result on 2026-12-23. The rules and numbers of D9 above are unchanged.
+
+- **Verdict:** NO_GO. Repair wins 1 of 8 cells at 10,000 products and 0 of 8 at 100,000. No winning cell at one size is a no-go.
+- **Source:** 80 decision runs of version `3c73c8c` in runs/m2/decision. The report, as printed, is runs/m2/decision-report/decision.md. A second program, written from the text of D9, gave the same medians in all 16 cells and the same verdict.
+- **Where repair lost:** it needed 23–46% more list-searches than delete-affected in 14 of the 16 cells.
+
+**Reason: its entries are too large.** Checked from the saved runs, for the main budget. Medians over the 40 runs at 100,000 products, unless stated.
+- A repair entry takes 4,844 bytes and a delete-affected entry 3,441. So 1,634 queries fit, against 2,302.
+- Refills were 0 in all 80 runs, at all three budgets. The 50 spare entries per list cost memory and never ran short.
+- Most delete-affected searches came from eviction, not from product changes. In each of the 40 runs, eviction caused 59–96% of them, and changes 0.2–16%.
+- Repair never searched because of a change. Apart from requests for queries it had not seen before, all its searches came from eviction.
+
+**Limits of this explanation.**
+- At 10,000 products it holds only in part: changes caused more delete-affected searches than eviction did in 15 of the 40 runs.
+- The other budgets do not affect the verdict. With 5,000 entries nothing is evicted, and repair needs fewer searches than delete-affected in all 16 cells. With 500 entries it needs more in all 16.
+- 6 of the 80 runs took more than twice as long as the fastest seed of their cell, because the laptop was busy. Search counts do not depend on speed. CPU times from those runs are unreliable.
+
 ## D10. Adaptive spare entries (Yi et al., Section 7): proposed for M6, not in M1 — 2026-12-22
 - Yi et al. adjust `k_max` at runtime. They aim the refill interval at the observed ratio of refill cost to update cost (α = 2, β = γ = 0.5).
 - Proposal: if M2 says go, add "adaptive R per entry" as one more M6 ablation next to fixed R = 0, 10, 50, 100. It is a few dozen lines of code, and per-entry adaptation could save memory on rarely changed queries. Needs the student's approval.

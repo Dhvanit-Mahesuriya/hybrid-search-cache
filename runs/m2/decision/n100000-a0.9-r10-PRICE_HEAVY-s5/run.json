@@ -1,0 +1,1 @@
+{"args":"batch --plan decision --out runs/m2/decision run=n100000-a0.9-r10-PRICE_HEAVY-s5","commit":"3c73c8c","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1200,"finishedAt":"2026-12-22T15:08:25.595224Z","wallSeconds":273.2}

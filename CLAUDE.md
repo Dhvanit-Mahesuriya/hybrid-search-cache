@@ -3,10 +3,11 @@
 Temporary folder name: `hybrid-cache`. The student chooses the final name. Full brief: `../PROJECT_PROMPT.md`.
 
 ## Current milestone
-M2: go or no-go simulator (module `simulator`). M1 is approved.
-- Stage A: simulator, five strategies, tests, tie rate and overlap, runtime estimate, small trial run. Stop after Stage A.
-- Stage A: accepted after review. Review fixes: runs/m2/REVIEW_FIXES.md. Do not start Stage B until approved.
-- Stage B (only after approval): `batch --plan decision` (80 runs, resumable), then `decide --runs <dir>`. Decision rules: D9 third clarification.
+M2 (module `simulator`) is finished: **NO_GO**, accepted by the student. See docs/DECISIONS.md, "Result of D9", and runs/m2/decision-report/decision.md.
+- Do not change D9, its rules or its numbers.
+- A new design needs rules approved by the student in docs/DECISIONS.md before any code is written.
+- Seeds 1 to 5 have been seen. Seeds 6 to 10 are kept for the next test: run no strategy on them before that approval.
+- Decision runs: `batch --plan decision --out <dir>` (resumable), then `decide --runs <dir>`.
 - Planted-bug check: `python simulator/mutations.py` (run from the repository root; restores every file).
 - Run the simulator with `java` directly (installDist), not `gradlew run`: Gradle timing is noisier. Free memory on this machine is low; a 100k cell needs about 450 MB of live heap.
 
