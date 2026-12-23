@@ -115,6 +115,35 @@ class DecisionD14Test {
         assertEquals(DecisionD14.Result.DISCUSS, result(cells(0, 0, BOTH_WIN, ONLY_SHRINK_WINS)));
     }
 
+    /**
+     * In the tests above, delete-affected needs as many searches as the best TTL, so C1 and C2 always agree. Here they
+     * differ: 700 is 30% below the TTL (1,000), but not 30% below delete-affected (990). An outside reviewer removed C2
+     * from the program, and no test failed.
+     */
+    @Test
+    void smallEntriesOnlyMustAlsoPassC2() {
+        DecisionD14.Outcome o = DecisionD14.decide(runs((c, s) -> new Values(990, 690, 700)));
+        for (DecisionD14.CellResult cell : o.cells().get(DecisionD14.MAIN)) {
+            assertTrue(cell.shrinkWins() && cell.smallOnlyC1() && !cell.smallOnlyC2() && !cell.fullEntriesHelp());
+        }
+        assertEquals(Decision.Verdict.GO, o.shrinkVerdict());
+        assertEquals(Decision.Verdict.NO_GO, o.smallOnlyVerdict());
+        assertEquals(DecisionD14.Result.DISCUSS, o.result());
+    }
+
+    /** The same for the other three conditions. */
+    @Test
+    void theOtherConditionsAreAlsoNeededAlone() {
+        // Small entries only: 701 is 30% below delete-affected (2,000), but not 30% below the TTL (1,000).
+        DecisionD14.Outcome small = DecisionD14.decide(runs((c, s) -> new Values(2_000, 700, 701)));
+        assertEquals(Decision.Verdict.GO, small.shrinkVerdict());
+        assertEquals(Decision.Verdict.NO_GO, small.smallOnlyVerdict());
+        assertEquals(DecisionD14.Result.DISCUSS, small.result());
+        // Shrink fails only C1, then only C2.
+        assertEquals(DecisionD14.Result.NO_GO, result(runs((c, s) -> new Values(2_000, 701, 2_000))));
+        assertEquals(DecisionD14.Result.NO_GO, result(runs((c, s) -> new Values(990, 700, 990))));
+    }
+
     /** The simplicity rule is applied only after a "go" for shrink. */
     @Test
     void smallEntriesOnlyCannotRescueShrink() {

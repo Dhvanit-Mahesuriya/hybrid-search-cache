@@ -6,7 +6,7 @@ Usage (from the repository root): python simulator/mutations.py [part of a bug n
   only the bugs of D14:           python simulator/mutations.py "D14" "*D14*"
 Each source file is restored byte for byte after its run; the script stops if a restore does not match.
 Options through the environment: MUTATIONS_SHARD=0/2 runs every second bug, and MUTATIONS_GRADLE names another
-Gradle script. With both, two exported copies of the repository can share the work.
+Gradle script (default: ./gradlew). With both, two exported copies of the repository can share the work.
 """
 import os
 import re
@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 SRC = "simulator/src/main/java/hybridcache/sim/"
-GW = os.environ.get("MUTATIONS_GRADLE", "D:/Projects/Project-1/gw.sh")
+GW = os.environ.get("MUTATIONS_GRADLE", "./gradlew")
 
 MUTATIONS = [
     ("delete-affected drops a list after a harmless price change", "DeleteAffectedCache.java",
@@ -111,6 +111,15 @@ MUTATIONS = [
      [("fewest <= 3 ? Decision.Verdict.DISCUSS", "fewest <= 4 ? Decision.Verdict.DISCUSS")]),
     ("D14 extra decision: runs with seeds 1 to 5 are accepted", "DecisionD14.java",
      [("if (seed < D14.FIRST_SEED || seed > D14.LAST_SEED) {", "if (seed > D14.LAST_SEED) {")]),
+    # Found by the outside review of b5b67fc: no test failed without C2 for small entries only.
+    ("D14 review: small entries only need not pass C2", "DecisionD14.java",
+     [("return smallOnlyC1() && smallOnlyC2();", "return smallOnlyC1();")]),
+    ("D14 review: small entries only need not pass C1", "DecisionD14.java",
+     [("return smallOnlyC1() && smallOnlyC2();", "return smallOnlyC2();")]),
+    ("D14 review: shrink need not pass C2", "DecisionD14.java",
+     [("return shrinkC1() && shrinkC2();", "return shrinkC1();")]),
+    ("D14 review: shrink need not pass C1", "DecisionD14.java",
+     [("return shrinkC1() && shrinkC2();", "return shrinkC2();")]),
 ]
 
 
