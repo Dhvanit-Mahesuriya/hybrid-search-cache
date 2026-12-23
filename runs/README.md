@@ -1,0 +1,39 @@
+# Saved runs
+
+All data is simulated. Each run folder holds `results.jsonl` (one line per cache) and `run.json` (command, version of the program, Java version, time).
+
+| Path | Content |
+|---|---|
+| [`m2/decision`](m2/decision) | The 80 runs that decided about repair (rules: D9), seeds 1 to 5 |
+| [`m2/decision-report`](m2/decision-report) | The report made from them: no-go |
+| [`m2/check-seed1.txt`](m2/check-seed1.txt) | Checks before the test of shrink (rules: D14), made from the four `*seed1*` folders |
+| [`m2/mutations.txt`](m2/mutations.txt), `m2/mutations-*.txt` | Planted bugs, and which test catches each |
+| [`m2/STAGE_A.md`](m2/STAGE_A.md), [`m2/REVIEW_FIXES.md`](m2/REVIEW_FIXES.md) | Reports written before the first test, with `stats`, `timing*` and `trial-v2` |
+| `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
+
+## Which version made which run
+
+`run.json` and the documents name the version by its commit number. On 2026-12-23 one line was removed from every commit message, and that gave every commit a new number. The files in each commit stayed the same. This table translates the numbers.
+
+| Number in runs and documents | Commit now | Message |
+|---|---|---|
+| `b52aa59` | [`c38ec1d`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/c38ec1d5c88391bf2024d920ca8030d9f097d83e) | README for GitHub, MIT license, and notes for the 80 D14 runs |
+| `381d7d6` | [`6c12310`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/6c12310cdbed58ed25976d81ebee058417bcc2c8) | Checks on seed 1 before the D14 runs, and one corrected count in D14 |
+| `3cd548f` | [`4ada3d1`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/4ada3d18c2114ba85dd8b4033001c3ba0a748593) | Test C1 and C2 alone in the D14 decision program |
+| `b5b67fc` | [`d9eefa9`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/d9eefa92ac39f891ccc28a68263dfcbe37d77a97) | D14 plan for batch and decide, and planted bugs for D14 |
+| `1c6e90c` | [`91ea34e`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/91ea34e0cd7ffbb2648a25f751dbd99f733177db) | Add shrink, full entries only and small entries only to the simulator (D14) |
+| `ed5b80e` | [`2d69775`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/2d6977529955bf57cca35170e59b7bd2104d0051) | Independent reference for D14, before any simulator code for it |
+| `8ac4c23` | [`d6d0af9`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/d6d0af9fbe086091c858bab1490655f4bd9cbd8f) | D14: strategy "shrink", approved rules, before any code |
+| `2eecada` | [`0259adb`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/0259adbae77d7811530d1cb445e70e74f6cb8bb9) | Test three D9 workload settings: 0.6, 0.8 and random product IDs |
+| `fee3356` | [`a63b13d`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/a63b13de03f7a3bfa953cd22880cd3adbcc22b2c) | D9 result: NO_GO (1 of 8 and 0 of 8 cells) |
+| `3c73c8c` | [`ba522f0`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/ba522f079503c227df2c10c62032df8a5dfcaf0d) | D9: student approved the two extra no-verdict conditions |
+| `0f5a3ee` | [`1459458`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/1459458edd582766ced90a58759f7c5d32769405) | M2 review: full-length alpha 0.6 timing, review report, Stage B plan |
+| `cbf6f06` | [`efab4a1`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/efab4a18ef24841a53d3d1f8e50e99bf990bcc47) | M2 review fixes: faster memo, periodic full check, TTL once, search causes, decision program |
+| `1699ac2` | [`bb47541`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/bb475411c055d806a7138a963aa2ee3acf8e5816) | Untrack JVM crash logs (out of native memory); ignore them |
+| `46bda73` | [`3d0f11c`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/3d0f11cea0592448caeec1d201b35f69e66da137) | M2 stage A: stats, timing runs, report, D13 measurement notes |
+| `288a3cc` | [`69e0938`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/69e0938d831a20a1b5743e00ca4be8da5f2dcf08) | M2: faster simulator backend with identical results; deterministic BM25 sum order |
+| `145322a` | [`7f39a1d`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/7f39a1d9b433bc7f23d3bf452aecfaba8968ceea) | M2 stage A: simulator, five strategies, memory model, LRU, tests |
+| `85bd391` | [`930755c`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/930755c768e4713cade0963c9df46dbc3150cb90) | D9: vector noise 0.2, remaining workload details; M2 starts |
+| `43ea2d9` | [`0fb75a0`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/0fb75a0f445c9e1ea26ebe47e4bd0c6b33d056bb) | M1 review fixes: input bounds, large random test, no jqwik |
+| `8330b30` | [`ee4c0f3`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/ee4c0f3838f8eeed36cf67b23bc4065e56ad0b27) | Ignore jqwik local database |
+| `70dc831` | [`d4e0629`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/d4e06297b9854c586035d15b77a92cd7945f81a5) | M1: repair core with exact RRF and brute-force checker |
