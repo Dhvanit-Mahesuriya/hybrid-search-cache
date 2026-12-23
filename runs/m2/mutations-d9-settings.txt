@@ -1,0 +1,8 @@
+caught: D9 setting: topic words 0.5 instead of 0.6
+    by: WorkloadTest > shareOfTopicWords()
+caught: D9 setting: query vectors from the own topic 0.7 instead of 0.8
+    by: WorkloadTest > queryVectorsComeFromTheQuerysOwnTopic()
+caught: D9 setting: product IDs in creation order
+    by: WorkloadTest > productIdsAreRandom()
+
+3 of 3 planted bugs caught

@@ -8,12 +8,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -177,6 +180,136 @@ class WorkloadTest {
         // Uniform picks: no product is picked far more often than an even spread would allow.
         int max = picked.values().stream().mapToInt(Integer::intValue).max().orElse(0);
         assertTrue(max < 40, "most picks of one product: " + max);
+    }
+
+    /**
+     * A product token comes from the product's topic with probability 0.6, otherwise from all 2,000 terms
+     * (D9 clarification 4). A token drawn from all terms still falls in that topic now and then, on average once
+     * in 50 topics, so the expected share is 0.6 + 0.4 / 50 = 0.608. The topic is read from the product's vector,
+     * not from its text, so the choice of topic does not bias the count. About 1% of vectors are nearest to a
+     * wrong topic, which lowers the measured share to about 0.60.
+     */
+    @Test
+    void shareOfTopicWords() {
+        float[][] centres = topicCentres(CONFIG.seed());
+        long own = 0;
+        long all = 0;
+        for (Product p : WORKLOAD.startingCatalogue()) {
+            int topic = nearestTopic(p.vector(), centres);
+            for (Map.Entry<String, Integer> term : p.termCounts().entrySet()) {
+                all += term.getValue();
+                if (topicOfTerm(term.getKey()) == topic) {
+                    own += term.getValue();
+                }
+            }
+        }
+        assertTrue(all > 100_000, "tokens counted: " + all);
+        assertEquals(0.60, (double) own / all, 0.01, "share of a product's words from its own topic");
+    }
+
+    /**
+     * A query's vector is drawn around the topic of its words with probability 0.8, otherwise around another topic
+     * (D9 clarification 4). Only queries with at least three words of one topic are counted, because their topic is
+     * clear. This choice looks at the words only, so it does not bias the vectors. About 1% of vectors are nearest
+     * to a wrong topic, so the expected share is about 0.8 x 0.99 = 0.79.
+     */
+    @Test
+    void queryVectorsComeFromTheQuerysOwnTopic() {
+        WorkloadConfig config = new WorkloadConfig(200, 40_000, 0.9, 10, ChangeMix.BALANCED, 12);
+        float[][] centres = topicCentres(config.seed());
+        int clear = 0;
+        int same = 0;
+        for (Query q : new Workload(config).queries()) {
+            Map<Integer, Integer> perTopic = new HashMap<>();
+            q.terms().forEach(t -> perTopic.merge(topicOfTerm(t), 1, Integer::sum));
+            for (Map.Entry<Integer, Integer> e : perTopic.entrySet()) {
+                if (e.getValue() >= 3) {
+                    clear++;
+                    if (nearestTopic(q.vector(), centres) == e.getKey()) {
+                        same++;
+                    }
+                }
+            }
+        }
+        assertTrue(clear > 3_000, "queries with a clear topic: " + clear);
+        assertEquals(0.79, (double) same / clear, 0.02, "share of query vectors from the query's own topic");
+    }
+
+    /**
+     * Product IDs are uniform over a large range and never repeat, for starting and for new products alike
+     * (D9 clarification 3). With IDs in creation order, new products would lose every score tie.
+     */
+    @Test
+    void productIdsAreRandom() {
+        Workload w = new Workload(new WorkloadConfig(6_000, 50, 0.9, 10, ChangeMix.CHURN, 13));
+        List<Long> starting = w.startingCatalogue().stream().map(Product::id).toList();
+        Set<Long> everUsed = new HashSet<>(starting);
+        assertEquals(starting.size(), everUsed.size(), "starting IDs do not repeat");
+        Set<Long> live = new HashSet<>(starting);
+        List<Long> inserted = new ArrayList<>();
+        for (int i = 0; i < 14_000; i++) {
+            switch (w.nextChange()) {
+                case Change.Delete d -> live.remove(d.productId());
+                case Change.Upsert u -> {
+                    if (live.add(u.product().id())) {
+                        assertTrue(everUsed.add(u.product().id()), "a new product never gets an ID used before");
+                        inserted.add(u.product().id());
+                    }
+                }
+            }
+        }
+        assertTrue(inserted.size() > 5_000, "new products seen: " + inserted.size());
+        assertTrue(Workload.MAX_ID >= 1_000_000_000L, "the range is large");
+        assertUniformInCreationOrder(starting, "starting products");
+        assertUniformInCreationOrder(inserted, "new products");
+    }
+
+    /** Every tenth of the ID range holds about 10% of the IDs, and an ID says nothing about creation order. */
+    private static void assertUniformInCreationOrder(List<Long> ids, String what) {
+        int[] tenths = new int[10];
+        int rises = 0;
+        for (int i = 0; i < ids.size(); i++) {
+            assertTrue(ids.get(i) >= 1 && ids.get(i) <= Workload.MAX_ID, what + ": ID inside the range");
+            tenths[(int) Math.min(9, (ids.get(i) - 1) * 10 / Workload.MAX_ID)]++;
+            if (i > 0 && ids.get(i) > ids.get(i - 1)) {
+                rises++;
+            }
+        }
+        for (int t = 0; t < 10; t++) {
+            assertEquals(0.10, tenths[t] / (double) ids.size(), 0.02, what + ": share of IDs in tenth " + t);
+        }
+        assertEquals(0.50, rises / (double) (ids.size() - 1), 0.03, what + ": share of IDs above the previous one");
+    }
+
+    /** The topic centres of a workload, estimated from many sample vectors of the same model. */
+    private static float[][] topicCentres(long seed) {
+        TextAndVectorModel model = new TextAndVectorModel(new Random(Workload.subSeed(seed, 1)));
+        Random rnd = new Random(99);
+        float[][] centres = new float[TextAndVectorModel.CLUSTERS][TextAndVectorModel.DIM];
+        for (int topic = 0; topic < centres.length; topic++) {
+            for (int i = 0; i < 400; i++) {
+                float[] v = model.vectorNear(rnd, topic);
+                for (int d = 0; d < v.length; d++) {
+                    centres[topic][d] += v[d];
+                }
+            }
+        }
+        return centres; // all sums have nearly the same length, so they need no normalizing before comparing
+    }
+
+    private static int nearestTopic(float[] vector, float[][] centres) {
+        int best = 0;
+        for (int topic = 1; topic < centres.length; topic++) {
+            if (Bm25Scoring.dot(vector, centres[topic]) > Bm25Scoring.dot(vector, centres[best])) {
+                best = topic;
+            }
+        }
+        return best;
+    }
+
+    /** Term "w123" belongs to topic 3: each topic owns 40 terms in a row. */
+    private static int topicOfTerm(String term) {
+        return Integer.parseInt(term.substring(1)) / 40;
     }
 
     /** A change comes before a read with probability rate / 1000, and reads follow Zipf(alpha) popularity. */

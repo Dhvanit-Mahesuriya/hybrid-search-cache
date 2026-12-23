@@ -1,0 +1,323 @@
+> Task :core:compileJava UP-TO-DATE
+> Task :core:processResources NO-SOURCE
+> Task :core:classes UP-TO-DATE
+> Task :core:jar UP-TO-DATE
+> Task :core:compileTestFixturesJava UP-TO-DATE
+> Task :core:processTestFixturesResources NO-SOURCE
+> Task :core:testFixturesClasses UP-TO-DATE
+> Task :core:testFixturesJar UP-TO-DATE
+> Task :core:compileTestJava UP-TO-DATE
+> Task :core:processTestResources NO-SOURCE
+> Task :core:testClasses UP-TO-DATE
+
+> Task :core:test
+
+AdversarialTest > bug_negativeCategoryOtherThanMinusOne_coreAndOracleDisagree() PASSED
+
+AdversarialTest > gap_lazyRefillWhileBackendAheadBreaksSeqPromise() PASSED
+
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [1] LAZY PASSED
+
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [2] EAGER PASSED
+
+AdversarialTest > probe_changesForUnknownProducts() PASSED
+
+AdversarialTest > probe_floorProductDeletedAndReinserted() PASSED
+
+AdversarialTest > probe_updateAtExactlyLDoesNotRefillBetweenDeleteAndInsert() PASSED
+
+AdversarialTest > probe_negativeZeroTiesWithZero() PASSED
+
+AdversarialTest > bug_capacityOverflowCrashesOnFirstMiss() PASSED
+
+AdversarialTest > bug_largeRrfKOverflowsExactComparison() PASSED
+
+GoldenExampleTest > fuseFlipsOrderWithoutTheNewProduct() PASSED
+
+GoldenExampleTest > repairingCacheFollowsTheFlip() PASSED
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [1] LAZY STANDARD_OUT
+    LargeRandomOpsTest policy=LAZY seed=20261222 products~2000 live=2102 changes=50000 readsCompared=25000 listsNotExhausted=94.0% listSearches=57 refills=9 misses=24 mismatches=0
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [2] EAGER STANDARD_OUT
+    LargeRandomOpsTest policy=EAGER seed=20261222 products~2000 live=2102 changes=50000 readsCompared=25000 listsNotExhausted=93.9% listSearches=57 refills=9 misses=24 mismatches=0
+
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY STANDARD_OUT
+    RandomOpsTest policy=LAZY seeds=1..300 ops=75000 readsCompared=20591 listSearches=4571 refills=971 mismatches=0
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER STANDARD_OUT
+    RandomOpsTest policy=EAGER seeds=1..300 ops=75000 readsCompared=20591 listSearches=5394 refills=1794 mismatches=0
+
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+
+RankedListTest > tieWithFloorScoreUsesProductId() PASSED
+
+RankedListTest > offerBelowFloorIsIgnored() PASSED
+
+RankedListTest > offerAboveFloorIsAdded() PASSED
+
+RankedListTest > offerBelowLastOfFullExhaustedListLeavesEntriesButEndsExhaustion() PASSED
+
+RankedListTest > offerIntoExhaustedListIsAlwaysAdded() PASSED
+
+RankedListTest > overflowDropsLastAndSetsFloor() PASSED
+
+RankedListTest > removeKeepsFloor() PASSED
+
+RankedListTest > needsRefillOnlyWhenShortAndNotExhausted() PASSED
+
+RankedListTest > reinsertAtFloorKeyIsAdded() PASSED
+
+RankedListTest > buildWithAtMostDMatchesIsExhausted() PASSED
+
+RankedListTest > emptyBuildIsExhausted() PASSED
+
+RankedListTest > findReturnsStoredEntry() PASSED
+
+RankedListTest > buildWithMoreThanDMatchesKeepsDAndSetsFloor() PASSED
+
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [1] LAZY PASSED
+
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [2] EAGER PASSED
+
+RepairingCacheTest > filterMatchingNothingStaysEmptyWithoutSearching() PASSED
+
+RepairingCacheTest > missCostsTwoListSearchesAndHitCostsNone() PASSED
+
+RepairingCacheTest > changesKeepApplyingToAShortList() PASSED
+
+RepairingCacheTest > lazyRefillWaitsForReadAndSearchesOnlyTheShortList() PASSED
+
+RepairingCacheTest > duplicateChangeIsIgnored() PASSED
+
+RepairingCacheTest > eagerRefillSearchesImmediately() PASSED
+
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [1] LAZY PASSED
+
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [2] EAGER PASSED
+
+RepairingCacheTest > applyReportsOnlyEntriesWhoseListsChanged() PASSED
+
+RepairingCacheTest > emptyCatalogThenInsert() PASSED
+
+RepairingCacheTest > priceChangeMovesProductOutOfAndIntoFilter() PASSED
+
+RrfTest > productInBothListsBeatsOneInOnlyOne() PASSED
+
+RrfTest > onlyTheFirstLEntriesCount() PASSED
+
+RrfTest > exactTieIsBrokenByLowerProductId() PASSED
+
+RrfTest > equalFractionsCompareEqualEvenThoughDoublesDiffer() PASSED
+
+RrfTest > emptyListsGiveEmptyResult() PASSED
+
+> Task :simulator:compileJava
+> Task :simulator:processResources NO-SOURCE
+> Task :simulator:classes
+> Task :simulator:compileTestJava UP-TO-DATE
+> Task :simulator:processTestResources NO-SOURCE
+> Task :simulator:testClasses UP-TO-DATE
+
+> Task :simulator:test
+
+WorkloadTest > productIdsAreRandom() PASSED
+
+WorkloadTest > shareOfTopicWords() PASSED
+
+WorkloadTest > queryVectorsComeFromTheQuerysOwnTopic() PASSED
+
+WorkloadTest > priceChangesAreSmallStepsFromTheOldPrice() PASSED
+
+WorkloadTest > changeRateAndPopularity() PASSED
+
+WorkloadTest > vectorNoise() PASSED
+
+WorkloadTest > changeMixAndTargets(ChangeMix) > [1] BALANCED PASSED
+
+WorkloadTest > changeMixAndTargets(ChangeMix) > [2] PRICE_HEAVY PASSED
+
+WorkloadTest > changeMixAndTargets(ChangeMix) > [3] CHURN PASSED
+
+WorkloadTest > productsTextLengthPricesAndCategories() PASSED
+
+WorkloadTest > queryLengthsFilterSharesAndPriceBands() PASSED
+
+Bm25ScoringTest > statisticsAreFrozenAtTheStart() PASSED
+
+Bm25ScoringTest > scoreWorkedOutByHand() PASSED
+
+DecisionTest > thirtyPercentLimitIsInclusiveAndExact() PASSED
+
+DecisionTest > noVerdictForMissingDuplicatedOrMixedRuns() PASSED
+
+DecisionTest > noCacheIsTheBaselineWhenNoTtlQualifies() PASSED
+
+DecisionTest > discussWhenOneToThreeWinAtEitherSize() PASSED
+
+DecisionTest > onePercentLimitIsInclusiveAndExact() PASSED
+
+DecisionTest > staleExactStrategyBlocksTheVerdict() PASSED
+
+DecisionTest > mediansNotMeans() PASSED
+
+DecisionTest > goWhenFourOrMoreCellsWinAtBothSizes() PASSED
+
+DecisionTest > noGoWhenZeroWinAtEitherSize() PASSED
+
+DecisionTest > runsOfOtherCellsAreIgnored() PASSED
+
+HandCheckedTest > histogramNeverReportsBelowTheTrueValue() PASSED
+
+HandCheckedTest > searchesByCause() PASSED
+
+HandCheckedTest > staleRateHitsAndSearches() PASSED
+
+HandCheckedTest > memoryModelByHand() PASSED
+
+HandCheckedTest > deleteAffectedInvalidatesOnlyWhatChanges() PASSED
+
+HandCheckedTest > strategyReportsAccountedBytes() PASSED
+
+HandCheckedTest > lruEvictsLeastRecentlyUsed() PASSED
+
+HandCheckedTest > budgetIndependentStrategiesStopOnEviction() PASSED
+
+HandCheckedTest > lruBudgetUnit() PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [1] BALANCED STANDARD_OUT
+    NeverStaleTest mix=BALANCED {"strategy":"no-cache","budgetIndependent":false,"budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":30964.8,"readP50":24063,"readP95":67583,"readP99":112639,"changeNanosMean":1454.4,"changeP50":1119,"changeP95":2559,"changeP99":8959,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0,"searches_noCache":10000,"searches_first":0,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-1","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":31487.1,"readP50":23551,"readP95":65535,"readP99":110591,"changeNanosMean":634.4,"changeP50":503,"changeP95":1119,"changeP99":6015,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9722,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-2","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":25311.7,"readP50":21503,"readP95":61439,"readP99":106495,"changeNanosMean":131.5,"changeP50":101,"changeP95":303,"changeP99":607,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9514,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-5","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":25420.8,"readP50":19967,"readP95":60415,"readP99":100351,"changeNanosMean":105.4,"changeP50":101,"changeP95":203,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8950,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-10","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2,"staleRate":0.000400,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":23114.1,"readP50":18943,"readP95":58367,"readP99":106495,"changeNanosMean":95.4,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8372,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-20","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":4,"staleRate":0.000800,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":22441.3,"readP50":17919,"readP95":54271,"readP99":108543,"changeNanosMean":109.1,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":7572,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-50","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":10,"staleRate":0.002000,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":17803.9,"readP50":14847,"readP95":53247,"readP99":102399,"changeNanosMean":124.5,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":6336,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-100","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":30,"staleRate":0.006000,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":16724.0,"readP50":5503,"readP95":50175,"readP99":92159,"changeNanosMean":114.5,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":5286,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-200","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":46,"staleRate":0.009200,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":12345.2,"readP50":1311,"readP95":45055,"readP99":83967,"changeNanosMean":549.0,"changeP50":101,"changeP95":303,"changeP99":607,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":4274,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-500","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":150,"staleRate":0.030000,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":9123.2,"readP50":911,"readP95":39935,"readP99":73727,"changeNanosMean":97.5,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":2862,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-1000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":387,"staleRate":0.077400,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":7005.7,"readP50":703,"readP95":33791,"readP99":63487,"changeNanosMean":119.5,"changeP50":101,"changeP95":303,"changeP99":503,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1926,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-2000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":935,"staleRate":0.187000,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":4186.0,"readP50":607,"readP95":27135,"readP99":54271,"changeNanosMean":129.9,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1034,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-5000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1845,"staleRate":0.369000,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":2329.8,"readP50":503,"readP95":11519,"readP99":40959,"changeNanosMean":2380.5,"changeP50":101,"changeP95":407,"changeP99":703,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":292,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-10000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1320.2,"readP50":503,"readP95":1311,"readP99":30207,"changeNanosMean":117.0,"changeP50":101,"changeP95":303,"changeP99":407,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-20000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1310.0,"readP50":503,"readP95":1215,"readP99":30207,"changeNanosMean":178.8,"changeP50":101,"changeP95":303,"changeP99":503,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-50000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1276.4,"readP50":503,"readP95":1215,"readP99":28671,"changeNanosMean":140.7,"changeP50":101,"changeP95":303,"changeP99":503,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"ttl-100000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2244,"staleRate":0.448800,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1252.1,"readP50":503,"readP95":1215,"readP99":28159,"changeNanosMean":728.6,"changeP50":101,"changeP95":303,"changeP99":503,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"clear-all","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":21081.4,"readP50":18431,"readP95":56319,"readP99":102399,"changeNanosMean":17973.0,"changeP50":13055,"changeP95":46079,"changeP99":112639,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":7490,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"delete-affected","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2889,"hitRatio":0.577800,"listSearches":4060,"listSearchesPer1000":812.000,"changes":241,"readNanosMean":25886.6,"readP50":5887,"readP95":62463,"readP99":112639,"changeNanosMean":443488.8,"changeP50":401407,"changeP95":737279,"changeP99":1572863,"endEntries":96,"endBytes":210624,"bytesPerEntry":2194.0,"searches_noCache":0,"searches_first":278,"searches_evicted":3544,"searches_expired":0,"searches_cleared":0,"searches_invalidated":238,"searches_refill":0}
+    NeverStaleTest mix=BALANCED {"strategy":"repair","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2789,"hitRatio":0.557800,"listSearches":4422,"listSearchesPer1000":884.400,"changes":241,"readNanosMean":26190.3,"readP50":6399,"readP95":81919,"readP99":139263,"changeNanosMean":329632.8,"changeP50":286719,"changeP95":671743,"changeP99":1179647,"endEntries":75,"endBytes":209800,"bytesPerEntry":2797.3,"searches_noCache":0,"searches_first":278,"searches_evicted":4144,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [1] BALANCED PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [2] PRICE_HEAVY STANDARD_OUT
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"no-cache","budgetIndependent":false,"budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":25152.6,"readP50":21503,"readP95":63487,"readP99":102399,"changeNanosMean":819.9,"changeP50":703,"changeP95":1823,"changeP99":4607,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0,"searches_noCache":10000,"searches_first":0,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-1","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":25204.4,"readP50":19967,"readP95":62463,"readP99":106495,"changeNanosMean":435.3,"changeP50":303,"changeP95":703,"changeP99":1215,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9722,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-2","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":22675.8,"readP50":18431,"readP95":57343,"readP99":108543,"changeNanosMean":103.3,"changeP50":0,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9514,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-5","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":20987.6,"readP50":17407,"readP95":55295,"readP99":108543,"changeNanosMean":49.0,"changeP50":0,"changeP95":203,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8950,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-10","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":20948.0,"readP50":16383,"readP95":54271,"readP99":94207,"changeNanosMean":41.1,"changeP50":0,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8372,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-20","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":18861.4,"readP50":15103,"readP95":52223,"readP99":92159,"changeNanosMean":44.8,"changeP50":0,"changeP95":101,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":7572,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-50","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":5,"staleRate":0.001000,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":15811.6,"readP50":12799,"readP95":49151,"readP99":83967,"changeNanosMean":52.3,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":6336,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-100","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":26,"staleRate":0.005200,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":13486.8,"readP50":4735,"readP95":46079,"readP99":86015,"changeNanosMean":57.7,"changeP50":0,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":5286,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-200","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":48,"staleRate":0.009600,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":12774.0,"readP50":1007,"readP95":44031,"readP99":79871,"changeNanosMean":53.1,"changeP50":101,"changeP95":101,"changeP99":101,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":4274,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-500","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":163,"staleRate":0.032600,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":8362.4,"readP50":703,"readP95":36863,"readP99":71679,"changeNanosMean":71.8,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":2862,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-1000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":307,"staleRate":0.061400,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":5590.5,"readP50":503,"readP95":31743,"readP99":58367,"changeNanosMean":60.2,"changeP50":101,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1926,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-2000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":496,"staleRate":0.099200,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":3638.9,"readP50":407,"readP95":23039,"readP99":54271,"changeNanosMean":91.7,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57248,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1034,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-5000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":922,"staleRate":0.184400,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":1792.3,"readP50":407,"readP95":7423,"readP99":34815,"changeNanosMean":67.2,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":292,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-10000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1137.6,"readP50":303,"readP95":1119,"readP99":26111,"changeNanosMean":62.2,"changeP50":101,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-20000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1092.2,"readP50":303,"readP95":1007,"readP99":27135,"changeNanosMean":63.1,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-50000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1106.2,"readP50":303,"readP95":1007,"readP99":25599,"changeNanosMean":67.6,"changeP50":101,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"ttl-100000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1146,"staleRate":0.229200,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1099.8,"readP50":303,"readP95":911,"readP99":26623,"changeNanosMean":63.5,"changeP50":101,"changeP95":203,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"clear-all","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":17777.0,"readP50":14847,"readP95":50175,"readP99":86015,"changeNanosMean":8397.5,"changeP50":6911,"changeP95":18431,"changeP99":41983,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":7490,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"delete-affected","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2940,"hitRatio":0.588000,"listSearches":4041,"listSearchesPer1000":808.200,"changes":241,"readNanosMean":11903.9,"readP50":1407,"readP95":48127,"readP99":86015,"changeNanosMean":292095.0,"changeP50":262143,"changeP95":606207,"changeP99":753663,"endEntries":94,"endBytes":210452,"bytesPerEntry":2238.9,"searches_noCache":0,"searches_first":278,"searches_evicted":3650,"searches_expired":0,"searches_cleared":0,"searches_invalidated":113,"searches_refill":0}
+    NeverStaleTest mix=PRICE_HEAVY {"strategy":"repair","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2785,"hitRatio":0.557000,"listSearches":4430,"listSearchesPer1000":886.000,"changes":241,"readNanosMean":16351.8,"readP50":2111,"readP95":60415,"readP99":106495,"changeNanosMean":223723.7,"changeP50":196607,"changeP95":466943,"changeP99":573439,"endEntries":75,"endBytes":210528,"bytesPerEntry":2807.0,"searches_noCache":0,"searches_first":278,"searches_evicted":4152,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [2] PRICE_HEAVY PASSED
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [3] CHURN STANDARD_OUT
+    NeverStaleTest mix=CHURN {"strategy":"no-cache","budgetIndependent":false,"budgetBytes":0,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":22278.8,"readP50":17919,"readP95":54271,"readP99":106495,"changeNanosMean":493.8,"changeP50":407,"changeP95":911,"changeP99":2623,"endEntries":0,"endBytes":0,"bytesPerEntry":0.0,"searches_noCache":10000,"searches_first":0,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-1","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":0,"hitRatio":0.000000,"listSearches":10000,"listSearchesPer1000":2000.000,"changes":241,"readNanosMean":20180.6,"readP50":16895,"readP95":49151,"readP99":96255,"changeNanosMean":274.7,"changeP50":203,"changeP95":607,"changeP99":1631,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9722,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-2","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":104,"hitRatio":0.020800,"listSearches":9792,"listSearchesPer1000":1958.400,"changes":241,"readNanosMean":18497.7,"readP50":15615,"readP95":47103,"readP99":83967,"changeNanosMean":76.8,"changeP50":0,"changeP95":101,"changeP99":303,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":9514,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-5","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":386,"hitRatio":0.077200,"listSearches":9228,"listSearchesPer1000":1845.600,"changes":241,"readNanosMean":17385.0,"readP50":14847,"readP95":44031,"readP99":88063,"changeNanosMean":56.8,"changeP50":0,"changeP95":203,"changeP99":303,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8950,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-10","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":675,"hitRatio":0.135000,"listSearches":8650,"listSearchesPer1000":1730.000,"changes":241,"readNanosMean":16492.3,"readP50":14079,"readP95":40959,"readP99":75775,"changeNanosMean":49.8,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":8372,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-20","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1075,"hitRatio":0.215000,"listSearches":7850,"listSearchesPer1000":1570.000,"changes":241,"readNanosMean":15346.8,"readP50":13311,"readP95":39935,"readP99":75775,"changeNanosMean":59.8,"changeP50":0,"changeP95":101,"changeP99":503,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":7572,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-50","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":21,"staleRate":0.004200,"hits":1693,"hitRatio":0.338600,"listSearches":6614,"listSearchesPer1000":1322.800,"changes":241,"readNanosMean":13177.6,"readP50":11519,"readP95":39935,"readP99":77823,"changeNanosMean":46.1,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":6336,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-100","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":41,"staleRate":0.008200,"hits":2218,"hitRatio":0.443600,"listSearches":5564,"listSearchesPer1000":1112.800,"changes":241,"readNanosMean":11074.1,"readP50":3839,"readP95":35839,"readP99":73727,"changeNanosMean":42.7,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":5286,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-200","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":120,"staleRate":0.024000,"hits":2724,"hitRatio":0.544800,"listSearches":4552,"listSearchesPer1000":910.400,"changes":241,"readNanosMean":9589.9,"readP50":815,"readP95":34815,"readP99":62463,"changeNanosMean":51.9,"changeP50":0,"changeP95":101,"changeP99":303,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":4274,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-500","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":322,"staleRate":0.064400,"hits":3430,"hitRatio":0.686000,"listSearches":3140,"listSearchesPer1000":628.000,"changes":241,"readNanosMean":6574.0,"readP50":503,"readP95":30207,"readP99":53247,"changeNanosMean":42.7,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":2862,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-1000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":646,"staleRate":0.129200,"hits":3898,"hitRatio":0.779600,"listSearches":2204,"listSearchesPer1000":440.800,"changes":241,"readNanosMean":4747.2,"readP50":407,"readP95":25087,"readP99":47103,"changeNanosMean":46.1,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57280,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1926,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-2000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":1365,"staleRate":0.273000,"hits":4344,"hitRatio":0.868800,"listSearches":1312,"listSearchesPer1000":262.400,"changes":241,"readNanosMean":2972.0,"readP50":407,"readP95":18431,"readP99":38911,"changeNanosMean":55.6,"changeP50":101,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":1034,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-5000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":2568,"staleRate":0.513600,"hits":4715,"hitRatio":0.943000,"listSearches":570,"listSearchesPer1000":114.000,"changes":241,"readNanosMean":1639.5,"readP50":303,"readP95":7423,"readP99":34815,"changeNanosMean":33.2,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57272,"bytesPerEntry":143.9,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":292,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-10000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":990.7,"readP50":303,"readP95":911,"readP99":25087,"changeNanosMean":49.4,"changeP50":0,"changeP95":101,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-20000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":1791.7,"readP50":303,"readP95":911,"readP99":26623,"changeNanosMean":45.2,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-50000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":978.9,"readP50":303,"readP95":815,"readP99":24063,"changeNanosMean":44.0,"changeP50":0,"changeP95":101,"changeP99":303,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"ttl-100000","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":3103,"staleRate":0.620600,"hits":4861,"hitRatio":0.972200,"listSearches":278,"listSearchesPer1000":55.600,"changes":241,"readNanosMean":920.6,"readP50":303,"readP95":815,"readP99":23039,"changeNanosMean":198.3,"changeP50":0,"changeP95":101,"changeP99":203,"endEntries":398,"endBytes":57240,"bytesPerEntry":143.8,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"clear-all","budgetIndependent":true,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":1116,"hitRatio":0.223200,"listSearches":7768,"listSearchesPer1000":1553.600,"changes":241,"readNanosMean":15461.2,"readP50":13055,"readP95":41983,"readP99":83967,"changeNanosMean":6376.3,"changeP50":4735,"changeP95":17919,"changeP99":29183,"endEntries":7,"endBytes":952,"bytesPerEntry":136.0,"searches_noCache":0,"searches_first":278,"searches_evicted":0,"searches_expired":0,"searches_cleared":7490,"searches_invalidated":0,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"delete-affected","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2823,"hitRatio":0.564600,"listSearches":4100,"listSearchesPer1000":820.000,"changes":241,"readNanosMean":10334.1,"readP50":1119,"readP95":37887,"readP99":73727,"changeNanosMean":245192.9,"changeP50":208895,"changeP95":516095,"changeP99":950271,"endEntries":110,"endBytes":210244,"bytesPerEntry":1911.3,"searches_noCache":0,"searches_first":278,"searches_evicted":3430,"searches_expired":0,"searches_cleared":0,"searches_invalidated":392,"searches_refill":0}
+    NeverStaleTest mix=CHURN {"strategy":"repair","budgetIndependent":false,"budgetBytes":211200,"reads":5000,"staleReads":0,"staleRate":0.000000,"hits":2791,"hitRatio":0.558200,"listSearches":4418,"listSearchesPer1000":883.600,"changes":241,"readNanosMean":14001.9,"readP50":2431,"readP95":48127,"readP99":98303,"changeNanosMean":149858.5,"changeP50":120831,"changeP95":393215,"changeP99":704511,"endEntries":75,"endBytes":209784,"bytesPerEntry":2797.1,"searches_noCache":0,"searches_first":278,"searches_evicted":4140,"searches_expired":0,"searches_cleared":0,"searches_invalidated":0,"searches_refill":0}
+
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [3] CHURN PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [1] BALANCED, 0 STANDARD_OUT
+    ReferenceComparisonTest BALANCED R=0 repair refills=79 evicted searches (small budget)=2356
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [1] BALANCED, 0 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [2] BALANCED, 5 STANDARD_OUT
+    ReferenceComparisonTest BALANCED R=5 repair refills=1 evicted searches (small budget)=2110
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [2] BALANCED, 5 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [3] BALANCED, 50 STANDARD_OUT
+    ReferenceComparisonTest BALANCED R=50 repair refills=0 evicted searches (small budget)=1650
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [3] BALANCED, 50 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [4] PRICE_HEAVY, 0 STANDARD_OUT
+    ReferenceComparisonTest PRICE_HEAVY R=0 repair refills=37 evicted searches (small budget)=2344
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [4] PRICE_HEAVY, 0 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [5] PRICE_HEAVY, 5 STANDARD_OUT
+    ReferenceComparisonTest PRICE_HEAVY R=5 repair refills=0 evicted searches (small budget)=2108
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [5] PRICE_HEAVY, 5 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [6] PRICE_HEAVY, 50 STANDARD_OUT
+    ReferenceComparisonTest PRICE_HEAVY R=50 repair refills=0 evicted searches (small budget)=1658
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [6] PRICE_HEAVY, 50 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [7] CHURN, 0 STANDARD_OUT
+    ReferenceComparisonTest CHURN R=0 repair refills=116 evicted searches (small budget)=2342
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [7] CHURN, 0 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [8] CHURN, 5 STANDARD_OUT
+    ReferenceComparisonTest CHURN R=5 repair refills=2 evicted searches (small budget)=2110
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [8] CHURN, 5 PASSED
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [9] CHURN, 50 STANDARD_OUT
+    ReferenceComparisonTest CHURN R=50 repair refills=0 evicted searches (small budget)=1632
+
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [9] CHURN, 50 PASSED
+
+SimBackendTest > keptListsAreDroppedOnlyWhenAChangeCanAlterThem() PASSED
+
+SimBackendTest > fullSearchCheckCatchesAStaleKeptList() PASSED
+
+SimBackendTest > ranksAfterMatchesRankOrder() PASSED
+
+SimBackendTest > searchesEqualBruteForceThroughChanges() PASSED
+
+SimBackendTest > changesMustArriveInOrder() PASSED
+
+BUILD SUCCESSFUL in 1m 10s
+9 actionable tasks: 3 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html

@@ -1,7 +1,9 @@
 """Plants one bug at a time in the simulator, runs its tests, and records which tests fail.
 
-Usage (from the repository root): python simulator/mutations.py > runs/m2/mutations.txt
-Each source file is restored after its run; the script stops if a restore does not match the original.
+Usage (from the repository root): python simulator/mutations.py [part of a bug name] [test filter]
+  all bugs, all simulator tests:  python simulator/mutations.py > runs/m2/mutations.txt
+  only the three D9 settings:     python simulator/mutations.py "D9 setting" "*WorkloadTest*"
+Each source file is restored byte for byte after its run; the script stops if a restore does not match.
 """
 import os
 import re
@@ -56,29 +58,42 @@ MUTATIONS = [
        "return m.top().size() < m.depth();")]),
     ("memo ignores a score change of a kept product", "SimBackend.java",
      [("return !old.equals(fresh);", "return fresh == null;")]),
+    ("D9 setting: topic words 0.5 instead of 0.6", "TextAndVectorModel.java",
+     [("TOPIC_TOKEN_PROBABILITY = 0.6;", "TOPIC_TOKEN_PROBABILITY = 0.5;")]),
+    ("D9 setting: query vectors from the own topic 0.7 instead of 0.8", "Workload.java",
+     [("QUERY_SAME_CLUSTER = 0.8;", "QUERY_SAME_CLUSTER = 0.7;")]),
+    ("D9 setting: product IDs in creation order", "Workload.java",
+     [("id = 1 + (long) (idRnd.nextDouble() * MAX_ID);", "id = usedIds.size() + 1;")]),
 ]
 
 
 def main():
+    part = sys.argv[1] if len(sys.argv) > 1 else ""
+    tests = ["--tests", sys.argv[2]] if len(sys.argv) > 2 else []
+    chosen = [m for m in MUTATIONS if part in m[0]]
     caught = 0
-    for name, file, edits in MUTATIONS:
+    for name, file, edits in chosen:
         path = SRC + file
-        original = open(path, encoding="utf-8").read()
-        mutated = original
+        with open(path, "rb") as f:
+            original = f.read()
+        mutated = original.decode("utf-8").replace("\r\n", "\n")
         for old, new in edits:
             if mutated.count(old) != 1:
                 print(f"SETUP ERROR {name}: '{old[:50]}' found {mutated.count(old)} times")
                 sys.exit(1)
             mutated = mutated.replace(old, new)
-        open(path, "w", encoding="utf-8").write(mutated)
+        with open(path, "wb") as f:
+            f.write(mutated.encode("utf-8"))
         try:
-            out = subprocess.run(["bash", GW, ":simulator:test", "--rerun"], capture_output=True, text=True,
+            out = subprocess.run(["bash", GW, ":simulator:test", *tests, "--rerun"], capture_output=True, text=True,
                                  encoding="utf-8", errors="replace").stdout
         finally:
-            open(path, "w", encoding="utf-8").write(original)
-        if open(path, encoding="utf-8").read() != original:
-            print("RESTORE FAILED for " + path)
-            sys.exit(1)
+            with open(path, "wb") as f:
+                f.write(original)
+        with open(path, "rb") as f:
+            if f.read() != original:
+                print("RESTORE FAILED for " + path)
+                sys.exit(1)
         failed = sorted(set(re.sub(r"\s+FAILED$", "", l).strip() for l in out.splitlines()
                             if l.rstrip().endswith(" FAILED") and " > " in l))
         compile_error = "error:" in out and not failed
@@ -89,7 +104,7 @@ def main():
             why = "compile error" if compile_error else "; ".join(failed)
             print(f"caught: {name}\n    by: {why}")
         sys.stdout.flush()
-    print(f"\n{caught} of {len(MUTATIONS)} planted bugs caught")
+    print(f"\n{caught} of {len(chosen)} planted bugs caught")
 
 
 if __name__ == "__main__":

@@ -233,3 +233,8 @@ These state what the Stage A code already does, so a second implementation can b
 - **Independent reference.** `RefSimulation` (test code) was written by a separate agent from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares every count over 3 mixes × 2 budgets × R ∈ {0, 5, 50}. R = 0 triggers 37–116 refills.
   - The comparison found one wrong sentence in D13 (corrected above, marked). The code was right.
 - **Planted bugs.** `simulator/mutations.py` plants 21 bugs one at a time; all 21 make a test fail (runs/m2/mutations.txt).
+
+### D13 addition after the M2 verdict — 2026-12-23 (tests only, no change to the simulator)
+- Three D9 settings had no test of their own: the 0.6 share of topic words, the 0.8 share of query vectors drawn near the query's own topic, and random product IDs. `WorkloadTest` now checks all three.
+- Topics are not visible from outside the generator, so the tests read a topic from the vector (nearest of 50 centres). That is wrong for about 1% of vectors, so the expected values are 0.60 and 0.79, not 0.608 and 0.80. The comments in the tests explain this.
+- **Planted bugs.** Topic words at 0.5, query vectors at 0.7, and product IDs in creation order: each makes exactly its own test fail (runs/m2/mutations-d9-settings.txt). `simulator/mutations.py` now plants 24 bugs. The other 21 were not run again, because no code outside the tests changed.
