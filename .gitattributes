@@ -1,3 +1,5 @@
+# Line endings: stored as LF. Every Git compares text without its Windows endings, whatever its own settings.
+* text=auto
 # gradlew is a POSIX shell script: CRLF breaks it on Linux CI.
 gradlew text eol=lf
 *.bat text eol=crlf
