@@ -5,8 +5,10 @@ Usage (from the repository root): python docs/assets/make_images.py
   preview.svg                         the picture for link previews (GitHub needs it as a PNG file)
   repair-light.svg, repair-dark.svg   the result chart of the first design
   shrink-light.svg, shrink-dark.svg   the life of a cached answer in the shrink design
+  small-light.svg, small-dark.svg     the result chart of small entries only
 
-The chart reads its numbers from runs/m2/decision-report/decision.md, so it always shows the saved runs.
+The charts read their numbers from runs/m2/decision-report/decision.md and runs/m2/d14-report/decision.md, so they
+always show the saved runs.
 Needs the Python package fontTools and the font Bahnschrift, which is part of Windows. Letters are stored as shapes,
 so the pictures look the same on every computer.
 """
@@ -19,7 +21,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPORT = os.path.join(HERE, "..", "..", "runs", "m2", "decision-report", "decision.md")
+REPORTS = os.path.join(HERE, "..", "..", "runs", "m2")
 FONT = TTFont(os.environ.get("README_FONT", "C:/Windows/Fonts/bahnschrift.ttf"))
 CMAP, UPEM = FONT.getBestCmap(), FONT["head"].unitsPerEm
 
@@ -277,35 +279,47 @@ def life(theme):
     d.save(f"shrink-{theme}.svg")
 
 
-# ------------------------------------------------------------------ the result chart
+# ------------------------------------------------------------------ the result charts
 
-def ratios():
-    """(products, skew, rate, mix) -> searches of repair divided by those of the best simple cache."""
-    out = {}
-    row = re.compile(r"\| n=(\d+) a=([\d.]+) rate=(\d+) (\w+) \| [\w-]+ \| (\d+) \| (\d+) \| (\d+) \|.*\| (yes|no) \|$")
-    with open(REPORT, encoding="utf-8") as f:
+# Columns of the first table in each report. The range of the axis starts at `low` and spans `octaves` doublings.
+REPAIR = dict(file="repair", report="decision-report", name="repair", searches="Repair", wins="Wins",
+              low=.5, octaves=4, ticks=(.5, 1, 2, 4, 8))
+SMALL = dict(file="small", report="d14-report", name="small entries only", searches="Small only", wins="Wins",
+             low=.125, octaves=4.5, ticks=(.125, .25, .5, 1, 2))
+
+
+def ratios(design=REPAIR):
+    """(products, skew, rate, mix) -> searches of the design divided by those of the best simple cache."""
+    out, header = {}, None
+    with open(os.path.join(REPORTS, design["report"], "decision.md"), encoding="utf-8") as f:
         for line in f:
-            m = row.match(line.strip())
-            if m:
-                ttl, delete, repair = map(int, m.group(5, 6, 7))
-                ratio = repair / min(ttl, delete)
-                assert (ratio <= .7) == (m.group(8) == "yes"), line
-                out[int(m.group(1)), m.group(2), int(m.group(3)), m.group(4)] = ratio
+            fields = [field.strip() for field in line.strip().strip("|").split("|")]
+            if fields[0] == "Cell" and "Strategy" not in fields:
+                header = fields
+            cell = re.fullmatch(r"n=(\d+) a=([\d.]+) rate=(\d+) (\w+)", fields[0])
+            if not cell or len(fields) != len(header):
+                continue
+            at = header.index(design["searches"])
+            simple = min(int(fields[header.index("Best qualifying TTL") + 1]), int(fields[header.index("Delete-affected")]))
+            ratio = int(fields[at]) / simple
+            assert (ratio <= .7) == (fields[header.index(design["wins"], at)] == "yes"), line
+            out[int(cell.group(1)), cell.group(2), int(cell.group(3)), cell.group(4)] = ratio
     assert len(out) == 16
     return out
 
 
-def chart(theme):
-    c, data = THEMES[theme], ratios()
+def chart(theme, design):
+    c, data = THEMES[theme], ratios(design)
     left, right, top, step = 372, 968, 96, 37
     wins = sum(r <= .7 for r in data.values())
-    d = Drawing(1000, 540, f"Searches of repair compared with the best simple cache in 16 traffic settings. Repair wins at "
+    name = design["name"]
+    d = Drawing(1000, 540, f"Searches of {name} compared with the best simple cache in 16 traffic settings. {name.capitalize()} wins at "
                            f"0.7 times or less. It wins {wins} of 16. The worst value is {max(data.values()):.1f} times.")
     background(d, c["page"])
-    x = lambda ratio: left + (math.log2(ratio) + 1) / 4 * (right - left)
+    x = lambda ratio: left + math.log2(ratio / design["low"]) / design["octaves"] * (right - left)
     bottom = top + 2 * 34 + 8 * step + 10
     d.add(f'<rect x="{left}" y="{top - 6}" width="{x(.7) - left:.1f}" height="{bottom - top + 6}" fill="{c["win"]}" fill-opacity="{c["tint"]}"/>')
-    for tick in (.5, 1, 2, 4, 8):
+    for tick in design["ticks"]:
         d.add(f'<path d="M{x(tick):.1f} {top - 6}V{bottom}" stroke="{c["quiet"] if tick == 1 else c["grid"]}" stroke-width="{1.5 if tick == 1 else 1}"/>')
         d.text(f"{tick:g}×", x(tick), bottom + 26, 19, c["quiet"], anchor="middle")
     d.add(f'<path d="M{x(.7):.1f} {top - 6}V{bottom}" stroke="{c["quiet"]}" stroke-width="1.5" stroke-dasharray="6 4"/>')
@@ -329,17 +343,20 @@ def chart(theme):
                 d.add(f'<circle cx="{x(large):.1f}" cy="{y}" r="8.5" fill="{c["mark"]}"/>')
                 if small == min(data.values()):
                     d.text(f"{small:.2f}×", x(small) - 15, y + 7, 19, c["ink"], 600, anchor="end")
+                if small == max(data.values()):
+                    d.text(f"{small:.1f}×", x(small) + 15, y + 7, 19, c["ink"], 600)
                 if large == max(data.values()) and mix == "BALANCED":
                     d.text(f"{large:.1f}×", x(large), y - 15, 19, c["ink"], 600, anchor="middle")
                 y += step
-    d.text("Searches that repair needs, compared with the best simple cache", (left + right) / 2, bottom + 58, 19, c["quiet"], anchor="middle")
-    d.save(f"repair-{theme}.svg")
+    d.text(f"Searches that {name} need{'s' if design is REPAIR else ''}, compared with the best simple cache", (left + right) / 2, bottom + 58, 19, c["quiet"], anchor="middle")
+    d.save(f"{design['file']}-{theme}.svg")
 
 
 if __name__ == "__main__":
     banner()
     preview()
     for t in THEMES:
-        chart(t)
+        chart(t, REPAIR)
+        chart(t, SMALL)
         life(t)
     print("drawn:", ", ".join(sorted(f for f in os.listdir(HERE) if f.endswith(".svg"))))
