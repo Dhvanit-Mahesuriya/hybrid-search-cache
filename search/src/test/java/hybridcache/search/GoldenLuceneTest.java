@@ -27,6 +27,7 @@ class GoldenLuceneTest {
             catalog.upsert(4, product(D, "big glass bowl with lid", 30));
             catalog.upsert(5, product(E, "mug mug small blue cup", 50));
             catalog.upsert(6, product(F, "mug one green metal cup", 60));
+            catalog.startEpoch();
 
             assertEquals(List.of(A, B, E, F), ids(catalog, ListKind.TEXT));
             assertEquals(List.of(C, B, D, A), ids(catalog, ListKind.VECTOR));

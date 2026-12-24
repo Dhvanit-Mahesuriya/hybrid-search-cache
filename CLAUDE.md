@@ -4,13 +4,13 @@ The student chose the name hybrid-search-cache: https://github.com/Dhvanit-Mahes
 
 ## Current milestone
 M2 (module `simulator`) is finished. The first design, "repair" (D9): **NO_GO**. The second, "shrink" (D14): **GO_WITH_SMALL_ENTRIES_ONLY**, accepted by the student on 2026-12-24. Runs: runs/m2/d14, report: runs/m2/d14-report. Limits: docs/DECISIONS.md, "Result of D14".
-- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. **After step 2, stop:** the student reviews the score test before step 3.
+- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. Steps 1 and 2 are done. **Stop here:** the student reviews the score test before step 3.
 - On 2026-12-23 every commit got a new number. Runs and documents use the old ones; runs/README.md has the table. Never merge or push the old history (local tag `old-b52aa59`), and never force-push.
 - Do not change D9 or D14, their rules or their numbers. D15 holds the implementation details of D14.
 - Seeds 1 to 10 have been seen. A new design needs new seeds for its decision.
 - Runs: `batch --plan decision|d14 --out <dir>` (resumable; `--seeds 1` for checks), then `decide --plan decision|d14 --runs <dir>`. `decision` is D9.
 - `python simulator/check_seed1.py` checks the saved seed-1 runs: D9 counts, the formula for small entries, stale results.
-- Planted-bug check: `python simulator/mutations.py` (run from the repository root; restores every file; MUTATIONS_GRADLE names another Gradle script). Only D14: `python simulator/mutations.py "D14" "*D14*"`.
+- Planted-bug check: `python simulator/mutations.py` (run from the repository root; restores every file; MUTATIONS_GRADLE names another Gradle script). Only D14: `python simulator/mutations.py "D14" "*D14*"`. Module `search`: `python search/mutations.py`.
 - `RefSimulation` (test code) is independent: the D14 part was written from D14 and D15 before the simulator had that code. Never make it call the simulator's strategies.
 - Run the simulator with `java` directly (installDist), not `gradlew run`: Gradle timing is noisier. Free memory on this machine is low; a 100k cell needs about 450 MB of live heap.
 

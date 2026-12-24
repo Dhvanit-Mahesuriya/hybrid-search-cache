@@ -23,6 +23,7 @@ class SmallCatalogueTest {
             for (ShopProduct p : SmallCatalogue.load()) {
                 catalog.upsert(++seq, p);
             }
+            catalog.startEpoch();
             Query mug = new Query("enamel MUG", analysis.queryTerms("enamel MUG"), new float[] {1, 0, 0, 0}, Filter.ANY);
             List<Long> found = catalog.search(mug, ListKind.TEXT, 10).stream().map(ScoredId::productId).toList();
             assertEquals(Set.of(1L, 2L, 3L, 24L), Set.copyOf(found));

@@ -11,6 +11,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m2/check-seed1.txt`](m2/check-seed1.txt) | Checks before the test of shrink (rules: D14), made from the four `*seed1*` folders |
 | [`m2/mutations.txt`](m2/mutations.txt), `m2/mutations-*.txt` | Planted bugs, and which test catches each |
 | [`m2/STAGE_A.md`](m2/STAGE_A.md), [`m2/REVIEW_FIXES.md`](m2/REVIEW_FIXES.md) | Reports written before the first test, with `stats`, `timing*` and `trial-v2` |
+| [`m3/step2-tests.txt`](m3/step2-tests.txt), [`m3/step2-mutations.txt`](m3/step2-mutations.txt) | M3, step 2: scores of the cache against Lucene, and the planted bugs |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

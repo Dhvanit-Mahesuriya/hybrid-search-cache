@@ -104,3 +104,18 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - It required the input limits above.
 - It asked for jqwik to be removed.
 - It asked for the M2 workload clarifications now in D9 (query length, BM25 with frozen statistics, random IDs, the text–vector cluster link and a top-100 overlap check).
+
+## M3, step 2: scores on Lucene
+**Claim:** within one statistics epoch, the cache's score of a product equals the score of a Lucene search in every bit. This holds for live products and for old versions of changed and deleted products.
+
+**Why it should hold:**
+- Index and cache use the same analyzer, the same Lucene rounding of the length, the same scoring object and the same frozen statistics (`LuceneScoring`, `FrozenStatistics`).
+- Lucene may add the word scores in another order. Each word score is a `float` and the sum is a `double`. As long as the sum loses nothing, the order does not matter. The test compares every sum with an exact one (`BigDecimal`).
+
+**Evidence** (`ScoreBitsTest`, output in `runs/m3/step2-tests.txt`):
+- 1,191,792 comparisons with 6 seeds and 3 epochs each: no difference.
+- Texts of 1 to 20,000 words: no difference.
+- An independent BM25 formula agrees within 1e-5, and plain Lucene agrees in every bit once no deleted copies are left. These two checks catch mistakes that search and cache share.
+- 17 of 17 planted bugs are caught (`runs/m3/step2-mutations.txt`). In the first run it was 14: two bugs were missed and one did not compile. The tests had almost no words that were new in an epoch, and the deletion test had no deleted copies left in the index. Both are fixed.
+
+**Not shown yet:** the choice of the first 100 with ties and filters (step 3), the cache itself (step 4), and real product data (step 6). The exactness of the sum is tested, not proven for every catalogue size.

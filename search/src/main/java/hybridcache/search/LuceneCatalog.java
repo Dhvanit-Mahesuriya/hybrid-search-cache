@@ -22,6 +22,7 @@ import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.BinaryDocValues;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexOptions;
+import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.index.LeafReaderContext;
@@ -29,6 +30,7 @@ import org.apache.lucene.index.NumericDocValues;
 import org.apache.lucene.index.Term;
 import org.apache.lucene.search.BooleanClause;
 import org.apache.lucene.search.BooleanQuery;
+import org.apache.lucene.search.CollectionStatistics;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.search.FieldDoc;
 import org.apache.lucene.search.IndexSearcher;
@@ -36,6 +38,7 @@ import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.Sort;
 import org.apache.lucene.search.SortField;
 import org.apache.lucene.search.TermQuery;
+import org.apache.lucene.search.TermStatistics;
 import org.apache.lucene.search.TopFieldCollectorManager;
 import org.apache.lucene.search.similarities.BM25Similarity;
 import org.apache.lucene.search.similarities.Similarity;
@@ -64,8 +67,9 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     }
 
     private final TextAnalysis analysis;
-    private final IndexWriter writer;
+    final IndexWriter writer;
     private DirectoryReader reader;
+    private FrozenStatistics statistics;
     private long seq = 0;
 
     public LuceneCatalog(Directory directory, TextAnalysis analysis) {
@@ -108,6 +112,19 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         seq = changeSeq;
     }
 
+    /**
+     * Starts a statistics epoch: counts the live products once. Every search uses these numbers until the next call.
+     * Cached entries of an older epoch must not be used any more (step 5 of M3).
+     */
+    public FrozenStatistics startEpoch() {
+        try {
+            statistics = FrozenStatistics.count(currentReader());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return statistics;
+    }
+
     @Override
     public long seq() {
         return seq;
@@ -115,6 +132,9 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
 
     @Override
     public List<ScoredId> search(Query query, ListKind kind, int limit) {
+        if (statistics == null) {
+            throw new IllegalStateException("no statistics epoch started");
+        }
         if (!query.filter().equals(Filter.ANY)) {
             throw new UnsupportedOperationException("filters are added in step 3 of M3");
         }
@@ -130,7 +150,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
 
     private List<ScoredId> textSearch(Query query, int limit) throws IOException {
         // Integer.MAX_VALUE: count every match, so Lucene never stops early.
-        var best = searcher().search(textQuery(query),
+        IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
+        var best = searcher.search(textQuery(query),
                 new TopFieldCollectorManager(BY_SCORE_THEN_ID, limit, null, Integer.MAX_VALUE));
         List<ScoredId> result = new ArrayList<>(best.scoreDocs.length);
         for (ScoreDoc hit : best.scoreDocs) {
@@ -143,7 +164,7 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     /** Scores every live product: O(N * (dimensions + log limit)). */
     private List<ScoredId> vectorSearch(Query query, int limit) throws IOException {
         PriorityQueue<ScoredId> best = new PriorityQueue<>(ScoredId.RANK_ORDER.reversed());
-        for (LeafReaderContext leaf : searcher().getIndexReader().leaves()) {
+        for (LeafReaderContext leaf : currentReader().leaves()) {
             BinaryDocValues vectors = leaf.reader().getBinaryDocValues(VECTOR);
             if (vectors == null) {
                 continue;
@@ -175,15 +196,34 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     }
 
     /** Sees every change applied so far. */
-    IndexSearcher searcher() throws IOException {
+    DirectoryReader currentReader() throws IOException {
         DirectoryReader newer = DirectoryReader.openIfChanged(reader, writer);
         if (newer != null) {
             reader.close();
             reader = newer;
         }
-        IndexSearcher searcher = new IndexSearcher(reader);
-        searcher.setSimilarity(BM25);
-        return searcher;
+        return reader;
+    }
+
+    /** Lucene's search, but with the statistics of the epoch in place of those of the index. */
+    private static final class FrozenSearcher extends IndexSearcher {
+        private final FrozenStatistics statistics;
+
+        FrozenSearcher(IndexReader reader, FrozenStatistics statistics) {
+            super(reader);
+            this.statistics = statistics;
+            setSimilarity(BM25);
+        }
+
+        @Override
+        public TermStatistics termStatistics(Term term, int docFreq, long totalTermFreq) {
+            return statistics.term(term.bytes());
+        }
+
+        @Override
+        public CollectionStatistics collectionStatistics(String field) {
+            return statistics.collection();
+        }
     }
 
     @Override

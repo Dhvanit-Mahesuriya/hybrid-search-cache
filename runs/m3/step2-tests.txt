@@ -1,0 +1,99 @@
+GoldenLuceneTest > newProductFlipsTheOrderWithoutEnteringTheResult() PASSED
+    texts of 1 to 20,000 words, every score equal in every bit: {long text, text=1505, long text, text, no match=430}
+ScoreBitsTest > longTextsAndExtremeCounts() PASSED
+    seed 1, every score equal in every bit:
+      deleted product, text                                    1,310
+      deleted product, text, no match                            507
+      deleted product, text, word new in this epoch               19
+      deleted product, vector                                  1,836
+      live product, text                                      65,461
+      live product, text, no match                            24,781
+      live product, text, word new in this epoch                 946
+      live product, vector                                    91,188
+      old version of a changed product, text                   3,768
+      old version of a changed product, text, no match         1,525
+      old version of a changed product, text, word new in this epoch        59
+      old version of a changed product, vector                 5,352
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1 PASSED
+    seed 2, every score equal in every bit:
+      deleted product, text                                    1,328
+      deleted product, text, no match                            499
+      deleted product, text, word new in this epoch               21
+      deleted product, vector                                  1,848
+      live product, text                                      66,562
+      live product, text, no match                            21,023
+      live product, text, word new in this epoch               1,215
+      live product, vector                                    88,800
+      old version of a changed product, text                   3,965
+      old version of a changed product, text, no match         1,198
+      old version of a changed product, text, word new in this epoch        57
+      old version of a changed product, vector                 5,220
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2 PASSED
+    seed 3, every score equal in every bit:
+      deleted product, text                                    1,185
+      deleted product, text, no match                            444
+      deleted product, text, word new in this epoch               15
+      deleted product, vector                                  1,644
+      live product, text                                      68,578
+      live product, text, no match                            24,534
+      live product, text, word new in this epoch                 932
+      live product, vector                                    94,044
+      old version of a changed product, text                   4,138
+      old version of a changed product, text, no match         1,224
+      old version of a changed product, text, word new in this epoch        38
+      old version of a changed product, vector                 5,400
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3 PASSED
+    seed 4, every score equal in every bit:
+      deleted product, text                                    1,172
+      deleted product, text, no match                            378
+      deleted product, text, word new in this epoch               22
+      deleted product, vector                                  1,572
+      live product, text                                      70,758
+      live product, text, no match                            23,046
+      live product, text, word new in this epoch               1,020
+      live product, vector                                    94,824
+      old version of a changed product, text                   4,136
+      old version of a changed product, text, no match         1,383
+      old version of a changed product, text, word new in this epoch        49
+      old version of a changed product, vector                 5,568
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4 PASSED
+    seed 5, every score equal in every bit:
+      deleted product, text                                    1,196
+      deleted product, text, no match                            477
+      deleted product, text, word new in this epoch               19
+      deleted product, vector                                  1,692
+      live product, text                                      67,804
+      live product, text, no match                            23,141
+      live product, text, word new in this epoch                 999
+      live product, vector                                    91,944
+      old version of a changed product, text                   4,045
+      old version of a changed product, text, no match         1,325
+      old version of a changed product, text, word new in this epoch        54
+      old version of a changed product, vector                 5,424
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5 PASSED
+    seed 6, every score equal in every bit:
+      deleted product, text                                    1,260
+      deleted product, text, no match                            449
+      deleted product, text, word new in this epoch               19
+      deleted product, vector                                  1,728
+      live product, text                                      67,754
+      live product, text, no match                            23,720
+      live product, text, word new in this epoch               1,070
+      live product, vector                                    92,544
+      old version of a changed product, text                   3,823
+      old version of a changed product, text, no match         1,389
+      old version of a changed product, text, word new in this epoch        56
+      old version of a changed product, vector                 5,268
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6 PASSED
+    seed 11: 2683 matches agree with plain Lucene and with the formula
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11 PASSED
+    seed 12: 2350 matches agree with plain Lucene and with the formula
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12 PASSED
+    seed 13: 2462 matches agree with plain Lucene and with the formula
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13 PASSED
+SmallCatalogueTest > luceneVersionIsPinned() PASSED
+SmallCatalogueTest > textSearchFindsTheMugs() PASSED
+SmallCatalogueTest > vectorsMustHaveLengthOne() PASSED
+SmallCatalogueTest > productsWithoutBrandShareCategoryZero() PASSED
+SmallCatalogueTest > analyzerLowersCaseAndKeepsWordEndings() PASSED
+BUILD SUCCESSFUL in 1m 3s
