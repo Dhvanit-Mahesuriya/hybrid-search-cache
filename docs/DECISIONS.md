@@ -408,3 +408,34 @@ Winning cells out of 8. Only the first two rows decide:
 - **Vector size.** With 64 dimensions, or with 8 bytes per list entry, it won only 3 of 8 cells at 10,000 products. That would not have been a "go". The choice therefore depends on 384 dimensions.
 - **A close cell.** At 100,000 products, α = 0.9, 1 change per 1,000 reads and BALANCED, it needed 0.696 times the searches of the best TTL. The limit is 0.70.
 - **Known in advance.** Seed 1 had shown the same win counts before the 80 runs (see "Known before the test"). Seeds 6 to 10 confirm that they do not depend on the random draws. They say nothing about real traffic.
+
+## D16. Real search with Lucene (M3) — approved 2026-12-24
+Written before the M3 code. The student approved the plan with changes, which are included here.
+
+**Library and text**
+- **Lucene 10.6.1, pinned to exactly this version.** `IndexSearcher.termStatistics` and `collectionStatistics` are marked experimental, so another version could change them. A test fails if another version is on the class path.
+- **Analyzer: Lucene's `StandardAnalyzer`,** without stop words. It splits text into words by the Unicode rules and makes them lower case. It does not reduce words to a stem, so "mugs" does not match "mug". This changes which products match, not whether the cache is exact.
+- **Text:** product title and brand, in one field. Queries use the same analyzer.
+- **BM25 with `k1 = 1.2` and `b = 0.75`,** as in D9.
+
+**One scoring path**
+- The old and the new version of a changed product go through the same analyzer, the same Lucene length rounding, the same Lucene scoring object and the same frozen statistics as the index.
+- Vectors are stored as raw `float` values. Search and cache call the same Lucene function on them. Vectors must have length 1.
+
+**Statistics epochs**
+- The statistics are counted from the live products when an epoch starts. Lucene's own numbers still contain deleted products until segments are merged, so they are not used.
+- A term that no product had at that moment counts as if one product had it. Lucene does not accept 0.
+- How long an epoch may be is measured at the end of M3. The rules for this measurement are written before it runs. It changes nothing in D14.
+
+**Ties**
+- The first `L` matches are chosen by score, then product ID, inside Lucene, with early stopping switched off. Sorting Lucene's own first 100 afterwards would not be enough: at place 100, Lucene may already have dropped the product with the lower ID. Tests include ties exactly at place 100.
+
+**Small entries only**
+- The code moves from the simulator to `core`, and the simulator uses it from there. No copy. After the move, the four seed-1 check folders are run again. Every row must equal the saved one, else the work stops.
+
+**Data**
+- ESCI products and queries (English), 384 dimensions from all-MiniLM-L6-v2. Computed once with ONNX Runtime on the CPU. PyTorch is not needed.
+- 1,000 products are embedded first, and the time is reported before more are done.
+- **Category = brand** (real data). The price is simulated. Brands are compared after trimming and in lower case.
+- **Products without a brand** get category 0, "no brand". No query filters on category 0, so they never pass a brand filter. They appear in all other results.
+- The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.
