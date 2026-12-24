@@ -118,4 +118,21 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - An independent BM25 formula agrees within 1e-5, and plain Lucene agrees in every bit once no deleted copies are left. These two checks catch mistakes that search and cache share.
 - 17 of 17 planted bugs are caught (`runs/m3/step2-mutations.txt`). In the first run it was 14: two bugs were missed and one did not compile. The tests had almost no words that were new in an epoch, and the deletion test had no deleted copies left in the index. Both are fixed.
 
-**Not shown yet:** the choice of the first 100 with ties and filters (step 3), the cache itself (step 4), and real product data (step 6). The exactness of the sum is tested, not proven for every catalogue size.
+**Not shown by this step:** the choice of the first 100 (step 3, below), the cache itself (step 4), and real product data (step 6). The exactness of the sum is tested, not proven for every catalogue size.
+
+## M3, step 3: exact search on Lucene
+**Claim:** both lists of `LuceneCatalog` equal the first `L` of a full sort of all live products that pass the filter, by score, then product ID.
+
+**Why it should hold:**
+- Text: Lucene itself chooses the first `L` by score and the stored product ID. The filter is a clause that adds nothing to the score, and at least one word must match.
+- Vector: every live product that passes the filter is scored. A heap keeps the best `L` by the same order.
+- Both lists use one filter query. It must mean the same as `Filter.passes`, which the cache uses.
+
+**Evidence** (`ExactSearchTest`, output in `runs/m3/step3-tests.txt`):
+- A tie from place 96 to place 145: the lowest IDs win. The expected IDs are written down by hand. 20 random insert orders for each list, several segments, also after an update and a delete.
+- 38,400 random searches with 6 seeds equal a full sort. 7,630 of them have a tie across place 100, 3,572 of these with a filter.
+- 30 of 30 planted bugs are caught (`runs/m3/step3-mutations.txt`): the 17 of step 2 again, and 13 new ones.
+
+**Early stopping** is switched off (D16). As a trial it was switched on, and all tests still passed. So it is a precaution, not a proven need.
+
+**Not shown yet:** the cache itself (step 4) and real product data (step 6).

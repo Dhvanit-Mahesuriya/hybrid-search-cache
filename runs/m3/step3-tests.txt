@@ -1,0 +1,103 @@
+ExactSearchTest > aRepeatedQueryWordCountsOnce() STANDARD_ERROR
+ExactSearchTest > aRepeatedQueryWordCountsOnce() PASSED
+ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT PASSED
+ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR PASSED
+ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [1] TEXT PASSED
+ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR PASSED
+    seed 21, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          480
+      TEXT, fewer matches than places                    1,699
+      TEXT, tie across another last place                  509
+      TEXT, tie across place 100                           381
+      TEXT, tie across place 100 and a filter               90
+      TEXT, with a filter                                2,406
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        444
+      VECTOR, fewer matches than places                    677
+      VECTOR, tie across another last place                967
+      VECTOR, tie across place 100                         906
+      VECTOR, tie across place 100 and a filter            523
+      VECTOR, with a filter                              2,406
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21 PASSED
+    seed 22, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          468
+      TEXT, fewer matches than places                    1,690
+      TEXT, tie across another last place                  509
+      TEXT, tie across place 100                           400
+      TEXT, tie across place 100 and a filter               93
+      TEXT, with a filter                                2,386
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        424
+      VECTOR, fewer matches than places                    719
+      VECTOR, tie across another last place                938
+      VECTOR, tie across place 100                         915
+      VECTOR, tie across place 100 and a filter            512
+      VECTOR, with a filter                              2,386
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22 PASSED
+    seed 23, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          496
+      TEXT, fewer matches than places                    1,739
+      TEXT, tie across another last place                  486
+      TEXT, tie across place 100                           359
+      TEXT, tie across place 100 and a filter               74
+      TEXT, with a filter                                2,378
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        434
+      VECTOR, fewer matches than places                    722
+      VECTOR, tie across another last place                947
+      VECTOR, tie across place 100                         893
+      VECTOR, tie across place 100 and a filter            484
+      VECTOR, with a filter                              2,378
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23 PASSED
+    seed 24, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          500
+      TEXT, fewer matches than places                    1,735
+      TEXT, tie across another last place                  487
+      TEXT, tie across place 100                           355
+      TEXT, tie across place 100 and a filter               90
+      TEXT, with a filter                                2,472
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        460
+      VECTOR, fewer matches than places                    744
+      VECTOR, tie across another last place                898
+      VECTOR, tie across place 100                         857
+      VECTOR, tie across place 100 and a filter            508
+      VECTOR, with a filter                              2,472
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24 PASSED
+    seed 25, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          432
+      TEXT, fewer matches than places                    1,732
+      TEXT, tie across another last place                  517
+      TEXT, tie across place 100                           395
+      TEXT, tie across place 100 and a filter               92
+      TEXT, with a filter                                2,354
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        408
+      VECTOR, fewer matches than places                    728
+      VECTOR, tie across another last place                956
+      VECTOR, tie across place 100                         894
+      VECTOR, tie across place 100 and a filter            483
+      VECTOR, with a filter                              2,354
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25 PASSED
+    seed 26, every list equals the full sort:
+      TEXT, all lists                                    3,200
+      TEXT, empty                                          490
+      TEXT, fewer matches than places                    1,685
+      TEXT, tie across another last place                  513
+      TEXT, tie across place 100                           389
+      TEXT, tie across place 100 and a filter               99
+      TEXT, with a filter                                2,436
+      VECTOR, all lists                                  3,200
+      VECTOR, empty                                        454
+      VECTOR, fewer matches than places                    659
+      VECTOR, tie across another last place                951
+      VECTOR, tie across place 100                         886
+      VECTOR, tie across place 100 and a filter            524
+      VECTOR, with a filter                              2,436
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26 PASSED
+ExactSearchTest > textListNeedsAWordEvenWithAFilter() PASSED

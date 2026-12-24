@@ -416,6 +416,7 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - **Lucene 10.6.1, pinned to exactly this version.** `IndexSearcher.termStatistics` and `collectionStatistics` are marked experimental, so another version could change them. A test fails if another version is on the class path.
 - **Analyzer: Lucene's `StandardAnalyzer`,** without stop words. It splits text into words by the Unicode rules and makes them lower case. It does not reduce words to a stem, so "mugs" does not match "mug". This changes which products match, not whether the cache is exact.
 - **Text:** product title and brand, in one field. Queries use the same analyzer.
+- **A repeated word in a query counts once,** in the search and in the cache. Plain Lucene query parsing would count it twice. This changes the ranking of such queries, not whether the cache is exact.
 - **BM25 with `k1 = 1.2` and `b = 0.75`,** as in D9.
 
 **One scoring path**
@@ -437,6 +438,7 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - ESCI products and queries (English), 384 dimensions from all-MiniLM-L6-v2. Computed once with ONNX Runtime on the CPU. PyTorch is not needed.
 - 1,000 products are embedded first, and the time is reported before more are done.
 - Before the replay on real data, the expected time is reported. If it is more than 1 hour, the student decides first.
+- The replay checks for every score that the sum of the word scores is exact, and records the longest query. Real queries can have more than the 8 words of the random tests.
 - **Category = brand** (real data). The price is simulated. Brands are compared after trimming and in lower case.
 - **Products without a brand** get category 0, "no brand". No query filters on category 0, so they never pass a brand filter. They appear in all other results.
 - The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.

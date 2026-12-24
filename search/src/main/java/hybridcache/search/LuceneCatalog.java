@@ -17,6 +17,7 @@ import org.apache.lucene.document.BinaryDocValuesField;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
 import org.apache.lucene.document.FieldType;
+import org.apache.lucene.document.LongField;
 import org.apache.lucene.document.NumericDocValuesField;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.BinaryDocValues;
@@ -34,12 +35,16 @@ import org.apache.lucene.search.CollectionStatistics;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.search.FieldDoc;
 import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.MatchAllDocsQuery;
 import org.apache.lucene.search.ScoreDoc;
+import org.apache.lucene.search.ScoreMode;
+import org.apache.lucene.search.Scorer;
 import org.apache.lucene.search.Sort;
 import org.apache.lucene.search.SortField;
 import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TermStatistics;
 import org.apache.lucene.search.TopFieldCollectorManager;
+import org.apache.lucene.search.Weight;
 import org.apache.lucene.search.similarities.BM25Similarity;
 import org.apache.lucene.search.similarities.Similarity;
 import org.apache.lucene.store.Directory;
@@ -56,6 +61,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     private static final String KEY = "key";
     private static final String ID = "id";
     private static final String VECTOR = "vector";
+    private static final String PRICE = "price";
+    private static final String CATEGORY = "category";
     /** Ties are decided here, while Lucene chooses the best matches, and not by a later sort (D16). */
     private static final Sort BY_SCORE_THEN_ID = new Sort(SortField.FIELD_SCORE, new SortField(ID, SortField.Type.LONG));
     private static final FieldType TEXT = new FieldType();
@@ -92,6 +99,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         doc.add(new NumericDocValuesField(ID, product.id()));
         doc.add(new Field(TextAnalysis.FIELD, product.text(), TEXT));
         doc.add(new BinaryDocValuesField(VECTOR, bytes(product.vector())));
+        doc.add(new LongField(PRICE, product.priceCents(), Field.Store.NO));
+        doc.add(new LongField(CATEGORY, product.category(), Field.Store.NO));
         try {
             writer.updateDocument(key(product.id()), doc);
         } catch (IOException e) {
@@ -135,9 +144,6 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         if (statistics == null) {
             throw new IllegalStateException("no statistics epoch started");
         }
-        if (!query.filter().equals(Filter.ANY)) {
-            throw new UnsupportedOperationException("filters are added in step 3 of M3");
-        }
         try {
             return switch (kind) {
                 case TEXT -> textSearch(query, limit);
@@ -149,9 +155,12 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     }
 
     private List<ScoredId> textSearch(Query query, int limit) throws IOException {
-        // Integer.MAX_VALUE: count every match, so Lucene never stops early.
         IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
-        var best = searcher.search(textQuery(query),
+        // MUST: at least one word has to match. The filter decides which products count, but adds nothing to the score.
+        var matching = new BooleanQuery.Builder().add(textQuery(query), BooleanClause.Occur.MUST)
+                .add(filterQuery(query.filter()), BooleanClause.Occur.FILTER).build();
+        // Integer.MAX_VALUE: count every match, so Lucene never stops early.
+        var best = searcher.search(matching,
                 new TopFieldCollectorManager(BY_SCORE_THEN_ID, limit, null, Integer.MAX_VALUE));
         List<ScoredId> result = new ArrayList<>(best.scoreDocs.length);
         for (ScoreDoc hit : best.scoreDocs) {
@@ -161,21 +170,26 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         return result;
     }
 
-    /** Scores every live product: O(N * (dimensions + log limit)). */
+    /** Scores every live product that passes the filter: O(N * (dimensions + log limit)). */
     private List<ScoredId> vectorSearch(Query query, int limit) throws IOException {
         PriorityQueue<ScoredId> best = new PriorityQueue<>(ScoredId.RANK_ORDER.reversed());
-        for (LeafReaderContext leaf : currentReader().leaves()) {
-            BinaryDocValues vectors = leaf.reader().getBinaryDocValues(VECTOR);
-            if (vectors == null) {
+        IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
+        Weight filter = searcher.createWeight(searcher.rewrite(filterQuery(query.filter())), ScoreMode.COMPLETE_NO_SCORES, 1);
+        for (LeafReaderContext leaf : searcher.getIndexReader().leaves()) {
+            Scorer passing = filter.scorer(leaf);
+            if (passing == null) {
                 continue;
             }
+            BinaryDocValues vectors = leaf.reader().getBinaryDocValues(VECTOR);
             NumericDocValues ids = leaf.reader().getNumericDocValues(ID);
             Bits live = leaf.reader().getLiveDocs();
-            for (int doc = vectors.nextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = vectors.nextDoc()) {
+            DocIdSetIterator docs = passing.iterator();
+            for (int doc = docs.nextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = docs.nextDoc()) {
                 if (live != null && !live.get(doc)) {
                     continue;
                 }
                 ids.advanceExact(doc);
+                vectors.advanceExact(doc);
                 best.add(new ScoredId(ids.longValue(), VectorScore.of(query.vector(), floats(vectors.binaryValue()))));
                 if (best.size() > limit) {
                     best.poll();
@@ -193,6 +207,19 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
             any.add(new TermQuery(new Term(TextAnalysis.FIELD, term)), BooleanClause.Occur.SHOULD);
         }
         return any.build();
+    }
+
+    /** The same rule as {@link Filter#passes}, which the cache uses. Both lists use this one query. */
+    private static org.apache.lucene.search.Query filterQuery(Filter filter) {
+        if (filter.equals(Filter.ANY)) {
+            return MatchAllDocsQuery.INSTANCE;
+        }
+        BooleanQuery.Builder all = new BooleanQuery.Builder();
+        all.add(LongField.newRangeQuery(PRICE, filter.minPriceCents(), filter.maxPriceCents()), BooleanClause.Occur.FILTER);
+        if (filter.category() != Filter.ANY_CATEGORY) {
+            all.add(LongField.newExactQuery(CATEGORY, filter.category()), BooleanClause.Occur.FILTER);
+        }
+        return all.build();
     }
 
     /** Sees every change applied so far. */
