@@ -1,0 +1,104 @@
+package hybridcache.core;
+
+import java.util.List;
+import java.util.function.ToLongFunction;
+
+/**
+ * The cache chosen by D14: small entries only. A miss searches both lists and keeps the answer and one key per list. A
+ * product change deletes every entry that it may affect; an entry is never edited.
+ *
+ * <p>For one thread. The caller applies each change to the backend first, then to the cache, before the next read. All
+ * searches and scores must belong to the same statistics epoch.
+ *
+ * <p>Costs, with E entries: a hit is O(log E), a miss is two backend searches, a change scores the old and the new
+ * version once for each entry and list, O(E).
+ *
+ * <p>Deleting a cached result when a changed document's score passes a stored score is a known idea (Blanco et al.,
+ * SIGIR 2010; Bai and Junqueira, SIGIR 2012). See docs/RELATED_WORK.md.
+ */
+public final class SmallEntryCache {
+    public enum Removal { CHANGED, EVICTED }
+
+    /** Hears about every entry that leaves the cache. */
+    @FunctionalInterface
+    public interface RemovalListener {
+        void removed(String key, Removal why);
+    }
+
+    private final CacheConfig config;
+    private final SearchBackend backend;
+    private final long budgetBytes;
+    private final RemovalListener listener;
+    private final SmallEntries entries;
+    private long lastAppliedSeq;
+    private long reads;
+    private long hits;
+
+    /** {@code config}: only K, L and the RRF constant are used. This cache has no spare entries and no refill. */
+    public SmallEntryCache(CacheConfig config, SearchBackend backend, Scoring scoring, long budgetBytes,
+                           ToLongFunction<SmallEntry> bytesOf, RemovalListener listener) {
+        this.config = config;
+        this.backend = backend;
+        this.budgetBytes = budgetBytes;
+        this.listener = listener;
+        this.entries = new SmallEntries(scoring, bytesOf);
+        this.lastAppliedSeq = backend.seq(); // no entry can be older than this
+    }
+
+    /** The top K product IDs for the query. Searches only if the answer is not stored. */
+    public List<Long> get(Query query) {
+        long now = ++reads;
+        List<Long> stored = entries.read(query.key(), now);
+        if (stored != null) {
+            hits++;
+            return stored;
+        }
+        // Depth L is enough: fewer than L results mean fewer than L matches, otherwise the last one is at place L.
+        List<ScoredId> text = backend.search(query, ListKind.TEXT, config.depthL());
+        List<ScoredId> vector = backend.search(query, ListKind.VECTOR, config.depthL());
+        List<Long> topK = List.copyOf(Rrf.fuse(ids(text), ids(vector), config.depthL(), config.topK(), config.rrfK()));
+        entries.add(SmallEntry.of(query, topK, text, vector, config.depthL()), now);
+        while (entries.totalBytes() > budgetBytes) {
+            listener.removed(entries.evictOldest(), Removal.EVICTED);
+        }
+        return topK;
+    }
+
+    /**
+     * Deletes every entry that the change may affect. {@code before} is the live version of the product just before the
+     * change, or null if there was none. It must be exact: with a wrong old version, a wrong answer can stay in the cache.
+     * A change that was applied before has no effect. If scoring fails, nothing is deleted and the change can be repeated.
+     */
+    public void apply(Change change, Product before) {
+        long id = switch (change) {
+            case Change.Upsert u -> u.product().id();
+            case Change.Delete d -> d.productId();
+        };
+        if (before != null && before.id() != id) {
+            throw new IllegalArgumentException("change of product " + id + " with the old version of product " + before.id());
+        }
+        if (change.seq() <= lastAppliedSeq) {
+            return;
+        }
+        List<String> deleted = entries.deleteAffected(change, before);
+        lastAppliedSeq = change.seq();
+        deleted.forEach(key -> listener.removed(key, Removal.CHANGED));
+    }
+
+    public CacheStats stats() {
+        long misses = reads - hits;
+        return new CacheStats(hits, misses, 2 * misses, 0);
+    }
+
+    public long totalBytes() {
+        return entries.totalBytes();
+    }
+
+    public int size() {
+        return entries.size();
+    }
+
+    private static List<Long> ids(List<ScoredId> list) {
+        return list.stream().map(ScoredId::productId).toList();
+    }
+}

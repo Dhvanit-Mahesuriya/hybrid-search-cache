@@ -1,10 +1,4 @@
-package hybridcache.sim;
-
-import hybridcache.core.ListKind;
-import hybridcache.core.Product;
-import hybridcache.core.Query;
-import hybridcache.core.ScoredId;
-import hybridcache.core.Scoring;
+package hybridcache.core;
 
 import java.util.List;
 import java.util.Objects;
@@ -17,10 +11,10 @@ import java.util.OptionalDouble;
  * <p>Keeping only the result, and deleting it when a changed document's score passes a stored score, is a known
  * idea (Blanco et al., SIGIR 2010; Bai and Junqueira, SIGIR 2012). See docs/RELATED_WORK.md.
  */
-record SmallEntry(Query query, List<Long> topK, ScoredId textKeyAtL, ScoredId vectorKeyAtL) {
+public record SmallEntry(Query query, List<Long> topK, ScoredId textKeyAtL, ScoredId vectorKeyAtL) {
 
     /** Both lists must hold at least their first min(L, matches) entries. Further entries are ignored. */
-    static SmallEntry of(Query query, List<Long> topK, List<ScoredId> text, List<ScoredId> vector, int depthL) {
+    public static SmallEntry of(Query query, List<Long> topK, List<ScoredId> text, List<ScoredId> vector, int depthL) {
         return new SmallEntry(query, topK, keyAtL(text, depthL), keyAtL(vector, depthL));
     }
 
@@ -32,7 +26,7 @@ record SmallEntry(Query query, List<Long> topK, ScoredId textKeyAtL, ScoredId ve
      * Rule 5: can this change alter the first L matches of a list? {@code before} and {@code after} are the versions
      * of the changed product, or null where there is none (an insert or a delete).
      */
-    boolean affectedBy(Product before, Product after, Scoring scoring) {
+    public boolean affectedBy(Product before, Product after, Scoring scoring) {
         return affects(textKeyAtL, key(ListKind.TEXT, before, scoring), key(ListKind.TEXT, after, scoring))
                 || affects(vectorKeyAtL, key(ListKind.VECTOR, before, scoring), key(ListKind.VECTOR, after, scoring));
     }

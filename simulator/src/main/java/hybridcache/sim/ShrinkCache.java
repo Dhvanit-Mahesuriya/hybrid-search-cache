@@ -1,5 +1,6 @@
 package hybridcache.sim;
 
+import hybridcache.core.ByLastRead;
 import hybridcache.core.CacheConfig;
 import hybridcache.core.CacheEntry;
 import hybridcache.core.Change;
@@ -11,6 +12,8 @@ import hybridcache.core.RepairingCache;
 import hybridcache.core.Rrf;
 import hybridcache.core.Scoring;
 import hybridcache.core.SearchBackend;
+import hybridcache.core.SmallEntries;
+import hybridcache.core.SmallEntry;
 
 import java.util.HashMap;
 import java.util.List;
@@ -41,7 +44,7 @@ final class ShrinkCache implements Strategy {
         this.repairing = new RepairingCache(
                 new CacheConfig(params.topK(), params.depthL(), params.spareR(), params.rrfK(), RefillPolicy.LAZY),
                 this.backend, scoring);
-        this.small = new SmallEntries(scoring, entrySize);
+        this.small = new SmallEntries(scoring, entrySize::ofSmall);
     }
 
     @Override

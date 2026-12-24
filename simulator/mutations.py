@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 SRC = "simulator/src/main/java/hybridcache/sim/"
+CORE = "../../../../../../core/src/main/java/hybridcache/core/"  # from the folder of any module
 GW = os.environ.get("MUTATIONS_GRADLE", "./gradlew")
 
 MUTATIONS = [
@@ -70,12 +71,12 @@ MUTATIONS = [
     # The eight bugs that the student asked for when approving D14. The last one is planted in two places.
     ("D14: shrinks without fusing again after a change", "ShrinkCache.java",
      [("if (!entry.fusedIsCurrent()) {", "if (false) {")]),
-    ("D14: checks only the new key, not the old key", "SmallEntry.java",
+    ("D14: checks only the new key, not the old key", CORE + "SmallEntry.java",
      [("return ranksAtOrAbove(oldKey, keyAtL) || ranksAtOrAbove(newKey, keyAtL);",
        "return ranksAtOrAbove(newKey, keyAtL);")]),
-    ("D14: 'above' instead of 'at or above' the stored key", "SmallEntry.java",
+    ("D14: 'above' instead of 'at or above' the stored key", CORE + "SmallEntry.java",
      [("ScoredId.RANK_ORDER.compare(key, keyAtL) <= 0;", "ScoredId.RANK_ORDER.compare(key, keyAtL) < 0;")]),
-    ("D14: a list with fewer than L matches is treated as not affected", "SmallEntry.java",
+    ("D14: a list with fewer than L matches is treated as not affected", CORE + "SmallEntry.java",
      [("return true; // fewer than L matches", "return false; // fewer than L matches")]),
     ("D14: a full entry that needs a refill is shrunk instead of removed", "ShrinkCache.java",
      [("            if (needsRefill(entry)) {", "            if (false) {")]),
@@ -85,17 +86,17 @@ MUTATIONS = [
      [("    private final SmallEntries small;\n", "    private final SmallEntries small;\n    private long lastNow;\n"),
       ("        String key = query.key();\n", "        String key = query.key();\n        lastNow = now;\n"),
       ("long lastRead = full.lastRead(key);", "long lastRead = lastNow;")]),
-    ("D14: wrong byte count after shrinking (two list entries too many)", "SmallEntries.java",
-     [("entrySize.of(entry.query(), entry.topK().size(), 0, 0)", "entrySize.of(entry.query(), entry.topK().size(), 1, 1)")]),
+    ("D14: wrong byte count after shrinking (two list entries too many)", "EntrySize.java",
+     [("of(entry.query(), entry.topK().size(), 0, 0)", "of(entry.query(), entry.topK().size(), 1, 1)")]),
     ("D14: wrong byte count after a change (full entries not measured again)", "ShrinkCache.java",
      [("            full.resize(entry.query().key(), MemoryModel.repairEntry(entrySize, entry, entry.topK().size()));\n", "")]),
     # Further bugs around D14, chosen by Claude.
     ("D14 extra: an event carries the new version as the old one", "Workload.java",
      [("return new Event.Write(new Change.Upsert(++seq, updated), old);",
        "return new Event.Write(new Change.Upsert(++seq, updated), updated);")]),
-    ("D14 extra: a deleted small entry still counts its bytes", "ByLastRead.java",
+    ("D14 extra: a deleted small entry still counts its bytes", CORE + "ByLastRead.java",
      [("            totalBytes -= slot.bytes;\n", "            totalBytes -= slot.entry instanceof SmallEntry ? 0 : slot.bytes;\n")]),
-    ("D14 extra: reading a small entry does not update its last read", "SmallEntries.java",
+    ("D14 extra: reading a small entry does not update its last read", CORE + "SmallEntries.java",
      [("        stored.markRead(key, now);\n", "")]),
     ("D14 extra: 64 instead of 384 dimensions decide", "D14.java",
      [("static final int VECTOR_DIMS = 384;", "static final int VECTOR_DIMS = 64;")]),

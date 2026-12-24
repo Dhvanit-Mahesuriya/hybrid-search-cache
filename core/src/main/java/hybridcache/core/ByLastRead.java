@@ -1,4 +1,4 @@
-package hybridcache.sim;
+package hybridcache.core;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -11,7 +11,7 @@ import java.util.TreeSet;
  * Entries with their size and the number of their last read (D15 "One order"). Full and small entries of D14 share
  * one numbering, so an entry that shrinks keeps its place in the order. A new size does not change the order.
  */
-final class ByLastRead<E> {
+public final class ByLastRead<E> {
     private static final class Slot<E> {
         final String key;
         final E entry;
@@ -33,7 +33,7 @@ final class ByLastRead<E> {
     private long totalBytes = 0;
 
     /** Adds an entry, or replaces the one stored under this key. */
-    void put(String key, E entry, long lastRead, long bytes) {
+    public void put(String key, E entry, long lastRead, long bytes) {
         remove(key);
         Slot<E> slot = new Slot<>(key, entry, lastRead, bytes);
         slots.put(key, slot);
@@ -43,24 +43,24 @@ final class ByLastRead<E> {
     }
 
     /** The entry stored under this key, or null. Asking for it is not a read. */
-    E get(String key) {
+    public E get(String key) {
         return entries.get(key);
     }
 
-    void markRead(String key, long now) {
+    public void markRead(String key, long now) {
         Slot<E> slot = slots.get(key);
         oldestFirst.remove(slot); // before its number changes, or the tree would not find it
         slot.lastRead = now;
         oldestFirst.add(slot);
     }
 
-    void resize(String key, long bytes) {
+    public void resize(String key, long bytes) {
         Slot<E> slot = slots.get(key);
         totalBytes += bytes - slot.bytes;
         slot.bytes = bytes;
     }
 
-    void remove(String key) {
+    public void remove(String key) {
         Slot<E> slot = slots.remove(key);
         if (slot != null) {
             entries.remove(key);
@@ -70,23 +70,23 @@ final class ByLastRead<E> {
     }
 
     /** The key of the entry read longest ago. */
-    String oldest() {
+    public String oldest() {
         return oldestFirst.first().key;
     }
 
-    long lastRead(String key) {
+    public long lastRead(String key) {
         return slots.get(key).lastRead;
     }
 
-    Collection<E> entries() {
+    public Collection<E> entries() {
         return Collections.unmodifiableCollection(entries.values());
     }
 
-    long totalBytes() {
+    public long totalBytes() {
         return totalBytes;
     }
 
-    int size() {
+    public int size() {
         return entries.size();
     }
 }
