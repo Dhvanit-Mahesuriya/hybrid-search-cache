@@ -6,6 +6,8 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 |---|---|
 | [`m2/decision`](m2/decision) | The 80 runs that decided about repair (rules: D9), seeds 1 to 5 |
 | [`m2/decision-report`](m2/decision-report) | The report made from them: no-go |
+| [`m2/d14`](m2/d14) | The 80 runs that decided about shrink and small entries only (rules: D14), seeds 6 to 10, made with `b52aa59` |
+| [`m2/d14-report`](m2/d14-report) | The report made from them: go, with small entries only |
 | [`m2/check-seed1.txt`](m2/check-seed1.txt) | Checks before the test of shrink (rules: D14), made from the four `*seed1*` folders |
 | [`m2/mutations.txt`](m2/mutations.txt), `m2/mutations-*.txt` | Planted bugs, and which test catches each |
 | [`m2/STAGE_A.md`](m2/STAGE_A.md), [`m2/REVIEW_FIXES.md`](m2/REVIEW_FIXES.md) | Reports written before the first test, with `stats`, `timing*` and `trial-v2` |
@@ -17,7 +19,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 
 | Number in runs and documents | Commit now | Message |
 |---|---|---|
-| `b52aa59` | [`c38ec1d`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/c38ec1d5c88391bf2024d920ca8030d9f097d83e) | README for GitHub, MIT license, and notes for the 80 D14 runs |
+| `b52aa59` | [`c38ec1d`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/c38ec1d5c88391bf2024d920ca8030d9f097d83e) | README for GitHub, MIT license, and notes for the 80 D14 runs. **All 80 runs in `m2/d14` were made with this version. Both commits have the same files** |
 | `381d7d6` | [`6c12310`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/6c12310cdbed58ed25976d81ebee058417bcc2c8) | Checks on seed 1 before the D14 runs, and one corrected count in D14 |
 | `3cd548f` | [`4ada3d1`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/4ada3d18c2114ba85dd8b4033001c3ba0a748593) | Test C1 and C2 alone in the D14 decision program |
 | `b5b67fc` | [`d9eefa9`](https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/commit/d9eefa92ac39f891ccc28a68263dfcbe37d77a97) | D14 plan for batch and decide, and planted bugs for D14 |

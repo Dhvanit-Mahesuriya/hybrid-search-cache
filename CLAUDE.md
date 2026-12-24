@@ -3,11 +3,11 @@
 The student chose the name hybrid-search-cache: https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache (public). The local folder and the packages keep the working name `hybrid-cache`. Full brief: `../PROJECT_PROMPT.md` (not in this repository).
 
 ## Current milestone
-M2 (module `simulator`), second design. The first one (D9) is finished: **NO_GO**, accepted by the student. The second one, "shrink" (D14), is approved, built and reviewed. **Its 80 runs with seeds 6 to 10 are approved.** The student starts them with `../run-d14.cmd`; they go to runs/m2/d14.
-- Until all 80 runs are finished: do not edit, commit or switch branches in this repository. Each run records the commit, and mixed commits give no verdict.
-- When the student says they are finished: `decide --plan d14 --runs runs/m2/d14 --out runs/m2/d14-report`. Show the report exactly as printed, then stop.
+M2 (module `simulator`) is finished. The first design, "repair" (D9): **NO_GO**. The second, "shrink" (D14): **GO_WITH_SMALL_ENTRIES_ONLY**, accepted by the student on 2026-12-24. Runs: runs/m2/d14, report: runs/m2/d14-report. Limits: docs/DECISIONS.md, "Result of D14".
+- **Next: M3** (real search with Lucene), with small entries only. Write no M3 code before the student approves the plan.
+- On 2026-12-23 every commit got a new number. Runs and documents use the old ones; runs/README.md has the table. Never merge or push the old history (local tag `old-b52aa59`), and never force-push.
 - Do not change D9 or D14, their rules or their numbers. D15 holds the implementation details of D14.
-- Seeds 1 to 5 have been seen. Use seed 1 for checks and timing, never seeds 6 to 10.
+- Seeds 1 to 10 have been seen. A new design needs new seeds for its decision.
 - Runs: `batch --plan decision|d14 --out <dir>` (resumable; `--seeds 1` for checks), then `decide --plan decision|d14 --runs <dir>`. `decision` is D9.
 - `python simulator/check_seed1.py` checks the saved seed-1 runs: D9 counts, the formula for small entries, stale results.
 - Planted-bug check: `python simulator/mutations.py` (run from the repository root; restores every file; MUTATIONS_GRADLE names another Gradle script). Only D14: `python simulator/mutations.py "D14" "*D14*"`.
@@ -32,4 +32,4 @@ M2 (module `simulator`), second design. The first one (D9) is finished: **NO_GO*
 - Write the failing test before the rule it covers.
 - Never write "first", "novel" or "state of the art". The spare-entry and refill idea comes from Yi et al., ICDE 2003. Credit it.
 - M2 rules in docs/DECISIONS.md are frozen. Do not change them after seeing results.
-- Do not push, publish or delete data without approval. Do not create git tags before the 80 runs are finished: `git describe` names the version of each run.
+- Do not push, publish or delete data without approval. `git describe` names the version of each run, so a tag changes that name.

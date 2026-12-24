@@ -58,9 +58,36 @@ Each row is one traffic setting. The best simple cache is the better one of the 
 
 **Why it lost:** an answer that can be repaired takes more memory. At 100,000 products it is about 4,840 bytes, against 3,440 for the cache that deletes affected answers. With the same memory, about 1,630 queries fit, against 2,300. The extra evictions cost more searches than repair saved.
 
-### Shrink: not decided yet
+### Shrink: go, with small entries only
 
-Shrink attacks exactly this problem: an old entry keeps only its answer and takes a third of the memory. The design is built and reviewed, and its 80 deciding runs come next. Its rules are fixed in [docs/DECISIONS.md](docs/DECISIONS.md), section D14.
+Shrink attacks exactly this problem: an old entry keeps only its answer and takes a third of the memory. Its 80 runs tested two designs:
+
+- **Shrink** passed. It won in 8 of 8 settings for both sizes.
+- **Small entries only** is shrink without the full entries: every answer is stored small from the start. It passed too, and it is simpler. A rule fixed before the runs keeps the full entries only if shrink needs at least 30% fewer searches than small entries only, in 4 of 8 settings for one of the sizes. It did in 2 with 10,000 products and in 0 with 100,000. So the project continues with small entries only.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/small-dark.svg">
+  <img src="docs/assets/small-light.svg" width="100%" alt="Searches that small entries only need, compared with the best simple cache, in 8 traffic settings and for two catalogue sizes. They win at 0.7 times or less. That happens in 5 of 8 settings with 10,000 products and in 8 of 8 with 100,000. The best value is 0.21 times. With 10,000 products and 10 changes per 1,000 reads they win in only 1 of 4 settings, and the worst value is 1.3 times.">
+</picture>
+
+Settings won, out of 8. Only the first row decides ([full report](runs/m2/d14-report/decision.md)):
+
+| Memory and sizes | Small entries only: 10,000 products | 100,000 products | Shrink: 10,000 products | 100,000 products |
+|---|---|---|---|---|
+| **Main memory budget** | **5** | **8** | **8** | **8** |
+| A third of the memory | 4 | 1 | 4 | 1 |
+| A tenth of the memory | 1 | 0 | 1 | 0 |
+| 8 instead of 16 bytes per list entry | 3 | 7 | 8 | 8 |
+| Vectors of 64 instead of 384 dimensions | 3 | 7 | 8 | 8 |
+
+**Limits of small entries only:**
+
+- With 10,000 products and 10 changes per 1,000 reads, it won only 1 of 4 settings. In two of them it needed more searches than the best simple cache.
+- With a third of the memory it won 4 of 8 settings at 10,000 products and 1 of 8 at 100,000. With a tenth, 1 of 8 and 0 of 8.
+- The verdict depends on large vectors. With 64 dimensions it won only 3 of 8 settings at 10,000 products, which is not enough to pass.
+- All data is simulated. Nothing here was measured on real traffic or on a real search engine.
+
+The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections D14 and "Result of D14".
 
 ## How the results are checked
 
@@ -82,10 +109,11 @@ cd hybrid-search-cache
 ./gradlew :simulator:installDist
 ```
 
-Make the report of the repair design again from its 80 saved runs. This takes a few seconds:
+Make both reports again from the saved runs, 80 for each design. This takes a few seconds:
 
 ```
 java -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Main decide --runs runs/m2/decision --out build/report
+java -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Main decide --plan d14 --runs runs/m2/d14 --out build/report-d14
 ```
 
 Simulate one traffic setting with every cache of the shrink test. This takes a few minutes:
@@ -117,7 +145,7 @@ The Java packages and some documents still use the working name `hybrid-cache`.
 
 The ideas are not new. Keeping spare entries below the top k, and querying again only when the list runs short, comes from Yi et al., "Efficient Maintenance of Materialized Top-k Views" (ICDE 2003). Keeping only the answer and deleting it by comparing scores is known from web search caches, for example Bai and Junqueira, "Online Result Cache Invalidation for Real-time Web Search" (SIGIR 2012).
 
-This project applies these ideas to cached results fused with RRF, with per-query filters and BM25 statistics drift, and evaluates them against simpler caches. The differences are in [RELATED_WORK.md](docs/RELATED_WORK.md).
+This project applies these ideas to cached results fused with RRF, with per-query filters, and evaluates them against simpler caches. BM25 statistics also drift when products change. Handling this is not built yet: it is planned for milestone M3, the real search engine. Until then the statistics stay fixed. The differences are in [RELATED_WORK.md](docs/RELATED_WORK.md).
 
 ## License
 

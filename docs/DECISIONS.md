@@ -377,3 +377,34 @@ Written before the code and before any result. The simulator and the independent
 - **Outside review of commit b5b67fc: passed.** It found one gap in the tests: C1 and C2 always agreed in the made-up results. Two new tests check each condition alone. The programs did not change after b5b67fc.
 
 `python simulator/check_seed1.py` repeats the first three checks on the saved runs. Its output is runs/m2/check-seed1.txt.
+
+## Result of D14 — 2026-12-24: GO_WITH_SMALL_ENTRIES_ONLY
+Simulated data. The student accepted this result on 2026-12-24. The rules and numbers of D9, D14 and D15 above are unchanged.
+
+- **Verdict:** go, with small entries only. Shrink gets a "go" (8 of 8 cells at both sizes). Small entries only gets one too (5 of 8 at 10,000 products, 8 of 8 at 100,000).
+- **Why the simpler design:** by the simplicity rule, full entries stay only if shrink needs at least 30% fewer list-searches than small entries only in 4 of 8 cells at one size. It did in 2 of 8 and 0 of 8.
+- **Source:** 80 runs with seeds 6 to 10 in runs/m2/d14. The report, as printed, is runs/m2/d14-report/decision.md.
+- **Version:** the runs name `b52aa59`. This commit has the same files as `c38ec1d` in the public history (see runs/README.md).
+- **Checks:** a separate script, written from the text of D14, gave the same numbers in all 16 rows of the first table and all 10 of the second. No exact strategy returned a stale result in 336,000,000 measured reads.
+
+Winning cells out of 8. Only the first two rows decide:
+
+| Setting | Products | Shrink wins | Small entries only wins | Shrink at least 30% below small entries only |
+|---|---|---|---|---|
+| Main budget, 384 dimensions (decides) | 10,000 | 8 | 5 | 2 |
+| Main budget, 384 dimensions (decides) | 100,000 | 8 | 8 | 0 |
+| A third of the memory | 10,000 | 4 | 4 | 0 |
+| A third of the memory | 100,000 | 1 | 1 | 0 |
+| A tenth of the memory | 10,000 | 1 | 1 | 0 |
+| A tenth of the memory | 100,000 | 0 | 0 | 0 |
+| 8 bytes per list entry | 10,000 | 8 | 3 | 4 |
+| 8 bytes per list entry | 100,000 | 8 | 7 | 0 |
+| 64 dimensions | 10,000 | 8 | 3 | 7 |
+| 64 dimensions | 100,000 | 8 | 7 | 4 |
+
+**Limits of this result.**
+- **Many changes and few products.** At 10,000 products with 10 changes per 1,000 reads, small entries only won 1 of 4 cells. In two of the other three it needed more list-searches than delete-affected (29% and 11% more). There, 84–97% of its searches came from entries deleted after a change.
+- **Less memory.** With a third of the memory it won 4 of 8 and 1 of 8 cells. With a tenth, 1 of 8 and 0 of 8.
+- **Vector size.** With 64 dimensions, or with 8 bytes per list entry, it won only 3 of 8 cells at 10,000 products. That would not have been a "go". The choice therefore depends on 384 dimensions.
+- **A close cell.** At 100,000 products, α = 0.9, 1 change per 1,000 reads and BALANCED, it needed 0.696 times the searches of the best TTL. The limit is 0.70.
+- **Known in advance.** Seed 1 had shown the same win counts before the 80 runs (see "Known before the test"). Seeds 6 to 10 confirm that they do not depend on the random draws. They say nothing about real traffic.

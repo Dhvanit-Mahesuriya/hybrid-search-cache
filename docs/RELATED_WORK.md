@@ -1,6 +1,6 @@
 # Related work
 
-This project applies known top-k view maintenance to cached hybrid search results and measures whether it pays off. The cached results are fused with Reciprocal Rank Fusion (RRF), carry per-query filters, and use BM25 statistics that drift. It is not a new algorithm.
+This project applies known top-k view maintenance to cached hybrid search results and measures whether it pays off. The cached results are fused with Reciprocal Rank Fusion (RRF) and carry per-query filters. BM25 statistics that drift are planned for M3 and not built yet. It is not a new algorithm.
 
 We did not find an existing system that repairs cached RRF results. Our search was limited, so this is not proof that none exists.
 
