@@ -431,11 +431,12 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - The first `L` matches are chosen by score, then product ID, inside Lucene, with early stopping switched off. Sorting Lucene's own first 100 afterwards would not be enough: at place 100, Lucene may already have dropped the product with the lower ID. Tests include ties exactly at place 100.
 
 **Small entries only**
-- The code moves from the simulator to `core`, and the simulator uses it from there. No copy. After the move, the four seed-1 check folders are run again. Every row must equal the saved one, else the work stops.
+- The code moves from the simulator to `core`, and the simulator uses it from there. No copy. After the move, the 16 runs in `runs/m2/d14-seed1` are run again, one after another, with the same heap limit as before. Every row must equal the saved one, apart from the measured times, else the work stops. The D9 and CHURN folders are not run again: the move touches only shrink and small entries only.
 
 **Data**
 - ESCI products and queries (English), 384 dimensions from all-MiniLM-L6-v2. Computed once with ONNX Runtime on the CPU. PyTorch is not needed.
 - 1,000 products are embedded first, and the time is reported before more are done.
+- Before the replay on real data, the expected time is reported. If it is more than 1 hour, the student decides first.
 - **Category = brand** (real data). The price is simulated. Brands are compared after trimming and in lower case.
 - **Products without a brand** get category 0, "no brand". No query filters on category 0, so they never pass a brand filter. They appear in all other results.
 - The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.
