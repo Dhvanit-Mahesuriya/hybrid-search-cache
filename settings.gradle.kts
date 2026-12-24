@@ -1,3 +1,3 @@
 rootProject.name = "hybrid-cache"
 
-include("core", "simulator")
+include("core", "simulator", "search")
