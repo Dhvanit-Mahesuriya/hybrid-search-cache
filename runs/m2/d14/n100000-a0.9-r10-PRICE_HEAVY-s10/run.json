@@ -1,0 +1,1 @@
+{"args":"batch --plan d14 --out runs/m2/d14 run=n100000-a0.9-r10-PRICE_HEAVY-s10","commit":"b52aa59","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1200,"finishedAt":"2026-12-23T19:25:44.778175400Z","wallSeconds":394.0}

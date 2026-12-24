@@ -1,0 +1,1 @@
+{"args":"batch --plan d14 --out runs/m2/d14 run=n10000-a0.9-r10-BALANCED-s7","commit":"b52aa59","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1200,"finishedAt":"2026-12-23T14:58:48.076345700Z","wallSeconds":450.8}
