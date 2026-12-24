@@ -6,7 +6,7 @@ Usage (from the repository root): python simulator/mutations.py [part of a bug n
   only the bugs of D14:           python simulator/mutations.py "D14" "*D14*"
 Each source file is restored byte for byte after its run; the script stops if a restore does not match.
 Options through the environment: MUTATIONS_SHARD=0/2 runs every second bug, and MUTATIONS_GRADLE names another
-Gradle script (default: ./gradlew). With both, two exported copies of the repository can share the work.
+Gradle script (default: ./gradlew). MUTATIONS_MODULE runs the tests of another module. With both, two exported copies of the repository can share the work.
 """
 import os
 import re
@@ -125,6 +125,7 @@ MUTATIONS = [
 
 
 def main(mutations=MUTATIONS, src=SRC, module="simulator"):
+    module = os.environ.get("MUTATIONS_MODULE", module)
     part = sys.argv[1] if len(sys.argv) > 1 else ""
     tests = ["--tests", sys.argv[2]] if len(sys.argv) > 2 else []
     shard, shards = map(int, os.environ.get("MUTATIONS_SHARD", "0/1").split("/"))

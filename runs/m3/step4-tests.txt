@@ -1,0 +1,15 @@
+SmallEntryCacheTest > goldenExample() PASSED
+SmallEntryCacheTest > aProductBelowPlaceLChangesNothing() PASSED
+SmallEntryCacheTest > theProductAtPlaceLCounts() PASSED
+SmallEntryCacheTest > theEntryReadLongestAgoIsEvicted() PASSED
+SmallEntryCacheTest > withoutMemoryEveryReadSearches() PASSED
+SmallEntryCacheTest > anOldChangeHasNoEffect() PASSED
+SmallEntryCacheTest > ifScoringFailsTheChangeCanBeRepeated() PASSED
+SmallEntryCacheTest > theOldVersionMustBeOfTheSameProduct() PASSED
+CacheOnLuceneTest > everyAnswerEqualsAFreshSearch() PASSED
+    110,000 product changes with 20 seeds; after each one, 12 queries compared with a fresh search
+      answers from the cache, all correct              849,654
+      answers after a new search                       496,746
+      of the first line: changed product matches        99,261
+      entries deleted by a change                      212,925
+      entries evicted                                  283,609

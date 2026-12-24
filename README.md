@@ -126,7 +126,8 @@ java -Xmx1200m -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Mai
 
 | Folder | Content |
 |---|---|
-| [`core/`](core) | The repair cache in plain Java: ranked lists with spare entries, exact RRF, refills |
+| [`core/`](core) | Both caches in plain Java, without libraries: small entries only (the chosen design) and repair. Exact RRF |
+| [`search/`](search) | Real search with Lucene, in progress: exact text and vector lists with filters, frozen BM25 statistics |
 | [`simulator/`](simulator) | The simulated shop and its searches, every cache that is compared, and the decision programs |
 | [`docs/`](docs) | Rules and decisions, correctness, related work, and the pictures of this page |
 | [`runs/`](runs) | Saved results of the simulator and of the tests |

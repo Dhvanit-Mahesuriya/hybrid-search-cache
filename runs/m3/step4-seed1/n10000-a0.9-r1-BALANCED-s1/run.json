@@ -1,0 +1,1 @@
+{"args":"batch --plan d14 --seeds 1 --shard 0/16 --out runs/m3/step4-seed1 run=n10000-a0.9-r1-BALANCED-s1","commit":"fdca27b","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":700,"finishedAt":"2026-12-24T15:56:05.381858100Z","wallSeconds":171.6}

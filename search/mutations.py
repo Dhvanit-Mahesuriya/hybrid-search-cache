@@ -2,12 +2,14 @@
 
 Usage (from the repository root): python search/mutations.py [part of a bug name] [test filter]
 Works like simulator/mutations.py, which holds the shared code and explains the options.
+The bugs of step 4 are in the cache of module core. Two of them need the hand-written tests there:
+  MUTATIONS_MODULE=core python search/mutations.py "step 4" "*SmallEntryCacheTest*"
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "simulator"))
-from mutations import main  # noqa: E402
+from mutations import CORE, main  # noqa: E402
 
 SCORE = "        return matches ? OptionalDouble.of((float) sum) : OptionalDouble.empty();"
 TERM = """        return scorers.computeIfAbsent(term, t -> LuceneCatalog.BM25.scorer(1f, statistics.collection(),
@@ -102,6 +104,32 @@ MUTATIONS = [
      [("if (best.size() > limit) {", "if (best.size() >= limit && limit > 1) {")]),
     ("step 3: searches do not see the newest changes", "LuceneCatalog.java",
      [("        if (newer != null) {", "        if (newer != null && newer.maxDoc() % 2 == 0) {")]),
+    ("step 4: checks only the new key, not the old key", CORE + "SmallEntry.java",
+     [("return ranksAtOrAbove(oldKey, keyAtL) || ranksAtOrAbove(newKey, keyAtL);", "return ranksAtOrAbove(newKey, keyAtL);")]),
+    ("step 4: checks only the old key, not the new key", CORE + "SmallEntry.java",
+     [("return ranksAtOrAbove(oldKey, keyAtL) || ranksAtOrAbove(newKey, keyAtL);", "return ranksAtOrAbove(oldKey, keyAtL);")]),
+    ("step 4: 'above' instead of 'at or above' the stored key", CORE + "SmallEntry.java",
+     [("ScoredId.RANK_ORDER.compare(key, keyAtL) <= 0;", "ScoredId.RANK_ORDER.compare(key, keyAtL) < 0;")]),
+    ("step 4: compares only the score, not the product ID on a tie", CORE + "SmallEntry.java",
+     [("ScoredId.RANK_ORDER.compare(key, keyAtL) <= 0;", "key.score() > keyAtL.score();")]),
+    ("step 4: a list with fewer than L matches is treated as not affected", CORE + "SmallEntry.java",
+     [("return true; // fewer than L matches", "return false; // fewer than L matches")]),
+    ("step 4: the stored key is the one at place L - 1", CORE + "SmallEntry.java",
+     [("list.get(depthL - 1)", "list.get(depthL - 2)")]),
+    ("step 4: the vector list is not checked", CORE + "SmallEntry.java",
+     [("                || affects(vectorKeyAtL, key(ListKind.VECTOR, before, scoring), key(ListKind.VECTOR, after, scoring));",
+       "                || false;")]),
+    ("step 4: a change of only price or category is ignored", CORE + "SmallEntry.java",
+     [("        return affects(textKeyAtL,", "        if (before != null && after != null && before.termCounts().equals(after.termCounts())\n"
+       "                && java.util.Arrays.equals(before.vector(), after.vector())) {\n            return false;\n        }\n"
+       "        return affects(textKeyAtL,")]),
+    ("step 4: the cache searches only to depth K", CORE + "SmallEntryCache.java",
+     [("backend.search(query, ListKind.TEXT, config.depthL())", "backend.search(query, ListKind.TEXT, config.topK())")]),
+    ("step 4: a change applied before counts again", CORE + "SmallEntryCache.java",
+     [("if (change.seq() <= lastAppliedSeq) {", "if (change.seq() < 0) {")]),
+    ("step 4: a change counts as applied although scoring failed", CORE + "SmallEntryCache.java",
+     [("        List<String> deleted = entries.deleteAffected(change, before);\n        lastAppliedSeq = change.seq();\n",
+       "        lastAppliedSeq = change.seq();\n        List<String> deleted = entries.deleteAffected(change, before);\n")]),
 ]
 
 if __name__ == "__main__":

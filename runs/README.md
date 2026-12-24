@@ -13,6 +13,8 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m2/STAGE_A.md`](m2/STAGE_A.md), [`m2/REVIEW_FIXES.md`](m2/REVIEW_FIXES.md) | Reports written before the first test, with `stats`, `timing*` and `trial-v2` |
 | [`m3/step2-tests.txt`](m3/step2-tests.txt), [`m3/step2-mutations.txt`](m3/step2-mutations.txt) | M3, step 2: scores of the cache against Lucene, and the planted bugs |
 | [`m3/step3-tests.txt`](m3/step3-tests.txt), [`m3/step3-mutations.txt`](m3/step3-mutations.txt) | M3, step 3: exact search with filters and ties against a full sort, and the planted bugs |
+| [`m3/step4-seed1`](m3/step4-seed1), [`m3/step4-compare.txt`](m3/step4-compare.txt) | M3, step 4: the 16 runs of `m2/d14-seed1` again after small entries only moved to `core`, and the comparison row by row |
+| [`m3/step4-tests.txt`](m3/step4-tests.txt), [`m3/step4-mutations.txt`](m3/step4-mutations.txt) | M3, step 4: the cache against fresh Lucene searches, and the planted bugs |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

@@ -1,0 +1,10 @@
+16 runs, 36 fields compared in each row
+not compared (measured times): changeNanosMean, changeP50, changeP95, changeP99, readNanosMean, readP50, readP95, readP99
+  clear-all            16 of   16 rows are the same
+  delete-affected      80 of   80 rows are the same
+  full-only            80 of   80 rows are the same
+  no-cache             16 of   16 rows are the same
+  shrink               80 of   80 rows are the same
+  small-only           64 of   64 rows are the same
+  ttl                 256 of  256 rows are the same
+  all                 592 of  592 rows are the same

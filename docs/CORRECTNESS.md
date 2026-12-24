@@ -135,4 +135,20 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 
 **Early stopping** is switched off (D16). As a trial it was switched on, and all tests still passed. So it is a precaution, not a proven need.
 
-**Not shown yet:** the cache itself (step 4) and real product data (step 6).
+**Not shown by this step:** the cache itself (step 4, below) and real product data (step 6).
+
+## M3, step 4: small entries only, in core and on Lucene
+**Claim:** within one statistics epoch, every answer of `SmallEntryCache` equals a fresh search, if the caller applies each change to the backend first, then to the cache with the exact old version, before the next read.
+
+**The move changed nothing:** the simulator now uses the code in `core`; there is no copy. The 16 runs in `runs/m2/d14-seed1` were run again with version fdca27b, one after another, each with its saved heap limit. 592 of 592 rows are the same in all 36 fields that are not measured times (`runs/m3/step4-compare.txt`).
+
+**Evidence on Lucene** (`CacheOnLuceneTest`, output in `runs/m3/step4-tests.txt`):
+- 110,000 product changes with 20 seeds. After each one, 12 queries are compared with a fresh Lucene search: no difference.
+- 849,654 of these answers came from the cache. For 99,261 of them, the changed product matches a word of the query and passes its filter, and the stored answer was still right.
+- Every 50 changes, a second check with its own sorting, filter and RRF agrees.
+- Every third seed has room for only 8 of the 12 queries, so entries are also evicted.
+- 11 of 11 planted bugs are caught (`runs/m3/step4-mutations.txt`): 9 by the random test, the other two by the hand-written tests in `core`. The 22 bugs of D14 are caught again after the move.
+
+**Two weaknesses in the first version of the random test:** queries were read in a fixed order, so a cache with little memory never had a stored answer. And the count of answers that survived a matching change measured something else. Both were fixed before the numbers above.
+
+**Not shown yet:** several epochs (step 5), real product data (step 6), and changes that arrive while a search is running (M4).
