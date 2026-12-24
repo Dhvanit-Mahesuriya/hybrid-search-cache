@@ -123,14 +123,14 @@ MUTATIONS = [
 ]
 
 
-def main():
+def main(mutations=MUTATIONS, src=SRC, module="simulator"):
     part = sys.argv[1] if len(sys.argv) > 1 else ""
     tests = ["--tests", sys.argv[2]] if len(sys.argv) > 2 else []
     shard, shards = map(int, os.environ.get("MUTATIONS_SHARD", "0/1").split("/"))
-    chosen = [m for m in MUTATIONS if part in m[0]][shard::shards]
+    chosen = [m for m in mutations if part in m[0]][shard::shards]
     caught = 0
     for name, file, edits in chosen:
-        path = SRC + file
+        path = src + file
         with open(path, "rb") as f:
             original = f.read()
         mutated = original.decode("utf-8").replace("\r\n", "\n")
@@ -142,7 +142,7 @@ def main():
         with open(path, "wb") as f:
             f.write(mutated.encode("utf-8"))
         try:
-            out = subprocess.run(["bash", GW, ":simulator:test", *tests, "--rerun"], capture_output=True, text=True,
+            out = subprocess.run(["bash", GW, f":{module}:test", *tests, "--rerun"], capture_output=True, text=True,
                                  encoding="utf-8", errors="replace").stdout
         finally:
             with open(path, "wb") as f:
@@ -153,13 +153,14 @@ def main():
                 sys.exit(1)
         failed = sorted(set(re.sub(r"\s+FAILED$", "", l).strip() for l in out.splitlines()
                             if l.rstrip().endswith(" FAILED") and " > " in l))
-        compile_error = "error:" in out and not failed
+        if "BUILD SUCCESSFUL" not in out and not failed:
+            print(f"SETUP ERROR {name}: no test failed, so it probably does not compile")
+            sys.exit(1)
         if "BUILD SUCCESSFUL" in out:
             print(f"NOT CAUGHT: {name}")
         else:
             caught += 1
-            why = "compile error" if compile_error else "; ".join(failed)
-            print(f"caught: {name}\n    by: {why}")
+            print(f"caught: {name}\n    by: {'; '.join(failed)}")
         sys.stdout.flush()
     print(f"\n{caught} of {len(chosen)} planted bugs caught")
 
