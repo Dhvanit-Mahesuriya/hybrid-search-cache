@@ -25,6 +25,14 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 
+tasks.register<JavaExec>("smallCatalogueDrift") {
+    description = "Decision B (D16) on the small catalogue. Needs a committed version."
+    mainClass = "hybridcache.search.SmallCatalogueDrift"
+    classpath = sourceSets.main.get().runtimeClasspath
+    workingDir = rootDir
+    args("runs/m3/drift-small")
+}
+
 tasks.test {
     useJUnitPlatform()
     maxHeapSize = "1g"

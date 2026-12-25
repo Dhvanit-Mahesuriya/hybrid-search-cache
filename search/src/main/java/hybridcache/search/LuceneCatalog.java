@@ -185,7 +185,7 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         }
         try {
             return switch (kind) {
-                case TEXT -> textSearch(query, limit);
+                case TEXT -> textSearch(query, limit, statistics);
                 case VECTOR -> vectorSearch(query, limit);
             };
         } catch (IOException e) {
@@ -193,7 +193,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         }
     }
 
-    private List<ScoredId> textSearch(Query query, int limit) throws IOException {
+    /** The text list of the current products, scored with the given statistics. */
+    List<ScoredId> textSearch(Query query, int limit, FrozenStatistics statistics) throws IOException {
         IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
         // MUST: at least one word has to match. The filter decides which products count, but adds nothing to the score.
         var matching = new BooleanQuery.Builder().add(textQuery(query), BooleanClause.Occur.MUST)

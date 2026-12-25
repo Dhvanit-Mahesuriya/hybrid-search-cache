@@ -155,6 +155,19 @@ MUTATIONS = [
      [("statistics = FrozenStatistics.count(currentReader());", "statistics = FrozenStatistics.count(reader);")]),
     ("step 5: a change scores the entries of older epochs", CORE + "SmallEntries.java",
      [("if (entry.epoch() == epoch && entry.affectedBy(before, after, scoring)) {", "if (entry.affectedBy(before, after, scoring)) {")]),
+    ("decision B: both answers use the frozen statistics", "EpochDrift.java",
+     [("top(catalog.textSearch(query, DEPTH_L, fresh), vector)", "top(catalog.textSearch(query, DEPTH_L, frozen), vector)")]),
+    ("decision B: the frozen statistics follow the changes", "EpochDrift.java",
+     [("FrozenStatistics fresh = FrozenStatistics.count(catalog.currentReader());",
+       "FrozenStatistics fresh = FrozenStatistics.count(catalog.currentReader());\n                if (applied == 30) {\n"
+       "                    frozen = fresh;\n                }")]),
+    ("decision B: the first difference is overwritten by later ones", "EpochDrift.java",
+     [("Math.min(firstDifference.get(q), checkpoint)", "checkpoint")]),
+    ("decision B: exactly 5% counts as too many", "EpochDrift.java", [("c.differing() * 20L > ", "c.differing() * 20L >= ")]),
+    ("decision B: a checkpoint is measured one change too early", "EpochDrift.java",
+     [("applied < checkpoint;", "applied < checkpoint - 1;")]),
+    ("decision B: new collections use every brand", "SmallChanges.java",
+     [("newTexts == NewTexts.SAME || p.category() == brand", "p.category() >= 0 || p.category() == brand")]),
 ]
 
 if __name__ == "__main__":

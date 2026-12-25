@@ -447,7 +447,7 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.
 
 ### Decision B: how long may a statistics epoch be? — rules, written 2026-12-25 before any run
-**Status: waiting for the student's approval. Nothing has been measured.** The limits and sizes below are proposals by Claude.
+**Status: approved by the student on 2026-12-25**, with the 5% limit and the 1,000-change line. The limits and sizes below were proposed by Claude.
 
 **Question.** Long epochs are good for the cache, because every new epoch makes all stored answers useless at once. But the longer an epoch lasts, the older the word counts are that BM25 uses. After how many product changes does this change the top 10?
 
@@ -458,6 +458,7 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - **First difference** of a query: the first checkpoint at which its answer differs. Reported: the earliest one, the median, and how many queries never differ. In the median, a query that never differs counts as later than the last checkpoint.
 - **Drift** at a checkpoint: the share of queries whose answer differs at that checkpoint. A difference can also disappear again, so drift and first difference are both reported.
 - **Longest good epoch:** the last checkpoint up to which the drift is at most 5% at every checkpoint. If the drift is above 5% at the first checkpoint already, the value is 0. The median over the seeds decides; the worst seed is reported.
+- A median of an even number of values is the lower one of the two in the middle, so the shorter epoch. (Fixed before the first run.)
 
 **Changes**
 - The shares are those of D9: BALANCED (25% inserts, 25% deletes, 40% prices, 10% texts) and PRICE_HEAVY (10%, 10%, 75%, 5%). Price changes count as changes, although they do not alter the statistics. Epochs are counted in the same way. The product to change or delete is chosen at random, and new prices follow the rule of D9.
@@ -470,6 +471,11 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - 240 changes. Every change is a checkpoint, so the first difference is exact.
 - Insert: a copy of a catalogue product with a new ID and price, in which one word is replaced by a random word of the catalogue. Text change: one word is replaced, the vector stays. NEW COLLECTION: the copied products all have one brand, chosen by the seed.
 - Seeds 301 to 310.
+- Details fixed before the run:
+  - An inserted copy has the price of its product, changed by the rule of D9. It keeps the brand of the filter, even if a brand word in its text is the word that is replaced.
+  - Every different word of the 24 product texts is equally likely as the new word.
+  - NEW COLLECTION limits only which products are copied. Text changes are the same in both kinds.
+  - If no product is left, the next change is an insert, as in D9.
 
 **Data 2: ESCI** (after step 6), with 10,000 and with 100,000 products. **This decides.**
 - 1,000 queries, chosen by the seed from the 5,000 of the replay. Each counts once. Brand filter for 50% and price filter for 30%, as in M2.

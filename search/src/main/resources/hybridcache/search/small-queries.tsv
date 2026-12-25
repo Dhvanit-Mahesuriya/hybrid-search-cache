@@ -1,0 +1,41 @@
+text	brand	min_price_cents	max_price_cents	vector
+mug				8 0 3 0
+coffee mug				9 0 1 0
+travel mug				6 0 6 0
+coffee maker				8 0 0 6
+espresso cups				9 0 0 1
+running shoes				0 6 7 0
+dress shirt				0 9 0 0
+shirt dress				0 9 1 0
+waterproof jacket				0 6 7 0
+camping lantern				0 0 8 5
+wireless speaker				0 0 2 9
+usb c charger				0 0 0 9
+warm sleeping bag				1 3 9 0
+red shoes for running				0 7 6 0
+electric kitchen scale				8 0 0 5
+water bottle stainless steel				3 1 8 0
+set of coffee cups				9 0 0 0
+wool socks				0 8 4 0
+tent				0 1 9 0
+laptop sleeve 13 inch				0 4 0 7
+camping mug	Trailfox			6 0 7 0
+waterproof jacket for running	Trailfox			0 7 7 0
+shoes	Trailfox			0 7 5 0
+coffee grinder	Voltmoor			7 0 0 6
+bluetooth speaker waterproof	Voltmoor			0 0 4 8
+lantern	Voltmoor			0 0 7 5
+coffee cup set	Hearthline			9 1 0 0
+iron pan	Hearthline			9 0 2 0
+white linen shirt	Alder & Row			0 9 0 0
+sleeve	Alder & Row			0 5 0 6
+coffee mug		500	2000	9 0 2 0
+cup		1000	2500	9 0 0 0
+running shoes for trail		5000	10000	0 6 8 0
+waterproof		4000	13000	0 4 7 3
+camping		1000	5000	2 0 8 3
+digital scale		1000	3000	7 0 0 5
+electric coffee maker		4000	8000	7 0 0 7
+warm wool socks		1000	2000	0 8 4 0
+phone charger		1000	3000	0 0 0 9
+set		1000	3000	8 2 0 0
