@@ -1,0 +1,31 @@
+Decision B (D16) on the small catalogue: 24 invented products, 40 queries, 240 simulated changes, seeds 301 to 310.
+It tests the method and decides nothing. Version 1d43e2f.
+An answer differs if the top 10 with frozen statistics is not the top 10 with fresh statistics.
+
+== BALANCED, SAME
+longest good epoch: median 121, worst 45, per seed [173, 121, 240, 85, 111, 45, 79, 152, 209, 240]
+first difference of a query: earliest 9, median never, never 315 of 400
+changes                 1      5     10     20     50    100    240
+differ               0.0%   0.0%   0.5%   1.3%   2.8%   2.5%   4.0%
+other products       0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%
+
+== BALANCED, NEW_COLLECTION
+longest good epoch: median 59, worst 31, per seed [31, 59, 240, 50, 213, 59, 47, 240, 39, 172]
+first difference of a query: earliest 5, median never, never 332 of 400
+changes                 1      5     10     20     50    100    240
+differ               0.0%   0.3%   0.8%   0.8%   3.8%   4.5%   5.3%
+other products       0.0%   0.0%   0.0%   0.0%   0.0%   0.3%   1.0%
+
+== PRICE_HEAVY, SAME
+longest good epoch: median 209, worst 78, per seed [199, 240, 240, 240, 168, 240, 78, 209, 240, 87]
+first difference of a query: earliest 11, median never, never 369 of 400
+changes                 1      5     10     20     50    100    240
+differ               0.0%   0.0%   0.0%   0.5%   1.0%   2.8%   2.5%
+other products       0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.0%
+
+== PRICE_HEAVY, NEW_COLLECTION
+longest good epoch: median 218, worst 100, per seed [100, 138, 218, 240, 240, 240, 122, 197, 240, 237]
+first difference of a query: earliest 21, median never, never 363 of 400
+changes                 1      5     10     20     50    100    240
+differ               0.0%   0.0%   0.0%   0.0%   1.0%   2.0%   3.3%
+other products       0.0%   0.0%   0.0%   0.0%   0.0%   0.0%   0.8%

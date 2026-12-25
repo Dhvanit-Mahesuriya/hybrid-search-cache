@@ -17,6 +17,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m3/step4-tests.txt`](m3/step4-tests.txt), [`m3/step4-mutations.txt`](m3/step4-mutations.txt) | M3, step 4: the cache against fresh Lucene searches, and the planted bugs |
 | [`m3/step5-tests.txt`](m3/step5-tests.txt), [`m3/step5-mutations.txt`](m3/step5-mutations.txt) | M3, step 5: statistics epochs, and the planted bugs |
 | [`m3/step5-seed1`](m3/step5-seed1), [`m3/step5-compare.txt`](m3/step5-compare.txt) | Two of the runs in `m2/d14-seed1` again after step 5, compared row by row |
+| [`m3/drift-small`](m3/drift-small) | M3, decision B on the small catalogue (simulated changes). Decides nothing |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

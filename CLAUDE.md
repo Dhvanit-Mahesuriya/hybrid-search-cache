@@ -4,7 +4,7 @@ The student chose the name hybrid-search-cache: https://github.com/Dhvanit-Mahes
 
 ## Current milestone
 M2 (module `simulator`) is finished. The first design, "repair" (D9): **NO_GO**. The second, "shrink" (D14): **GO_WITH_SMALL_ENTRIES_ONLY**, accepted by the student on 2026-12-24. Runs: runs/m2/d14, report: runs/m2/d14-report. Limits: docs/DECISIONS.md, "Result of D14".
-- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. Steps 1 to 5 are done. **Stop here:** the student reviews step 5 and the rules of decision B (D16). No measurement and no download before that. Push the commits of a step only after the student approves it.
+- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. Steps 1 to 5 are done. Decision B ran on the small catalogue (decides nothing). **Stop here:** the student reviews the plan for step 6. No download before that. Push the commits of a step only after the student approves it.
 - On 2026-12-23 every commit got a new number. Runs and documents use the old ones; runs/README.md has the table. Never merge or push the old history (local tag `old-b52aa59`), and never force-push.
 - Do not change D9 or D14, their rules or their numbers. D15 holds the implementation details of D14.
 - Seeds 1 to 10 have been seen. A new design needs new seeds for its decision.

@@ -1,0 +1,14 @@
+caught: decision B: both answers use the frozen statistics
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: the frozen statistics follow the changes
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: the first difference is overwritten by later ones
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: exactly 5% counts as too many
+    by: EpochDriftTest > theLongestGoodEpochEndsBeforeTheFirstCheckpointAboveFivePercent()
+caught: decision B: a checkpoint is measured one change too early
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: new collections use every brand
+    by: EpochDriftTest > changesFollowTheRules()
+
+6 of 6 planted bugs caught

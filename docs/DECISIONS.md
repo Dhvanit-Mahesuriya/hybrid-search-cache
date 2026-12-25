@@ -496,3 +496,14 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - **D14 stays as it is:** its rules, numbers and verdict. No limit above is changed after a result is known.
 
 **Limits of this measurement.** The 5% limit is a choice, not a law. Every query counts the same, although popular ones matter more. Changes are simulated, because ESCI has none.
+
+**Result on the small catalogue (2026-12-25, version `1d43e2f`, runs/m3/drift-small). It decides nothing.** Simulated changes on 24 invented products, 40 queries, seeds 301 to 310:
+
+| Change mix, new texts | Longest good epoch: median | Worst seed | Queries that differ after 240 changes | Other products, not only another order |
+|---|---|---|---|---|
+| BALANCED, SAME | 121 | 45 | 4.0% | 0.0% |
+| BALANCED, NEW COLLECTION | 59 | 31 | 5.3% | 1.0% |
+| PRICE_HEAVY, SAME | 209 | 78 | 2.5% | 0.0% |
+| PRICE_HEAVY, NEW COLLECTION | 218 | 100 | 3.3% | 0.8% |
+
+240 was the highest possible value. The numbers cannot be carried over to 10,000 products: here, 240 changes are ten times the catalogue. The program works, and the ESCI data can be measured with it.
