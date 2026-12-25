@@ -8,3 +8,5 @@ data/raw/
 .jqwik-database
 hs_err_pid*.log
 replay_pid*.log
+# The database and index of the Rank Lab (server/Main --state)
+/rank-lab-state/

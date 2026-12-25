@@ -62,6 +62,21 @@ public final class ApiServer implements AutoCloseable {
         Response handle(Request request);
     }
 
+    /**
+     * Seconds from the start of a request to the start of its answer, and for sending the answer. The JDK server counts
+     * the time the handler waits for the read lock too, so this must be far longer than that wait can be.
+     */
+    static final int MAX_REQUEST_SECONDS = 20;
+    static final int MAX_RESPONSE_SECONDS = 20;
+
+    static {
+        // The JDK server has no time limit of its own: a client that sends half a request keeps its connection and its
+        // thread for ever (found by the attack at the end of M5). With these limits its timer closes such a connection.
+        // They are read once, when the JDK server is first used.
+        System.setProperty("sun.net.httpserver.maxReqTime", String.valueOf(MAX_REQUEST_SECONDS));
+        System.setProperty("sun.net.httpserver.maxRspTime", String.valueOf(MAX_RESPONSE_SECONDS));
+    }
+
     private final Pipeline pipeline;
     private final Shop shop;
     private final HttpServer http;
@@ -76,7 +91,9 @@ public final class ApiServer implements AutoCloseable {
         this.shop = shop;
         this.http = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), port), 50);
         this.port = http.getAddress().getPort();
-        this.threads = Executors.newFixedThreadPool(4, Thread.ofPlatform().name("http-", 1).daemon().factory());
+        // One virtual thread per request: a client that sends its request slowly holds only its own thread. With a
+        // fixed pool of 4, as first built, 4 such clients stopped every answer (the attack at the end of M5).
+        this.threads = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("http-", 1).factory());
         route("GET", "/api/metrics", this::metrics);
         route("GET", "/api/search", this::search);
         route("GET", "/api/explain", this::explain);

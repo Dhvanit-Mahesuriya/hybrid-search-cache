@@ -656,3 +656,45 @@ A separate agent got the brief, the code and the claim of M4, but not our docume
 - **A query with a vector of another length is refused,** also while the catalogue is empty.
 - **The number of a row is checked under the write lock,** so two callers that read the same batch apply each row once.
 - A batch and an epoch length must be at least 1.
+
+## D18. HTTP API and the Rank Lab (M5) — plan approved 2026-12-25
+
+The plan is `../M5_PLAN.md` (outside the repository). The student approved it with four additions: the Origin and Host checks, the first load as a stated exception to D17, no TTL cache beside the cache in M5, and no download.
+
+**Server**
+- The JDK's own HTTP server (`com.sun.net.httpserver`, module `jdk.httpserver`): no download and no library. No Spring. The JDBC driver is pinned to 42.7.15, the version already in the Gradle cache (embedded-postgres asks for 42.7.14); all M5 builds ran with `--offline`.
+- Answers are written by `Json` (output only, with escaping, also of `<`, `>` and `&`). Requests come as URL parameters and form fields, so the server parses no JSON.
+- The server binds to 127.0.0.1 only, with 4 threads. **Limit:** no login and no HTTPS. It is a local demo.
+- **Host check (student's addition):** every request must name `127.0.0.1` or `localhost` with this port in its `Host` header, or it gets 403. Otherwise a web page on another site could reach the server through a DNS name that points to 127.0.0.1.
+- **Origin check (student's addition):** POST and DELETE must carry the `Origin` of this server (`http://127.0.0.1:<port>` or `http://localhost:<port>`), or they get 403. A missing Origin is refused too: browsers always send one with these methods. So another site cannot change products from the user's browser. Reads need no Origin.
+- The page loads only its own three files (`Content-Security-Policy: default-src 'self'`, no inline script, no framing). Text from the server is set with `textContent`, never as HTML.
+- Refused requests: a body over 4 KB (413), a body that is not form-encoded (415), a parameter given twice (400), an unknown path (404), a wrong method (405 with `Allow`). Every refusal is a JSON object `{"error": ...}` with a clear message. An error inside the engine gives 500 with its reason, is counted in the metrics (`serverErrors`), and the server goes on.
+
+**Endpoints:** `/api/search`, `/api/explain`, `/api/suggest`, `/api/brands`, `POST /api/products/{id}/price`, `DELETE /api/products/{id}`, `POST /api/products/add`, `/api/products/set-aside`, `/api/changes/recent`, `/api/metrics` (hits, misses, lag, applied and database change number, epoch, cache emptied because scoring failed, scoring failures, duplicates ignored, gaps waited, relay retries, whether the relay stopped, refused requests, server errors), and `/` for the Rank Lab.
+
+**Rules for the answers**
+- Search and explain take the read lock of D17. Explain makes the cached answer, both lists and their fusion under **one** read lock, so all come from one index state; the page shows whether the cached answer equals the fresh fusion. It must always be equal.
+- The two list searches of explain are not counted as hits or misses: the metrics count only what the cache did.
+- Products are shown from stored fields of the Lucene index (text, price and brand are now stored), so they come from the same index state as the lists, not from a newer database row.
+- The cached answers a change deleted are counted by the cache's own removal listener (`Removal.CHANGED`), not by a second count. A change whose scoring failed is shown as "cache emptied".
+- Queries: only the 5,000 ESCI queries can be searched, each with the vector computed in M3. **Limit: M5 runs no embedding model**, so another query text is refused (400), and product texts cannot be changed.
+
+**Changes go through `ProductStore` (the D17 rule)**
+- Reprice, delete and add are each one transaction (`reprice`, `deleteExisting`, `insertNew`). The current version is read after the counter row is locked, so a product deleted meanwhile is not brought back, and a product cannot be added twice. A change that does not fit the current version is refused with 409, and nothing is written.
+- Only the 5,000 products set aside in M3 (rows 100,000 to 104,999, ID = row + 1) can be added: their vectors exist. The form field is `id`, not `row` as in the plan.
+
+**The first load: an exception to D17 (student's addition)**
+- `ProductStore.loadInitial` writes the products with change number 0 and **without outbox rows**, in one transaction. It is the only write without an outbox row. **It is allowed only into an empty store at change 0:** it locks the counter row and checks both, and otherwise refuses and writes nothing. The index is then built from a snapshot, as after any start without an index (D17).
+- At a first start the demo refuses to go on if the index folder already holds an index: an index without its database may come from another one.
+
+**Real data**
+- The 100,000 ESCI products of M3 (rows 0 to 99,999, ID = row + 1) and the 5,000 queries. Prices are simulated by the rule of M3 with seed 402; brand filters as in M3 (D16). The savings claim of M3 is only for this size.
+- The demo's PostgreSQL is the embedded one of the tests, with its files in a state folder on D: (outside Git). embedded-postgres turns fsync off for tests; the demo turns `fsync` and `synchronous_commit` on and binds it to 127.0.0.1.
+- **Limit:** this PostgreSQL accepts local connections without a password (embedded-postgres sets up `trust`). Any program on the same computer could change products directly and skip the outbox (the limit of D17). Run the demo only on your own computer.
+
+**Not in M5**
+- A live embedding model (see above).
+- From the brief's Rank Lab: the guided A, B and N story, a TTL cache beside the cache that turns visibly stale (the student's decision: maybe in M7), and live counts of stale answers.
+- Login, HTTPS, rate limits.
+- Speed measurements and HNSW (M6). The cost of the small cache lock (D17) is measured in M6.
+- A start of the demo without the real data, except with `--small` (the hand-written catalogue).

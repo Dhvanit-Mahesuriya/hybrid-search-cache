@@ -27,6 +27,10 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m4/mutations-first-run.txt`](m4/mutations-first-run.txt), [`m4/mutations-second-run.txt`](m4/mutations-second-run.txt), [`m4/all-tests.txt`](m4/all-tests.txt) | M4: the 14 planted bugs (11 caught in the first run, the other 3 after two added tests and one replaced bug), and all tests |
 | [`m4/mutations-after-attack.txt`](m4/mutations-after-attack.txt), [`m4/all-tests-after-attack.txt`](m4/all-tests-after-attack.txt), [`m4/crash-6-seeds-after-attack.txt`](m4/crash-6-seeds-after-attack.txt), [`m4/kills-and-readers-after-attack.txt`](m4/kills-and-readers-after-attack.txt) | M4, after the attack and its fixes: all 19 planted bugs, all tests, the crashes with 6 seeds, the kills and readers again |
 | [`m4/ci-linux.txt`](m4/ci-linux.txt) | M4: all tests on GitHub's Linux runner, including the pipeline tests with PostgreSQL for Linux |
+| [`m5/first-start.txt`](m5/first-start.txt), [`m5/later-start.txt`](m5/later-start.txt) | M5: the Rank Lab's first start with 100,000 products (first load, index build, sizes on disk) and a later start |
+| [`m5/real-data-check.txt`](m5/real-data-check.txt) | M5: 200 searches and 50 changes through the API on real data, each search compared with a fresh one |
+| [`m5/mutations.txt`](m5/mutations.txt), [`m5/m4-mutations-on-m5-code.txt`](m5/m4-mutations-on-m5-code.txt) | M5: planted bugs in the server, and the M4 planted bugs again on the changed pipeline code |
+| [`m5/all-tests.txt`](m5/all-tests.txt) | M5: every test of every module, offline |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

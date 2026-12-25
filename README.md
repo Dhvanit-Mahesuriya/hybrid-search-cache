@@ -126,6 +126,27 @@ With the lock, change 42 waits until the answer is stored, and is then checked a
 
 The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D17.
 
+## Rank Lab: watch the cache
+
+A small local web page, served by the JDK's own HTTP server (no framework, no build tools). For one search it shows the text list (BM25), the vector list, how RRF adds `1/(60 + rank)` from each, whether the answer came from the cache, and whether it equals a fresh search made at the same moment. You can change a product's price, delete it or add a new one, and see which cached answers the change deleted.
+
+It runs on 100,000 real ESCI products, the size for which the savings claim of M3 holds. Prices, brands for filters and all changes are simulated.
+
+```
+./gradlew :server:installDist
+java -Xmx1g -cp "server/build/install/server/lib/*" hybridcache.server.Main --data ../data
+```
+
+Then open http://127.0.0.1:8080/. The first start loads the products into a PostgreSQL in the folder `rank-lab-state` and takes about half a minute; later starts take a few seconds. `--small` starts it with the hand-written catalogue of 20 products, without the real data.
+
+**Limits of the demo**
+- **Only the 5,000 ESCI queries can be searched.** M5 runs no embedding model, so a query needs a vector computed in M3. The box suggests queries while you type. Product texts cannot be changed either.
+- It is for your own computer only. The server listens on 127.0.0.1, and refuses requests that name another host. Changes are accepted only from its own page. It has no login and no HTTPS.
+- Its PostgreSQL accepts local connections without a password. Any program on the same computer could change products in it directly and skip the outbox.
+- It measures no speed. Speed is measured in M6.
+
+The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D18.
+
 ## How the results are checked
 
 | Check | Result |
@@ -170,6 +191,7 @@ java -Xmx1200m -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Mai
 | [`core/`](core) | Both caches in plain Java, without libraries: small entries only (the chosen design) and repair. Exact RRF |
 | [`search/`](search) | Real search with Lucene: exact text and vector lists with filters, statistics epochs, and the measurements on real data |
 | [`pipeline/`](pipeline) | PostgreSQL with an outbox, the relay to the index and the cache, and the crash tests |
+| [`server/`](server) | The HTTP API and the Rank Lab page |
 | [`simulator/`](simulator) | The simulated shop and its searches, every cache that is compared, and the decision programs |
 | [`docs/`](docs) | Rules and decisions, correctness, related work, and the pictures of this page |
 | [`runs/`](runs) | Saved results of the simulator and of the tests |

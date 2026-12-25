@@ -274,3 +274,33 @@ The agent also suspected that an index kept while the database is replaced would
 - A crash of PostgreSQL itself or of the disk. The Lucene commit trusts the operating system's sync.
 - Changes written without `ProductStore`.
 - Speed. The index of the tests is small, and on this computer a reader refresh on disk took about 50 ms.
+
+## M5: the HTTP API and the Rank Lab
+The rules are in docs/DECISIONS.md, D18. Every number here comes from the saved files in `runs/m5`.
+
+**Why an answer of the API equals a fresh search**
+- Search and explain use the pipeline of M4 and its read lock; the server adds no cache of its own.
+- Explain makes the cached answer, both lists and their fusion under one read lock, so no change can come between them. The page shows whether the two are equal.
+- Products are shown from the stored fields of the same index state, not from a newer database row.
+
+**Why another web site cannot change products**
+- The server listens on 127.0.0.1 only.
+- The `Host` header must be `127.0.0.1` or `localhost` with this port, or the request gets 403. A page on another site that points its own DNS name at 127.0.0.1 sends its own name, so it is refused.
+- POST and DELETE need the `Origin` of this server; a missing Origin is refused too. Browsers send an Origin with every POST and DELETE a page makes, so the page of this server is never refused.
+
+**Evidence**
+
+| Test | Result |
+|---|---|
+| Every search and explain on the small catalogue, for each query without a filter, with a price band and with each brand, twice | Every answer equals a fresh search; the second round comes from the cache |
+| Explain checked against an independent RRF in `BigInteger`, ranks checked against both lists | Equal |
+| Explain while products are deleted and added again (`ExplainDuringChangesTest`) | 3,003 answers during 12,368 changes, all equal to a fresh search of the same moment (all misses: in the small catalogue each change touches every answer) |
+| Real data: 200 searches and 50 changes through the API (`server/check_real_data.py --seed 6`, 100,000 products) | 0 differences; 70 answers from the cache; the 50 changes deleted 36 cached answers; 0 server errors |
+| Host, Origin, wrong method, unknown path, large or wrong body, repeated parameter, unknown query or brand, bad price, change of a missing product | 403, 405, 404, 413, 415, 400 or 409 with a JSON message; nothing written |
+| The database closed under the server | 500 with its reason; the server goes on answering |
+| The first load into a store with products, after a change, or with vectors of another length | Refused; nothing written |
+| 20 planted bugs in the server and in the code M5 added to the pipeline (`server/mutations.py`) | 20 of 20 caught |
+| The 19 planted bugs of M4 on the changed pipeline code | 19 of 19 caught |
+| Every test of every module, offline | 317 tests, 0 failures |
+
+**Limits.** No login and no HTTPS. The embedded PostgreSQL accepts local connections without a password, so a program on the same computer can change products without the outbox. The page was checked by hand in one browser (keyboard only, phone width, a search, a delete and a price change); it has no automatic browser test.
