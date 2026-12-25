@@ -1,0 +1,265 @@
+package hybridcache.pipeline;
+
+import hybridcache.search.ShopProduct;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+import javax.sql.DataSource;
+
+/**
+ * The only way to change a product (D17). Each change and its outbox row are written in one transaction. A change written
+ * with SQL past this class has no outbox row, so the index and the cache would never see it.
+ *
+ * <p>The change numbers come from a counter row, not from a PostgreSQL sequence. A sequence gives out numbers before the
+ * commit, so number 8 can commit before number 7, and a reader that has seen 8 skips 7 (brief, trap 4). The counter row
+ * stays locked until the commit, so the next writer gets its number only after the previous change has committed. The
+ * numbers become visible in order and without gaps, and a rolled-back change also rolls back its number.
+ */
+public final class ProductStore {
+    private static final String COLUMNS = "text, vector, price_cents, category";
+
+    private final DataSource database;
+    private final int dimensions;
+    private final CrashPoints crash;
+
+    /** @param dimensions the length of every product vector */
+    public ProductStore(DataSource database, int dimensions, CrashPoints crash) {
+        if (dimensions < 1) {
+            throw new IllegalArgumentException("dimensions must be >= 1: " + dimensions);
+        }
+        this.database = database;
+        this.dimensions = dimensions;
+        this.crash = crash;
+    }
+
+    /** Creates the tables if they are missing. */
+    public static void createTables(DataSource database) {
+        try (Connection c = database.getConnection(); Statement s = c.createStatement()) {
+            s.execute("""
+                    CREATE TABLE IF NOT EXISTS products (id bigint PRIMARY KEY, text text NOT NULL, vector bytea NOT NULL,
+                        price_cents bigint NOT NULL, category int NOT NULL, last_seq bigint NOT NULL)""");
+            s.execute("""
+                    CREATE TABLE IF NOT EXISTS outbox (seq bigint PRIMARY KEY, product_id bigint NOT NULL,
+                        old_text text, old_vector bytea, old_price_cents bigint, old_category int,
+                        new_text text, new_vector bytea, new_price_cents bigint, new_category int,
+                        committed_at timestamptz NOT NULL DEFAULT clock_timestamp())""");
+            s.execute("CREATE TABLE IF NOT EXISTS outbox_counter (one int PRIMARY KEY CHECK (one = 1), last_seq bigint NOT NULL)");
+            s.execute("INSERT INTO outbox_counter VALUES (1, 0) ON CONFLICT DO NOTHING");
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    public int dimensions() {
+        return dimensions;
+    }
+
+    /** Inserts the product or replaces its old version. Returns the number of the change. */
+    public long upsert(ShopProduct product) {
+        if (product.vector().length != dimensions) {
+            throw new IllegalArgumentException("product " + product.id() + " has a vector of length " + product.vector().length
+                    + ", the store has " + dimensions);
+        }
+        return change(product.id(), product);
+    }
+
+    /** Deletes the product. A product that does not exist still gets a change number; applying it does nothing. */
+    public long delete(long productId) {
+        return change(productId, null);
+    }
+
+    private long change(long productId, ShopProduct after) {
+        try (Connection c = database.getConnection()) {
+            c.setAutoCommit(false);
+            long seq;
+            try {
+                crash.reached("store: before the counter");
+                seq = nextSeq(c);
+                ShopProduct before = product(c, productId); // exact: every writer waits for the counter row
+                crash.reached("store: before the product row");
+                if (after == null) {
+                    try (PreparedStatement s = c.prepareStatement("DELETE FROM products WHERE id = ?")) {
+                        s.setLong(1, productId);
+                        s.executeUpdate();
+                    }
+                } else {
+                    try (PreparedStatement s = c.prepareStatement("INSERT INTO products (id, " + COLUMNS + ", last_seq) VALUES (?, ?, ?, ?, ?, ?)"
+                            + " ON CONFLICT (id) DO UPDATE SET text = EXCLUDED.text, vector = EXCLUDED.vector,"
+                            + " price_cents = EXCLUDED.price_cents, category = EXCLUDED.category, last_seq = EXCLUDED.last_seq")) {
+                        s.setLong(1, productId);
+                        setVersion(s, 2, after);
+                        s.setLong(6, seq);
+                        s.executeUpdate();
+                    }
+                }
+                crash.reached("store: before the outbox row");
+                try (PreparedStatement s = c.prepareStatement("INSERT INTO outbox (seq, product_id, old_text, old_vector, old_price_cents,"
+                        + " old_category, new_text, new_vector, new_price_cents, new_category) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    s.setLong(1, seq);
+                    s.setLong(2, productId);
+                    setVersion(s, 3, before);
+                    setVersion(s, 7, after);
+                    s.executeUpdate();
+                }
+                crash.reached("store: before the commit");
+                c.commit();
+            } catch (SQLException | RuntimeException | Error e) {
+                rollback(c, e);
+                throw e;
+            }
+            crash.reached("store: after the commit");
+            return seq;
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    private static long nextSeq(Connection c) throws SQLException {
+        try (ResultSet r = c.createStatement().executeQuery("UPDATE outbox_counter SET last_seq = last_seq + 1 RETURNING last_seq")) {
+            r.next();
+            return r.getLong(1);
+        }
+    }
+
+    private static void rollback(Connection c, Throwable cause) {
+        try {
+            c.rollback();
+        } catch (SQLException e) {
+            cause.addSuppressed(e);
+        }
+    }
+
+    /** The current version of a product, or null. */
+    public ShopProduct product(long productId) {
+        try (Connection c = database.getConnection()) {
+            return product(c, productId);
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    private static ShopProduct product(Connection c, long productId) throws SQLException {
+        try (PreparedStatement s = c.prepareStatement("SELECT " + COLUMNS + " FROM products WHERE id = ?")) {
+            s.setLong(1, productId);
+            try (ResultSet r = s.executeQuery()) {
+                return r.next() ? version(productId, r, 1) : null;
+            }
+        }
+    }
+
+    /** Up to {@code limit} outbox rows after {@code seq}, in order. */
+    public List<OutboxRow> after(long seq, int limit) {
+        try (Connection c = database.getConnection();
+             PreparedStatement s = c.prepareStatement("SELECT seq, product_id, old_text, old_vector, old_price_cents, old_category,"
+                     + " new_text, new_vector, new_price_cents, new_category,"
+                     + " (extract(epoch FROM committed_at) * 1000000)::bigint FROM outbox WHERE seq > ? ORDER BY seq LIMIT ?")) {
+            s.setLong(1, seq);
+            s.setInt(2, limit);
+            List<OutboxRow> rows = new ArrayList<>();
+            try (ResultSet r = s.executeQuery()) {
+                while (r.next()) {
+                    long id = r.getLong(2);
+                    rows.add(new OutboxRow(r.getLong(1), id, version(id, r, 3), version(id, r, 7), r.getLong(11)));
+                }
+            }
+            return rows;
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    /** The number of the last committed change, 0 if there is none. */
+    public long lastSeq() {
+        try (Connection c = database.getConnection();
+             ResultSet r = c.createStatement().executeQuery("SELECT last_seq FROM outbox_counter")) {
+            r.next();
+            return r.getLong(1);
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    /** All products and the number of the last change, read at one moment. */
+    public record Snapshot(long seq, List<ShopProduct> products, List<Long> lastSeqs) {
+    }
+
+    /** One REPEATABLE READ transaction, so that the products and the number belong to the same moment. */
+    public Snapshot snapshot() {
+        try (Connection c = database.getConnection()) {
+            c.setAutoCommit(false);
+            c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            try {
+                long seq;
+                try (ResultSet r = c.createStatement().executeQuery("SELECT last_seq FROM outbox_counter")) {
+                    r.next();
+                    seq = r.getLong(1);
+                }
+                crash.reached("store: snapshot between the number and the products");
+                List<ShopProduct> products = new ArrayList<>();
+                List<Long> lastSeqs = new ArrayList<>();
+                try (ResultSet r = c.createStatement().executeQuery("SELECT id, " + COLUMNS + ", last_seq FROM products ORDER BY id")) {
+                    while (r.next()) {
+                        products.add(version(r.getLong(1), r, 2));
+                        lastSeqs.add(r.getLong(6));
+                    }
+                }
+                c.commit();
+                return new Snapshot(seq, products, lastSeqs);
+            } catch (SQLException | RuntimeException | Error e) {
+                rollback(c, e);
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    private static void setVersion(PreparedStatement s, int first, ShopProduct p) throws SQLException {
+        if (p == null) {
+            s.setNull(first, java.sql.Types.VARCHAR);
+            s.setNull(first + 1, java.sql.Types.BINARY);
+            s.setNull(first + 2, java.sql.Types.BIGINT);
+            s.setNull(first + 3, java.sql.Types.INTEGER);
+            return;
+        }
+        s.setString(first, p.text());
+        s.setBytes(first + 1, bytes(p.vector()));
+        s.setLong(first + 2, p.priceCents());
+        s.setInt(first + 3, p.category());
+    }
+
+    private static ShopProduct version(long id, ResultSet r, int first) throws SQLException {
+        String text = r.getString(first);
+        if (text == null) {
+            return null;
+        }
+        return new ShopProduct(id, text, floats(r.getBytes(first + 1)), r.getLong(first + 2), r.getInt(first + 3));
+    }
+
+    static byte[] bytes(float[] vector) {
+        ByteBuffer buffer = ByteBuffer.allocate(vector.length * Float.BYTES).order(ByteOrder.LITTLE_ENDIAN);
+        buffer.asFloatBuffer().put(vector);
+        return buffer.array();
+    }
+
+    static float[] floats(byte[] bytes) {
+        float[] vector = new float[bytes.length / Float.BYTES];
+        ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(vector);
+        return vector;
+    }
+
+    /** A database error, unchecked. */
+    public static final class StoreException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        StoreException(SQLException cause) {
+            super(cause);
+        }
+    }
+}
