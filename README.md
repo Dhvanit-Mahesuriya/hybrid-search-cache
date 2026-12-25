@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Dhvanit-Mahesuriya/hybrid-search-cache/ci.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
   <img src="https://img.shields.io/badge/Java-25-4a9cf0?style=flat-square" alt="Java 25">
-  <img src="https://img.shields.io/badge/data-simulated-e76624?style=flat-square" alt="All data is simulated">
+  <img src="https://img.shields.io/badge/savings-simulated%20data-e76624?style=flat-square" alt="The savings come from simulated data">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-00b093?style=flat-square" alt="MIT license"></a>
 </p>
 
@@ -23,7 +23,7 @@ Hybrid product search asks two indexes for every query: a text index (BM25) and 
 This project builds caches that must always return what a fresh search would return, and a simulator that measures whether they are worth building.
 
 > [!NOTE]
-> Research project in progress. All results come from simulated data. There is no server or demo yet.
+> Research project in progress. The savings come from simulated data and are claimed only for large catalogues (100,000 products). There is no server or demo yet.
 
 ## How it works
 
@@ -58,7 +58,7 @@ Each row is one traffic setting. The best simple cache is the better one of the 
 
 **Why it lost:** an answer that can be repaired takes more memory. At 100,000 products it is about 4,840 bytes, against 3,440 for the cache that deletes affected answers. With the same memory, about 1,630 queries fit, against 2,300. The extra evictions cost more searches than repair saved.
 
-### Shrink: go, with small entries only
+### Shrink: go, with small entries only, for large catalogues
 
 Shrink attacks exactly this problem: an old entry keeps only its answer and takes a third of the memory. Its 80 runs tested two designs:
 
@@ -80,12 +80,31 @@ Settings won, out of 8. Only the first row decides ([full report](runs/m2/d14-re
 | 8 instead of 16 bytes per list entry | 3 | 7 | 8 | 8 |
 | Vectors of 64 instead of 384 dimensions | 3 | 7 | 8 | 8 |
 
+### The claim holds for large catalogues only
+
+BM25 counts how often each word occurs in the catalogue. These counts change with every product, and then old and new scores cannot be compared. So the counts are frozen for a while, called an **epoch**. A new epoch makes every stored answer useless at once. Long epochs are good for the cache, but the frozen counts get old and change the ranking.
+
+The savings above were simulated with one epoch for the whole run. How long an epoch may be was measured afterwards, on real products and queries (ESCI) with simulated changes. The limit was fixed before: at most 5% of the queries may get another top 10 than with fresh counts.
+
+| Catalogue | An epoch may last | Savings claimed? |
+|---|---|---|
+| 100,000 products | 10,000 changes, the longest that was measured (median of 5 seeds; worst seed 5,000) | **Yes** |
+| 10,000 products | only 200 to 500 changes | **No** |
+
+- **10,000 products:** if every new epoch has to fill the whole cache again, small entries only win 3 of 8 settings, and 4 are needed. This is a worst case, calculated from the saved runs.
+- **100,000 products:** the same worst case with epochs of 10,000 changes leaves 7 of 8 settings.
+- Most of the differences are only in the order of the top 10. After 10,000 changes, at most 5.4% of the queries had another product in it.
+- The cache itself stays exact in both cases: it returns what a fresh search returns in the same epoch.
+
+The rules were written before the run and gave the outcome "danger" because of the small catalogue ([output](runs/m3/drift-esci/summary.txt), [rules](docs/DECISIONS.md)).
+
 **Limits of small entries only:**
 
 - With 10,000 products and 10 changes per 1,000 reads, it won only 1 of 4 settings. In two of them it needed more searches than the best simple cache.
 - With a third of the memory it won 4 of 8 settings at 10,000 products and 1 of 8 at 100,000. With a tenth, 1 of 8 and 0 of 8.
 - The verdict depends on large vectors. With 64 dimensions it won only 3 of 8 settings at 10,000 products, which is not enough to pass.
-- All data is simulated. Nothing here was measured on real traffic or on a real search engine.
+- The savings were measured on simulated data only, not on real traffic or a real search engine.
+- With real brands, most filtered lists are shorter than 100 products. A cached answer with such a list is deleted by every change of a matching product. What this costs is not measured yet.
 
 The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections D14 and "Result of D14".
 
@@ -146,7 +165,7 @@ The Java packages and some documents still use the working name `hybrid-cache`.
 
 The ideas are not new. Keeping spare entries below the top k, and querying again only when the list runs short, comes from Yi et al., "Efficient Maintenance of Materialized Top-k Views" (ICDE 2003). Keeping only the answer and deleting it by comparing scores is known from web search caches, for example Bai and Junqueira, "Online Result Cache Invalidation for Real-time Web Search" (SIGIR 2012).
 
-This project applies these ideas to cached results fused with RRF, with per-query filters, and evaluates them against simpler caches. BM25 statistics also drift when products change. Handling this is not built yet: it is planned for milestone M3, the real search engine. Until then the statistics stay fixed. The differences are in [RELATED_WORK.md](docs/RELATED_WORK.md).
+This project applies these ideas to cached results fused with RRF, with per-query filters, and evaluates them against simpler caches. BM25 statistics also drift when products change. This is handled with epochs, as described above. The differences are in [RELATED_WORK.md](docs/RELATED_WORK.md).
 
 ## License
 
