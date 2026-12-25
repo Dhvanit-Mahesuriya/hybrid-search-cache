@@ -483,6 +483,18 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - Every answer is compared with a fresh Lucene search. Every text score that search returns must equal the score of the cache in every bit. For every text score, the sum of the word scores must be exact. One difference is a failure.
 - **This is a test of correctness, not of savings.** The change rate is 10 times that of the highest rate in M2, so that many entries are deleted.
 
+**Result of the replay (2026-12-25, version `c08456a`, runs/m3/replay):** 0 differences in 50,000 answers with 10,000 products and in 30,000 answers with 100,000 products. Details: docs/CORRECTNESS.md, step 6.
+
+| Counted before the replay | 10,000 products | 100,000 products |
+|---|---|---|
+| Queries with at least one matching product, of 5,000 | 4,889 | 4,953 |
+| The same after the filter | 4,220 | 4,450 |
+| Products without a brand | 547 | 5,616 |
+| Filtered text lists with fewer than 100 matches | 2,885 of 3,207 | 2,555 of 3,226 |
+| Filtered vector lists with fewer than 100 matches | 2,380 of 3,207 | 2,318 of 3,226 |
+
+**Consequence for M6:** most filtered lists are short, because real brands have few products. In M2, a simulated category held about 5% of the products. For a short list, every change of a matching product deletes the entry. So the savings of D14 cannot be assumed for real brands. They have to be measured in M6.
+
 ### Decision B: how long may a statistics epoch be? — rules, written 2026-12-25 before any run
 **Status: approved by the student on 2026-12-25**, with the 5% limit and the 1,000-change line. The limits and sizes below were proposed by Claude.
 

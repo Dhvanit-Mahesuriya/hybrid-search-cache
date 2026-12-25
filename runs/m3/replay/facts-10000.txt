@@ -1,0 +1,3 @@
+Real ESCI products and queries. Prices, filters, popularity and changes are simulated.
+Version c08456a, Settings[products=10000, asideFrom=100000, reads=1, changes=0, changesPerEpoch=1000, cachedEntries=2500, seed=402]
+Facts[products=10000, withoutBrand=547, queries=5000, queriesWithMatch=4889, queriesWithMatchThatPasses=4220, filteredQueries=3207, shortTextLists=2885, shortVectorLists=2380, mostWords=25, longestQuery=Not sure. Maybe a a standard size (15 or 17??) screen middle of the range laptop that is either black or purple. It might be a Dell or Acer]

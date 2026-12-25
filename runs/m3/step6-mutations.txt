@@ -1,0 +1,21 @@
+7 of 7 planted bugs in the replay are caught (run in two halves).
+
+caught: step 6: the cache is not told about changes
+    by: EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact()
+caught: step 6: brands differ by upper and lower case
+    by: EsciReplayTest > filesAreReadAsTheRulesSay()
+caught: step 6: a query gets the vector of a product
+    by: EsciReplayTest > filesAreReadAsTheRulesSay()
+caught: step 6: lists with exactly 100 matches count as short
+    by: EsciReplayTest > factsAreCountedCorrectly()
+
+4 of 4 planted bugs caught
+
+caught: step 6: the cache gets the new version as the old one
+    by: EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact()
+caught: step 6: a query filters on products without a brand
+    by: EsciReplayTest > factsAreCountedCorrectly()
+caught: step 6: another score from search is not noticed
+    by: EsciReplayTest > aProductWithAnotherScoreIsNoticed()
+
+3 of 3 planted bugs caught

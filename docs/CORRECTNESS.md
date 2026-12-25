@@ -165,6 +165,29 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - `EpochTest`: five small cases. A stored answer that is wrong in the new epoch is not used. A word that is new in the epoch works. The scores of 60 unchanged products do not move by one bit during 300 changes and a merge, and do move in the next epoch.
 - `CacheOnLuceneTest`: 32,000 changes with 16 seeds and epochs of 1, 7, 50 and 400 changes, 9,336 epochs in total. After each change, 12 queries are compared with a fresh Lucene search: no difference. 76,816 times the stored entry was of an older epoch. 7,464 of these answers would have been wrong.
 - 10 of 10 planted bugs are caught, and the 41 of steps 2 to 4 and the 22 of D14 are caught again (`runs/m3/step5-mutations.txt`).
-- The simulator has one epoch per run, so its results must not change. Two runs of `d14-seed1`, one with 10,000 and one with 100,000 products, were repeated: 2 of 2 rows are the same (`runs/m3/step5-compare.txt`).
+- The simulator has one epoch per run, so its results must not change. Two runs of `d14-seed1`, one with 10,000 and one with 100,000 products, were repeated: 74 of 74 rows are the same (`runs/m3/step5-compare.txt`).
 
-**Not shown yet:** real product data (step 6), and a new epoch that starts while a search is running (M4).
+**Not shown by this step:** real product data (step 6, below), and a new epoch that starts while a search is running (M4).
+
+## M3, step 6: real products and queries
+**Claim:** the claim of steps 4 and 5 also holds on real product texts, queries and vectors.
+
+**Evidence:** a replay of ESCI products and queries (rules in D16, output in `runs/m3/replay`, version `c08456a`). Prices, filters, popularity and changes are simulated.
+
+| | 10,000 products | 100,000 products |
+|---|---|---|
+| Answers compared with a fresh Lucene search | 50,000 | 30,000 |
+| **Differences** | **0** | **0** |
+| Answers from the cache | 29,376 | 20,893 |
+| Product changes | 5,000 | 3,000 |
+| Statistics epochs | 6 | 4 |
+| Entries deleted by a change / evicted / of an older epoch | 13,288 / 164 / 4,747 | 2,448 / 1,730 / 2,429 |
+| Text scores checked: sum of the words exact | 2,368,963, all | 1,439,890, all |
+
+- Every text score that search returned was also computed by the cache's scoring, and was equal in every bit.
+- The longest query has 25 different words. The largest number of words that one product shared with a query, so the longest sum, was 12.
+- 7 of 7 planted bugs in the replay are caught (`runs/m3/step6-mutations.txt`).
+
+**Limits:** one seed for each size. The fresh search and the cache share Lucene's scoring; the independent checks are in steps 2 to 4. The savings were not measured here.
+
+**Not shown yet:** changes and new epochs while a search is running (M4).

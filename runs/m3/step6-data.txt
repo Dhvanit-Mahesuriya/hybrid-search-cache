@@ -1,0 +1,25 @@
+== Files
+amazon-science/esci-data, commit 7916cdf6ab75a462e77f20ab40428a10923998d5
+sentence-transformers/all-MiniLM-L6-v2, revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+ok        raw/products.parquet 1,108,857,465 bytes, SHA-256 25124442d064d64b26f74082d6fa09438d679efc0c183cf28d19064a2b65a265
+ok        raw/examples.parquet 51,286,808 bytes, SHA-256 4a735b693b4a424a6fc67f5be6e4c811495c488bbf66d02a602d308b2744263a
+ok        model/model.onnx 90,405,214 bytes, SHA-256 6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452
+ok        model/tokenizer.json 466,247 bytes, SHA-256 be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037
+
+== Similarity of 6 pairs
+similar    0.541  stainless steel water bottle 1 liter  |  insulated metal drinking flask, 32 oz
+similar    0.676  womens running shoes  |  lightweight jogging sneakers for ladies
+similar    0.719  usb c phone charger  |  fast charging power adapter type-c for smartphones
+unrelated -0.074  stainless steel water bottle 1 liter  |  wool winter socks for men
+unrelated  0.026  womens running shoes  |  led desk lamp with dimmer
+unrelated  0.065  usb c phone charger  |  organic green tea bags
+
+== Vectors. The first 1,000 products alone:
+1,000 of 110,000, 3.5 s, 3.45 s per 1,000
+mean 30.4 tokens, longest 108, cut at 256 tokens: 0
+
+The other 109,000 texts:
+106,000 of 110,000, 1351.3 s, 12.87 s per 1,000
+110,000 of 110,000, 1359.1 s, 12.47 s per 1,000
+mean 29.7 tokens, longest 201, cut at 256 tokens: 0
+all 110,000 vectors have length 1; SHA-256 bc9fcf34d91ecf6ea211b78e7533ccab90e85ca2652248f3d6db3c24689ed875

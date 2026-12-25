@@ -1,0 +1,7 @@
+All tests of all modules, version c08456a: 219 passed, 0 failed. The tests of step 6:
+
+EsciReplayTest > aProductWithAnotherScoreIsNoticed() PASSED
+EsciReplayTest > anInexactSumIsNoticed() PASSED
+EsciReplayTest > filesAreReadAsTheRulesSay() PASSED
+EsciReplayTest > factsAreCountedCorrectly() PASSED
+EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact() PASSED
