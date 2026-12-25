@@ -131,10 +131,11 @@ The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D17.
 | Every measured answer is compared with a fresh search | 67.2 million answers of caches that must be exact, 0 wrong ([output](runs/m2/check-seed1.txt)) |
 | A second simulation, written from the rules and not from the program | All counts match |
 | The cache on Lucene with real products and queries (ESCI) and simulated changes, compared with a fresh search | 80,000 answers, 0 different ([output](runs/m3/step7)) |
-| Crashes forced at 14 points in the database writes, the relay and the restart, and 3 real process kills | After every restart the index equals the database, and 27,216 cached answers equal fresh searches ([crashes](runs/m4/crash-6-seeds.txt), [kills](runs/m4/kills-and-readers.txt)) |
-| Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py)) | The tests catch 144 of 144 |
+| Crashes forced at 14 points in the database writes, the relay and the restart, and 3 real process kills | After every restart the index equals the database, and 27,216 cached answers equal fresh searches ([crashes](runs/m4/crash-6-seeds-after-attack.txt), [kills](runs/m4/kills-and-readers-after-attack.txt)) |
+| Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py)) | The tests catch 149 of 149 |
 | A separate reviewer tried to break the cache | Found 2 ways to get a wrong answer. Both are fixed ([details](docs/CORRECTNESS.md#m3-step-7-an-attack-on-the-claim)) |
-| Automated tests | 268, on every push |
+| A separate reviewer tried to break the database and change pipeline | Found no wrong answer and no lost change in normal use. Found 6 faults (the relay could stop for good, some inputs were not refused, counts were doubled). All are fixed ([details](docs/CORRECTNESS.md#m4-the-database-and-the-change-pipeline)) |
+| Automated tests | 276 ([output](runs/m4/all-tests-after-attack.txt)). They run on every push; the pipeline tests have not yet run on the Linux CI |
 
 ## Quick start
 

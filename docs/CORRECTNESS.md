@@ -244,14 +244,14 @@ The rules are in docs/DECISIONS.md, D17. Every number here comes from the saved 
 
 | Test | Result |
 |---|---|
-| Crashes forced at 14 fixed points (database writes, relay, a miss, the start and the rebuild), 6 seeds, 2 counts each | 168 forced crashes, 294 restarts, 1,134 checks: every check passed, 27,216 cached answers equal to fresh searches ([output](../runs/m4/crash-6-seeds.txt)) |
-| Three real kills of a second JVM (`destroyForcibly`) while it writes, applies and searches | After each restart the index equals the database and every answer equals a fresh search. 14, 19 and 37 changes were applied again ([output](../runs/m4/kills-and-readers.txt)) |
-| Three readers compare the cache with a fresh search while 500 changes and 13 epochs come in | 3,772 answers compared, all equal ([output](../runs/m4/kills-and-readers.txt)) |
+| Crashes forced at 14 fixed points (database writes, relay, a miss, the start and the rebuild), 6 seeds, 2 counts each | 168 forced crashes, 294 restarts, 1,134 checks: every check passed, 27,216 cached answers equal to fresh searches ([output](../runs/m4/crash-6-seeds.txt); the same rows again after the attack fixes: [output](../runs/m4/crash-6-seeds-after-attack.txt)) |
+| Three real kills of a second JVM (`destroyForcibly`) while it writes, applies and searches | After each restart the index equals the database and every answer equals a fresh search. 14, 19 and 37 changes were applied again ([output](../runs/m4/kills-and-readers.txt)); after the attack fixes 14, 22 and 33 ([output](../runs/m4/kills-and-readers-after-attack.txt)) |
+| Three readers compare the cache with a fresh search while 500 changes and 13 epochs come in | 3,772 answers compared, all equal ([output](../runs/m4/kills-and-readers.txt)); after the attack fixes 4,216, all equal ([output](../runs/m4/kills-and-readers-after-attack.txt)) |
 | A miss is paused between its searches and storing its answer; a change comes in | The change waits; afterwards the cached answer equals a fresh search |
 | Rows delivered twice, and a row missing | Duplicates ignored, the relay stops at the gap |
 | A scoring failure during a change | Counted once, the cache emptied, the relay goes on |
-| 14 planted bugs | First run 11 of 14. Two tests were missing, and one planted bug was not a bug. After two added tests and a replaced bug: 14 of 14 ([first](../runs/m4/mutations-first-run.txt), [second](../runs/m4/mutations-second-run.txt)) |
-| All tests | 268, 0 failures ([output](../runs/m4/all-tests.txt)) |
+| 14 planted bugs | First run 11 of 14. Two tests were missing, and one planted bug was not a bug. After two added tests and a replaced bug: 14 of 14 ([first](../runs/m4/mutations-first-run.txt), [second](../runs/m4/mutations-second-run.txt)). After the attack, 5 planted bugs were added for its fixes: 19 of 19 on the fixed code ([output](../runs/m4/mutations-after-attack.txt)) |
+| All tests | 268, 0 failures ([output](../runs/m4/all-tests.txt)); after the attack fixes 276, 0 failures ([output](../runs/m4/all-tests-after-attack.txt)) |
 
 The numbers of changes applied again count work, not errors: they are changes that were in the outbox but not yet in an index commit.
 
@@ -268,7 +268,7 @@ A separate agent got the brief, the code and the claim of M4, but not our docume
 | A query of another length on an empty catalogue | Answered and kept; later, fresh searches refused it | Refused, also on an empty catalogue |
 | Two callers apply the same batch | Each row passed the number check twice; index and cache ignored the second time, but the counts were doubled | The number is checked under the write lock |
 
-The agent also suspected that an index kept while the database is replaced would ignore every new change as a duplicate. The start now refuses an index that is ahead of its database. `AttackFindingsTest` has a test for each finding and this one. All 8 tests failed on the code before the fix.
+The agent also suspected that an index kept while the database is replaced would ignore every new change as a duplicate. The start now refuses an index that is ahead of its database. `AttackFindingsTest` has a test for each finding, one for this suspicion, and one that starts a stopped relay again. All 8 tests failed on the code before the fix.
 
 **What the tests do not show**
 - A crash of PostgreSQL itself or of the disk. The Lucene commit trusts the operating system's sync.

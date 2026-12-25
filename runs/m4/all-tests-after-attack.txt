@@ -1,0 +1,7 @@
+# All tests of all modules: ./gradlew test --rerun-tasks --parallel --max-workers=2 --continue
+# Version 27ceae2 (the code of 448b038, after the attack fixes), 2026-12-25
+core: 59 tests, 0 failures
+simulator: 115 tests, 0 failures
+search: 64 tests, 0 failures
+pipeline: 38 tests, 0 failures
+BUILD SUCCESSFUL in 5m 13s

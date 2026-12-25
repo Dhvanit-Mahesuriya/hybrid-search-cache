@@ -1,0 +1,6 @@
+# Lines printed by the full test run after the attack fixes (runs/m4/all-tests-after-attack.txt): ProcessKillTest and PipelineTest
+# Version 27ceae2, 2026-12-25
+readers and changes: 4216 answers compared, all equal; Stats[appliedSeq=500, databaseSeq=500, applied=500, duplicatesIgnored=0, gapsWaited=0, scoringFailures=0, cacheEmptied=0, epoch=13, rebuilds=1, maxMicrosFromCommitToApplied=23528083, relayRetries=0]
+kill 1 after 1145 ms: 23 changes by the child, 14 applied again after the restart, exit code 1
+kill 2 after 1526 ms: 45 changes by the child, 22 applied again after the restart, exit code 1
+kill 3 after 2655 ms: 75 changes by the child, 33 applied again after the restart, exit code 1
