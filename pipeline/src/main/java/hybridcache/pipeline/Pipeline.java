@@ -46,6 +46,12 @@ public final class Pipeline implements AutoCloseable {
      * @param batch           outbox rows read at a time; the index is committed after each batch
      */
     public record Settings(int topK, int depthL, int rrfConstant, long cachedEntries, long changesPerEpoch, int batch) {
+        public Settings {
+            if (batch < 1 || changesPerEpoch < 1) { // a batch of 0 would read nothing, and the start would never catch up
+                throw new IllegalArgumentException("batch and changesPerEpoch must be >= 1: " + batch + ", " + changesPerEpoch);
+            }
+        }
+
         public static Settings defaults() {
             return new Settings(10, 100, 60, 10_000, 10_000, 100);
         }
@@ -53,7 +59,8 @@ public final class Pipeline implements AutoCloseable {
 
     /** What the pipeline has done since it started. */
     public record Stats(long appliedSeq, long databaseSeq, long applied, long duplicatesIgnored, long gapsWaited,
-                        long scoringFailures, long cacheEmptied, long epoch, long rebuilds, long maxMicrosFromCommitToApplied) {
+                        long scoringFailures, long cacheEmptied, long epoch, long rebuilds, long maxMicrosFromCommitToApplied,
+                        long relayRetries) {
         /** Changes in the database that the index and the cache do not have yet. */
         public long lag() {
             return databaseSeq - appliedSeq;
@@ -71,6 +78,7 @@ public final class Pipeline implements AutoCloseable {
     private final ProductStore store;
     private final LuceneCatalog catalog;
     private final TextAnalysis analysis;
+    private final int dimensions;
     private final CrashPoints crash;
     private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock(true);
     private final Object cacheLock = new Object();
@@ -85,11 +93,13 @@ public final class Pipeline implements AutoCloseable {
     private volatile long scoringFailures;
     private volatile long rebuilds;
     private volatile long maxMicrosToApply;
+    private volatile long relayRetries;
 
     private Pipeline(DataSource database, Directory index, int dimensions, Settings settings, CrashPoints crash,
                      UnaryOperator<Scoring> forCache) {
         this.settings = settings;
         this.crash = crash;
+        this.dimensions = dimensions;
         this.analysis = new TextAnalysis();
         ProductStore.createTables(database);
         this.store = new ProductStore(database, dimensions, crash);
@@ -105,7 +115,15 @@ public final class Pipeline implements AutoCloseable {
                 catalog.commit();
                 rebuilds++;
             }
+            if (catalog.seq() > store.lastSeq()) {
+                throw new IllegalStateException("the index has change " + catalog.seq() + ", the database only "
+                        + store.lastSeq() + ": it belongs to another database");
+            }
             while (applyAvailable() > 0) { // the changes after the last commit; no search is served yet
+            }
+            if (catalog.dimensions() != 0 && catalog.dimensions() != dimensions) {
+                // Checked before the store is handed out: it would accept products that the index can never take.
+                throw new IllegalArgumentException("the index has vectors of length " + catalog.dimensions() + ", not " + dimensions);
             }
             crash.reached("start: before the first epoch");
             catalog.startEpoch();
@@ -139,6 +157,7 @@ public final class Pipeline implements AutoCloseable {
 
     /** The top K for the query, from the cache or from a search that is then stored. */
     public List<Long> search(Query query) {
+        checkLength(query);
         lock.readLock().lock();
         try {
             synchronized (cacheLock) {
@@ -151,6 +170,7 @@ public final class Pipeline implements AutoCloseable {
 
     /** For checks: the cached answer and a fresh search, with no change in between. */
     public Compared compare(Query query) {
+        checkLength(query);
         lock.readLock().lock();
         try {
             List<Long> cached;
@@ -160,6 +180,14 @@ public final class Pipeline implements AutoCloseable {
             return new Compared(cached, fresh(query));
         } finally {
             lock.readLock().unlock();
+        }
+    }
+
+    /** Also on an empty catalogue: the cache would keep an answer to a query that later searches refuse. */
+    private void checkLength(Query query) {
+        if (query.vector().length != dimensions) {
+            throw new IllegalArgumentException("query " + query.key() + " has a vector of length " + query.vector().length
+                    + ", the products have " + dimensions);
         }
     }
 
@@ -185,21 +213,24 @@ public final class Pipeline implements AutoCloseable {
         return count;
     }
 
-    /** Applies the rows that follow the last applied number without a gap. Package-private, so tests can deliver twice. */
+    /**
+     * Applies the rows that follow the last applied number without a gap. Package-private, so tests can deliver twice.
+     * The number is checked under the write lock, so two callers with the same batch still apply each row once.
+     */
     int apply(List<OutboxRow> rows) {
         int count = 0;
         for (OutboxRow row : rows) {
-            long last = catalog.seq();
-            if (row.seq() <= last) {
-                duplicates++;
-                continue;
-            }
-            if (row.seq() != last + 1) {
-                gaps++; // never skip: wait until the missing change is visible
-                break;
-            }
             lock.writeLock().lock();
             try {
+                long last = catalog.seq();
+                if (row.seq() <= last) {
+                    duplicates++;
+                    continue;
+                }
+                if (row.seq() != last + 1) {
+                    gaps++; // never skip: wait until the missing change is visible
+                    break;
+                }
                 applyOne(row);
             } finally {
                 lock.writeLock().unlock();
@@ -229,22 +260,37 @@ public final class Pipeline implements AutoCloseable {
                 synchronized (cacheLock) {
                     cache.apply(change, before);
                 }
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) { // the cache treats both alike
+                if (e instanceof CrashPoints.SimulatedCrash) {
+                    throw e;
+                }
                 scoringFailures++; // the cache has emptied itself; the index has the change, so go on
             }
         }
         crash.reached("relay: after the cache");
     }
 
-    /** Starts a thread that applies new outbox rows as they come, and waits {@code pollMillis} when there are none. */
+    /**
+     * Starts a thread that applies new outbox rows as they come, and waits {@code pollMillis} when there are none. After a
+     * database error it waits and tries again: a lost connection must not stop the relay. Any other error stops it, and
+     * then it can be started again.
+     */
     public synchronized void startRelay(long pollMillis) {
-        if (relay != null) {
+        if (relay != null && relay.isAlive()) {
             throw new IllegalStateException("the relay runs already");
         }
+        relayFailure = null;
         relay = Thread.ofPlatform().name("relay").daemon().start(() -> {
             try {
                 while (!stopping) {
-                    if (applyAvailable() == 0) {
+                    int applied;
+                    try {
+                        applied = applyAvailable();
+                    } catch (ProductStore.StoreException e) { // the connection is closed, not kept; the next try gets another
+                        relayRetries++;
+                        applied = 0;
+                    }
+                    if (applied == 0) {
                         Thread.sleep(pollMillis);
                     }
                 }
@@ -276,7 +322,7 @@ public final class Pipeline implements AutoCloseable {
         lock.readLock().lock();
         try {
             return new Stats(catalog.seq(), store.lastSeq(), applied, duplicates, gaps, scoringFailures, cache.emptiedAfterErrors(),
-                    catalog.epoch(), rebuilds, maxMicrosToApply);
+                    catalog.epoch(), rebuilds, maxMicrosToApply, relayRetries);
         } finally {
             lock.readLock().unlock();
         }

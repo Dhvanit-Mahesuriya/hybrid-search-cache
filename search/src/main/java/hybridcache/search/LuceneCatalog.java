@@ -330,6 +330,11 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         return seq;
     }
 
+    /** Length of the vectors in this catalogue, or 0 while it has none. */
+    public int dimensions() {
+        return dimensions;
+    }
+
     /** Refuses input that has no exact answer, also if no product matches: the cache would keep such a query. */
     @Override
     public List<ScoredId> search(Query query, ListKind kind, int limit) {
