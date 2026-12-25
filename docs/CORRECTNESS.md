@@ -165,5 +165,6 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - `EpochTest`: five small cases. A stored answer that is wrong in the new epoch is not used. A word that is new in the epoch works. The scores of 60 unchanged products do not move by one bit during 300 changes and a merge, and do move in the next epoch.
 - `CacheOnLuceneTest`: 32,000 changes with 16 seeds and epochs of 1, 7, 50 and 400 changes, 9,336 epochs in total. After each change, 12 queries are compared with a fresh Lucene search: no difference. 76,816 times the stored entry was of an older epoch. 7,464 of these answers would have been wrong.
 - 10 of 10 planted bugs are caught, and the 41 of steps 2 to 4 and the 22 of D14 are caught again (`runs/m3/step5-mutations.txt`).
+- The simulator has one epoch per run, so its results must not change. Two runs of `d14-seed1`, one with 10,000 and one with 100,000 products, were repeated: 2 of 2 rows are the same (`runs/m3/step5-compare.txt`).
 
 **Not shown yet:** real product data (step 6), and a new epoch that starts while a search is running (M4).
