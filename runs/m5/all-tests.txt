@@ -1,0 +1,18 @@
+Every test of every module, offline, 2026-12-25, code of 52f5c40 (only documents changed in the working tree).
+Command: ./gradlew --offline test --rerun-tasks --parallel --max-workers=2 --continue (Windows 11, JDK 25)
+
+module tests failures skipped
+core 59 0 0
+simulator 115 0 0
+search 64 0 0
+pipeline 38 0 0
+server 41 0 0
+
+PipelineTest > readersAndChangesAtTheSameTime() STANDARD_OUT
+    readers and changes: 3076 answers compared, all equal; Stats[appliedSeq=500, databaseSeq=500, applied=500, duplicatesIgnored=0, gapsWaited=0, scoringFailures=0, cacheEmptied=0, epoch=13, rebuilds=1, maxMicrosFromCommitToApplied=15618882, relayRetries=0]
+PipelineTest > readersAndChangesAtTheSameTime() PASSED
+    kill 1 after 1145 ms: 30 changes by the child, 21 applied again after the restart, exit code 1
+    kill 2 after 1526 ms: 53 changes by the child, 30 applied again after the restart, exit code 1
+    kill 3 after 2655 ms: 74 changes by the child, 31 applied again after the restart, exit code 1
+    explain during changes: 3003 answers, all equal to a fresh search; 12368 changes; CacheStats[hits=0, misses=3003, listSearches=6006, refills=0]
+BUILD SUCCESSFUL in 5m 2s
