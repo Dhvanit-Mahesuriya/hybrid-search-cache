@@ -87,6 +87,9 @@ public final class ApiServer implements AutoCloseable {
         route("POST", "/api/products/add", this::add);
         route("GET", "/api/products/set-aside", this::setAside);
         route("GET", "/api/changes/recent", r -> Response.json(Map.of("changes", recent())));
+        page("/", "index.html", "text/html; charset=utf-8");
+        page("/rank-lab.js", "rank-lab.js", "text/javascript; charset=utf-8");
+        page("/rank-lab.css", "rank-lab.css", "text/css; charset=utf-8");
         http.createContext("/", this::exchange);
         http.setExecutor(threads);
         http.start();
@@ -107,6 +110,19 @@ public final class ApiServer implements AutoCloseable {
 
     public InetSocketAddress address() {
         return http.getAddress();
+    }
+
+    /** The three files of the Rank Lab, read once at the start. */
+    private void page(String path, String file, String type) throws IOException {
+        byte[] body;
+        try (InputStream in = ApiServer.class.getResourceAsStream(file)) {
+            if (in == null) {
+                throw new IOException("missing resource " + file);
+            }
+            body = in.readAllBytes();
+        }
+        Response response = new Response(200, type, body);
+        route("GET", Pattern.quote(path), r -> response);
     }
 
     /** {@code path} is a regular expression; its groups are the request's path parts. */
@@ -236,6 +252,9 @@ public final class ApiServer implements AutoCloseable {
             headers.set("Content-Type", response.contentType());
             headers.set("Cache-Control", "no-store");
             headers.set("X-Content-Type-Options", "nosniff");
+            // The page loads only its own files: no inline script, nothing from other sites, and no framing.
+            headers.set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+            headers.set("Referrer-Policy", "no-referrer");
             exchange.sendResponseHeaders(response.status(), response.body().length == 0 ? -1 : response.body().length);
             out.write(response.body());
         } catch (IOException e) {

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank Lab</title>
+<link rel="stylesheet" href="/rank-lab.css">
+<script src="/rank-lab.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <h1>Rank Lab</h1>
+  <p class="lede">One search, two lists. A text search (BM25) and a vector search each rank the products. Reciprocal rank fusion adds
+    <span class="fraction-inline">1/(60 + rank)</span> from each list. The cache keeps the top 10 and must give the same answer as a fresh search.</p>
+  <p class="note">Real Amazon ESCI products and queries. Prices, brand filters and product changes are simulated. Only the 5,000 ESCI queries can be searched: this demo runs no embedding model.</p>
+</header>
+
+<main>
+  <form id="search" class="search" autocomplete="off">
+    <div class="field query-field">
+      <label for="q">Query</label>
+      <input id="q" name="q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions"
+             placeholder="Start typing, then choose a query" required>
+      <ul id="suggestions" role="listbox" hidden></ul>
+    </div>
+    <div class="field">
+      <label for="brand">Brand <span class="optional">(optional)</span></label>
+      <input id="brand" name="brand" type="text" list="brand-list" placeholder="Any brand">
+      <datalist id="brand-list"></datalist>
+    </div>
+    <div class="field price">
+      <label for="minPrice">Price from <span class="optional">($)</span></label>
+      <input id="minPrice" name="minPrice" type="text" inputmode="decimal" placeholder="0">
+    </div>
+    <div class="field price">
+      <label for="maxPrice">to <span class="optional">($)</span></label>
+      <input id="maxPrice" name="maxPrice" type="text" inputmode="decimal" placeholder="any">
+    </div>
+    <button type="submit" class="primary">Search</button>
+  </form>
+
+  <p id="message" class="message" role="alert" hidden></p>
+
+  <section id="answer" class="answer" aria-live="polite" hidden>
+    <div class="verdict">
+      <p id="source" class="stamp"></p>
+      <p id="agreement" class="agreement"></p>
+      <dl id="counts" class="counts"></dl>
+    </div>
+
+    <div class="columns">
+      <section class="column text-list" aria-labelledby="text-title">
+        <h2 id="text-title">Text list <span class="sub">BM25 score</span></h2>
+        <ol id="text"></ol>
+        <button type="button" class="more" data-list="text">Show all</button>
+      </section>
+      <section class="column fused" aria-labelledby="fused-title">
+        <h2 id="fused-title">Fused top 10 <span class="sub">RRF, k = 60</span></h2>
+        <ol id="fused"></ol>
+      </section>
+      <section class="column vector-list" aria-labelledby="vector-title">
+        <h2 id="vector-title">Vector list <span class="sub">cosine similarity</span></h2>
+        <ol id="vector"></ol>
+        <button type="button" class="more" data-list="vector">Show all</button>
+      </section>
+    </div>
+  </section>
+
+  <section id="bench" class="bench" aria-labelledby="bench-title" hidden>
+    <h2 id="bench-title">Change a product, watch the cache</h2>
+    <div class="bench-grid">
+      <div id="selected" class="selected">
+        <p class="hint">Choose a product in any list to see its arithmetic and change it.</p>
+      </div>
+      <div class="add">
+        <label for="setAside">Add a product that is not in the catalogue yet</label>
+        <select id="setAside"></select>
+        <button type="button" id="addButton">Add product</button>
+      </div>
+    </div>
+    <h3>What happened</h3>
+    <ol id="log" class="log" reversed></ol>
+  </section>
+</main>
+</body>
+</html>
