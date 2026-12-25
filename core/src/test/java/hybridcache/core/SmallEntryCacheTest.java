@@ -1,6 +1,7 @@
 package hybridcache.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import hybridcache.check.TableScoring;
@@ -92,17 +93,32 @@ class SmallEntryCacheTest {
     }
 
     @Test
-    void ifScoringFailsTheChangeCanBeRepeated() {
+    void ifScoringFailsTheCacheIsEmptied() {
         SmallEntryCache cache = cache(BIG);
         cache.get(query("q"));
         Change change = new Change.Delete(100, B);
         catalog.apply(change);
         scoringFails = true;
         assertThrows(IllegalStateException.class, () -> cache.apply(change, product(B)));
-        assertEquals(1, cache.size());
         scoringFails = false;
-        cache.apply(change, product(B));
         assertEquals(0, cache.size());
+        assertEquals(0, cache.totalBytes());
+        assertEquals(List.of("q CHANGED"), removed);
+        // The caller goes on without repeating the change. The answers must still be right.
+        List<Long> fresh = cache.get(query("q"));
+        assertFalse(fresh.contains(B));
+        cache.apply(change, product(B)); // repeated at once: no effect, and none is needed
+        assertEquals(1, cache.size());
+        scores.set(N, null, 1); // no text match, and below place L of the vector list
+        apply(cache, new Change.Upsert(101, product(N)), null);
+        cache.apply(change, product(B)); // repeated late: the same
+        assertEquals(1, cache.size());
+        assertEquals(fresh, cache.get(query("q")));
+    }
+
+    @Test
+    void aNegativeBudgetIsRefused() {
+        assertThrows(IllegalArgumentException.class, () -> cache(-1));
     }
 
     /**

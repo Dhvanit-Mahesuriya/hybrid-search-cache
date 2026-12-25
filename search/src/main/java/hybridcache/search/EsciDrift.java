@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.SplittableRandom;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -48,7 +49,7 @@ final class EsciDrift {
 
     /** @param medians for each of the 8 cells, the median over the seeds of the longest good epoch */
     static Decision decide(Map<Cell, Integer> medians) {
-        if (medians.size() != SIZES.size() * Mix.values().length * NewTexts.values().length) {
+        if (!medians.keySet().equals(Set.copyOf(cells()))) {
             throw new IllegalArgumentException("a cell is missing: " + medians.keySet());
         }
         int same = Collections.min(valuesOf(medians, NewTexts.SAME));
@@ -71,9 +72,16 @@ final class EsciDrift {
         List<Query> queries = IntStream.of(chosen).limit(queryCount).mapToObj(start.queries()::get).toList();
         int[] aside = EsciChanges.rowsFrom(data, asideFrom);
         SplittableRandom order = random.split();
-        int[] rows = cell.newTexts() == NewTexts.SAME ? EsciChanges.shuffled(aside, order) : EsciChanges.newCollection(data, aside, order);
+        int[] rows = inOrder(cell.newTexts(), data, aside, order);
         return EpochDrift.measure(index, new TextAnalysis(), start.products(), queries,
                 new EsciChanges(data, start, rows, cell.mix(), random.split()), checkpoints);
+    }
+
+    static int[] inOrder(NewTexts newTexts, EsciData data, int[] aside, SplittableRandom random) {
+        return switch (newTexts) {
+            case SAME -> EsciChanges.shuffled(aside, random);
+            case NEW_COLLECTION -> EsciChanges.newCollection(data, aside, random);
+        };
     }
 
     static List<Cell> cells() {
@@ -107,6 +115,18 @@ final class EsciDrift {
             }
         }
         throw new IllegalArgumentException("the file is not complete");
+    }
+
+    /** Reads a saved run, but only a complete one of this version: a summary must not mix programs. */
+    static Result saved(List<String> lines, String version, int queries, List<Integer> checkpoints) {
+        if (!lines.getFirst().endsWith(" Version " + version)) {
+            throw new IllegalStateException("version " + version + " cannot use a run of another version: " + lines.getFirst());
+        }
+        Result r = fromText(lines);
+        if (r.firstDifference().size() != queries || !r.checkpoints().stream().map(Checkpoint::changes).toList().equals(checkpoints)) {
+            throw new IllegalStateException("the run has other queries or checkpoints");
+        }
+        return r;
     }
 
     static String summary(Map<Cell, List<Result>> results) {
@@ -171,7 +191,7 @@ final class EsciDrift {
                     Files.move(unfinished, file, StandardCopyOption.ATOMIC_MOVE);
                     System.out.printf("%s: longest good epoch %d, %.0f s%n", name, r.longestGoodEpoch(), (System.nanoTime() - time) / 1e9);
                 }
-                results.computeIfAbsent(cell, c -> new ArrayList<>()).add(fromText(Files.readAllLines(file)));
+                results.computeIfAbsent(cell, c -> new ArrayList<>()).add(saved(Files.readAllLines(file), version, QUERIES, CHECKPOINTS));
             }
         }
         if (seeds.equals(SEEDS)) {

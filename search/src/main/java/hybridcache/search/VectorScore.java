@@ -7,7 +7,7 @@ final class VectorScore {
     private VectorScore() {
     }
 
-    /** (1 + dot product) / 2, as Lucene computes it for vectors of length 1. */
+    /** (1 + dot product) / 2, but never below 0, as Lucene computes it. */
     static float of(float[] query, float[] product) {
         return VectorSimilarityFunction.DOT_PRODUCT.compare(query, product);
     }

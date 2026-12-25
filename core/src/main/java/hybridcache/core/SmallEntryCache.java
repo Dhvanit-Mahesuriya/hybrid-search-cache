@@ -40,6 +40,9 @@ public final class SmallEntryCache {
     /** {@code config}: only K, L and the RRF constant are used. This cache has no spare entries and no refill. */
     public SmallEntryCache(CacheConfig config, SearchBackend backend, Scoring scoring, long budgetBytes,
                            ToLongFunction<SmallEntry> bytesOf, RemovalListener listener) {
+        if (budgetBytes < 0) {
+            throw new IllegalArgumentException("budgetBytes must be >= 0: " + budgetBytes);
+        }
         this.config = config;
         this.backend = backend;
         this.budgetBytes = budgetBytes;
@@ -75,7 +78,10 @@ public final class SmallEntryCache {
     /**
      * Deletes every entry that the change may affect. {@code before} is the live version of the product just before the
      * change, or null if there was none. It must be exact: with a wrong old version, a wrong answer can stay in the cache.
-     * A change that was applied before has no effect. If scoring fails, nothing is deleted and the change can be repeated.
+     * A change that was applied before has no effect.
+     *
+     * <p>If scoring fails, nobody knows which entries the change affects. Then every entry is deleted, the change counts
+     * as applied, and the exception reaches the caller. So the answers stay right even if the caller only logs it.
      */
     public void apply(Change change, Product before) {
         long id = switch (change) {
@@ -88,8 +94,16 @@ public final class SmallEntryCache {
         if (change.seq() <= lastAppliedSeq) {
             return;
         }
-        List<String> deleted = entries.deleteAffected(change, before, backend.epoch());
         lastAppliedSeq = change.seq();
+        List<String> deleted;
+        try {
+            deleted = entries.deleteAffected(change, before, backend.epoch());
+        } catch (RuntimeException | Error e) {
+            while (entries.size() > 0) {
+                listener.removed(entries.evictOldest(), Removal.CHANGED);
+            }
+            throw e;
+        }
         deleted.forEach(key -> listener.removed(key, Removal.CHANGED));
     }
 

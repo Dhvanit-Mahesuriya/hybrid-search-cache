@@ -101,7 +101,16 @@ final class SmallCatalogueDrift {
     }
 
     static String version() throws IOException {
-        Process git = new ProcessBuilder("git", "describe", "--always", "--dirty").redirectErrorStream(true).start();
-        return new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        return version(Path.of("."));
+    }
+
+    static String version(Path folder) throws IOException {
+        Process git = new ProcessBuilder("git", "describe", "--always", "--dirty").directory(folder.toFile()).redirectErrorStream(true)
+                .start();
+        String answer = new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+        if (git.onExit().join().exitValue() != 0) {
+            throw new IllegalStateException("no version: " + answer);
+        }
+        return answer;
     }
 }

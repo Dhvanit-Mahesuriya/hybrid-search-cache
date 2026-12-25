@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import hybridcache.search.EpochDrift.Checkpoint;
 import hybridcache.search.EpochDrift.Result;
 import hybridcache.search.EpochDrift.ShopChange;
 import hybridcache.search.EsciDrift.Cell;
@@ -15,10 +16,12 @@ import hybridcache.search.SmallChanges.NewTexts;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SplittableRandom;
+import java.util.stream.Stream;
 import org.apache.lucene.store.ByteBuffersDirectory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,6 +59,41 @@ class EsciDriftTest {
     }
 
     @Test
+    void theMedianDecidesAndTheWorstIsReported() {
+        Map<Cell, List<Result>> results = new HashMap<>();
+        for (Cell cell : EsciDrift.cells()) {
+            results.put(cell, Stream.of(10, 5, 1, 10, 5).map(good -> result(List.of(1, 5, 10), good)).toList());
+        }
+        String summary = EsciDrift.summary(results);
+        assertTrue(summary.contains("longest good epoch: median 5, worst 1, per seed [10, 5, 1, 10, 5]"), summary);
+        assertTrue(summary.endsWith("Outcome by the rules of D16: DANGER, default epoch length none\n"), summary);
+    }
+
+    /** 100 queries, none differs up to {@code good}, and all differ after it. */
+    private static Result result(List<Integer> checkpoints, int good) {
+        List<Checkpoint> counts = checkpoints.stream().map(c -> new Checkpoint(c, c <= good ? 0 : 100, 0)).toList();
+        return new Result(counts, Collections.nCopies(100, EpochDrift.NEVER));
+    }
+
+    @Test
+    void aSummaryUsesOnlyCompleteRunsOfItsOwnVersion() {
+        List<Integer> checkpoints = List.of(1, 5, 10);
+        Result r = result(checkpoints, 5);
+        List<String> lines = ("Real products. Version abc\n" + EsciDrift.toText(r)).lines().toList();
+        assertEquals(r, EsciDrift.saved(lines, "abc", 100, checkpoints));
+        assertThrows(IllegalStateException.class, () -> EsciDrift.saved(lines, "abc-dirty", 100, checkpoints));
+        assertThrows(IllegalStateException.class, () -> EsciDrift.saved(lines, "bc", 100, checkpoints));
+        assertThrows(IllegalStateException.class, () -> EsciDrift.saved(lines, "abc", 1_000, checkpoints));
+        assertThrows(IllegalStateException.class, () -> EsciDrift.saved(lines, "abc", 100, List.of(1, 5, 20)));
+    }
+
+    /** The folder of the test is outside the repository. There git gives an error text, which is not a version. */
+    @Test
+    void withoutGitThereIsNoVersion() {
+        assertThrows(IllegalStateException.class, () -> SmallCatalogueDrift.version(dir));
+    }
+
+    @Test
     void newTextsComeInTheRightOrder() throws IOException {
         EsciReplayTest.writeFiles(dir);
         EsciData data = EsciData.load(dir, new TextAnalysis());
@@ -63,6 +101,8 @@ class EsciDriftTest {
         assertEquals(EsciReplayTest.ASIDE, aside.length);
         int[] same = EsciChanges.shuffled(aside, new SplittableRandom(1));
         int[] collection = EsciChanges.newCollection(data, aside, new SplittableRandom(1));
+        assertArrayEquals(same, EsciDrift.inOrder(NewTexts.SAME, data, aside, new SplittableRandom(1)));
+        assertArrayEquals(collection, EsciDrift.inOrder(NewTexts.NEW_COLLECTION, data, aside, new SplittableRandom(1)));
         for (int[] rows : List.of(same, collection)) {
             assertArrayEquals(aside, Arrays.stream(rows).sorted().toArray(), "every product once");
         }

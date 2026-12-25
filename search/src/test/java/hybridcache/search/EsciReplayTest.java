@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hybridcache.core.Filter;
+import hybridcache.core.ListKind;
 import hybridcache.core.Product;
 import hybridcache.core.Query;
+import hybridcache.core.Scoring;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -14,6 +16,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalDouble;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
@@ -29,6 +32,24 @@ class EsciReplayTest {
 
     @TempDir
     Path dir;
+
+    /** Without this test, a replay that compares nothing would look like a perfect one. */
+    @Test
+    void aWrongAnswerIsReported() throws IOException {
+        writeFiles(dir);
+        EsciData data = EsciData.load(dir, new TextAnalysis());
+        var settings = new EsciReplay.Settings(PRODUCTS, PRODUCTS, 1_000, 200, 1_000, 25, 402);
+        assertEquals(List.of(), EsciReplay.run(data, settings, new ByteBuffersDirectory()).differences());
+        Scoring blind = (kind, query, product) -> OptionalDouble.empty(); // the cache believes that no product matches
+        List<String> differences = EsciReplay.run(data, settings, new ByteBuffersDirectory(), checked -> blind).differences();
+        assertTrue(differences.size() > 10, differences.size() + " differences");
+        assertTrue(differences.getFirst().startsWith("read "), differences.getFirst());
+    }
+
+    @Test
+    void theProductsSetAsideAreNotInTheCatalogue() {
+        assertThrows(IllegalArgumentException.class, () -> new EsciReplay.Settings(450, 300, 1, 0, 100, 25, 402));
+    }
 
     static void writeFiles(Path dir) throws IOException {
         Random random = new Random(5);
@@ -146,6 +167,11 @@ class EsciReplayTest {
     @Test
     void anInexactSumIsNoticed() {
         EsciReplay.requireExact(new float[] {1.5f, 0.1f, 7.25f}, "ok");
+        EsciReplay.requireExact(new float[] {0f, 0x1p-52f, 0.5f}, "just fits");
+        EsciReplay.requireExact(new float[0], "no word");
+        for (float[] words : new float[][] {{1f, 0x1p-53f, 0x1p-53f}, {0x1p-53f, 0x1p-53f, 1f}}) {
+            assertThrows(IllegalStateException.class, () -> EsciReplay.requireExact(words, "exact in one order only"));
+        }
         assertThrows(IllegalStateException.class, () -> EsciReplay.requireExact(new float[] {1e30f, 1f}, "lost digits"));
     }
 
@@ -160,8 +186,8 @@ class EsciReplayTest {
             Product same = new ShopProduct(1, "w1 w2", new float[] {1, 0}, 1, 0).analyzed(analysis);
             Product longer = new Product(1, Map.of("w1", 1, "w2", 9), new float[] {1, 0}, 1, 0);
             double score = catalog.search(query, hybridcache.core.ListKind.TEXT, 5).getFirst().score();
-            checked.requireSame(query, same, score);
-            assertThrows(IllegalStateException.class, () -> checked.requireSame(query, longer, score));
+            checked.requireSame(ListKind.TEXT, query, same, score);
+            assertThrows(IllegalStateException.class, () -> checked.requireSame(ListKind.TEXT, query, longer, score));
         }
     }
 }

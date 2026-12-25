@@ -588,3 +588,12 @@ Real products and queries; simulated prices, filters and changes. 1,000 queries 
 - **The claim is narrowed.** The savings of small entries only are claimed for large catalogues (100,000 products), not for 10,000 products.
 - **Default epoch length for 100,000 products: 10,000 changes.** This applies the rule "the smallest of these values" to the four cells with 100,000 products. The rules above give no default when the outcome is DANGER, so this is a decision of the student and not an outcome of the rules. 10,000 is also the longest epoch that was measured. Longer epochs are not covered.
 - With 10,000 products and epochs of 200 changes (BALANCED) and 500 changes (PRICE_HEAVY), small entries only win 3 of 8 cells in the worst case of `simulator/needed_epoch_length.py`. With 100,000 products and 10,000 changes they win 7 of 8.
+
+### Changes after the attack at the end of M3 (2026-12-25)
+A separate agent got the code and the claim, but not our documents, and tried to break the claim. It succeeded twice. docs/CORRECTNESS.md, "M3, step 7", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or decision B.
+
+- **A query must have a text score that does not depend on the order of adding its words.** The sum of the BM25 weights of its words must be below 2^53 times the smallest unit of these weights (`LuceneScoring.requireExactSums`). Otherwise the search refuses the query with a clear error. Reason: Lucene and the cache add the words in another order. The rule can refuse only queries that mix words of nearly every product with many rare words. With 100,000 products, a word that every product has allows about 180 rare words next to it. The longest ESCI query has 25 words.
+- **If scoring fails during a change, the cache deletes every entry,** counts the change as applied, and passes the error on. Before, it kept every entry and the change could be repeated. That was wrong if another change came in between.
+- **Every vector in a catalogue has the same length,** also the vector of a query. A query vector with NaN or with a too large length is refused, even if no product matches.
+- Change numbers start at 1, a search needs a limit of at least 1, and the budget of a cache cannot be negative.
+- A summary of decision B uses only complete runs of its own version. Outside a Git repository the programs stop, because there is no version to write down.

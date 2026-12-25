@@ -47,7 +47,6 @@ import org.apache.lucene.search.TermStatistics;
 import org.apache.lucene.search.TopFieldCollectorManager;
 import org.apache.lucene.search.Weight;
 import org.apache.lucene.search.similarities.BM25Similarity;
-import org.apache.lucene.search.similarities.Similarity;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.util.Bits;
 import org.apache.lucene.util.BytesRef;
@@ -57,7 +56,7 @@ import org.apache.lucene.util.BytesRef;
  * overlap (M4 changes that).
  */
 public final class LuceneCatalog implements SearchBackend, AutoCloseable {
-    static final Similarity BM25 = new BM25Similarity(1.2f, 0.75f);
+    static final BM25Similarity BM25 = new BM25Similarity(1.2f, 0.75f);
 
     private static final String KEY = "key";
     private static final String ID = "id";
@@ -83,6 +82,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     private long epoch = 0;
     private long changesInEpoch = 0;
     private long seq = 0;
+    /** Length of every vector in the index. 0: no product yet. */
+    private int dimensions = 0;
 
     /** A new statistics epoch starts only when {@link #startEpoch} is called. */
     public LuceneCatalog(Directory directory, TextAnalysis analysis) {
@@ -109,8 +110,14 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
 
     /** Inserts a product or replaces its old version. A change that was applied before has no effect. */
     public void upsert(long changeSeq, ShopProduct product) {
-        if (changeSeq <= seq) {
+        if (!isNew(changeSeq)) {
             return;
+        }
+        if (dimensions == 0) {
+            dimensions = product.vector().length;
+        } else if (product.vector().length != dimensions) {
+            throw new IllegalArgumentException("product " + product.id() + " has a vector of length " + product.vector().length
+                    + ", the others have " + dimensions);
         }
         Document doc = new Document();
         doc.add(new StringField(KEY, Long.toString(product.id()), Field.Store.NO));
@@ -128,7 +135,7 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     }
 
     public void delete(long changeSeq, long productId) {
-        if (changeSeq <= seq) {
+        if (!isNew(changeSeq)) {
             return;
         }
         try {
@@ -137,6 +144,13 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
             throw new UncheckedIOException(e);
         }
         applied(changeSeq);
+    }
+
+    private boolean isNew(long changeSeq) {
+        if (changeSeq < 1) {
+            throw new IllegalArgumentException("change numbers start at 1: " + changeSeq);
+        }
+        return changeSeq > seq;
     }
 
     private void applied(long changeSeq) {
@@ -183,8 +197,13 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         return seq;
     }
 
+    /** Refuses input that has no exact answer, also if no product matches: the cache would keep such a query. */
     @Override
     public List<ScoredId> search(Query query, ListKind kind, int limit) {
+        if (limit < 1) {
+            throw new IllegalArgumentException("limit must be >= 1: " + limit);
+        }
+        requireUsable(query);
         if (statistics == null) {
             throw new IllegalStateException("no statistics epoch started");
         }
@@ -198,8 +217,24 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         }
     }
 
+    private void requireUsable(Query query) {
+        float[] vector = query.vector();
+        if (dimensions != 0 && vector.length != dimensions) {
+            throw new IllegalArgumentException("query " + query.key() + " has a vector of length " + vector.length
+                    + ", the products have " + dimensions);
+        }
+        double squares = 0;
+        for (float x : vector) {
+            squares += (double) x * x;
+        }
+        if (!(squares <= Float.MAX_VALUE)) { // written so that NaN fails too; every dot product then stays finite
+            throw new IllegalArgumentException("the vector of query " + query.key() + " has the squared length " + squares);
+        }
+    }
+
     /** The text list of the products in the reader, scored with the given statistics. */
     static List<ScoredId> textSearch(IndexReader reader, Query query, int limit, FrozenStatistics statistics) throws IOException {
+        LuceneScoring.requireExactSums(query, statistics);
         IndexSearcher searcher = new FrozenSearcher(reader, statistics);
         // MUST: at least one word has to match. The filter decides which products count, but adds nothing to the score.
         var matching = new BooleanQuery.Builder().add(textQuery(query), BooleanClause.Occur.MUST)

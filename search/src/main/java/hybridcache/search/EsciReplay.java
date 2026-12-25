@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.SplittableRandom;
+import java.util.function.UnaryOperator;
 import org.apache.lucene.store.ByteBuffersDirectory;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
@@ -49,6 +50,11 @@ final class EsciReplay {
      * @param cachedEntries room in the cache, so that entries are evicted too
      */
     record Settings(int products, int asideFrom, int reads, int changes, int changesPerEpoch, int cachedEntries, long seed) {
+        Settings {
+            if (products > asideFrom) {
+                throw new IllegalArgumentException("the products set aside must not be in the catalogue: " + products + " > " + asideFrom);
+            }
+        }
     }
 
     record Start(List<ShopProduct> products, int[] rows, List<Query> queries, long[] ids) {
@@ -156,6 +162,11 @@ final class EsciReplay {
     }
 
     static Result run(EsciData data, Settings s, Directory index) throws IOException {
+        return run(data, s, index, UnaryOperator.identity());
+    }
+
+    /** @param forCache changes the scoring that the cache gets. Tests use it to show that the replay notices wrong answers. */
+    static Result run(EsciData data, Settings s, Directory index, UnaryOperator<Scoring> forCache) throws IOException {
         TextAnalysis analysis = new TextAnalysis();
         Start start = start(data, s);
         SplittableRandom random = new SplittableRandom(s.seed() + 1_000_000);
@@ -172,7 +183,7 @@ final class EsciReplay {
             CheckedScoring scoring = new CheckedScoring(catalog);
             Map<SmallEntryCache.Removal, Long> removed = new HashMap<>();
             SmallEntryCache cache = new SmallEntryCache(new CacheConfig(TOP_K, DEPTH_L, 0, RRF_CONSTANT, RefillPolicy.LAZY), catalog,
-                    scoring, s.cachedEntries(), entry -> 1, (key, why) -> removed.merge(why, 1L, Long::sum));
+                    forCache.apply(scoring), s.cachedEntries(), entry -> 1, (key, why) -> removed.merge(why, 1L, Long::sum));
             List<String> differences = new ArrayList<>();
             int changed = 0;
             for (int read = 0; read < s.reads(); read++) {
@@ -196,9 +207,15 @@ final class EsciReplay {
                 Query query = start.queries().get(Math.min(found >= 0 ? found : -found - 1, popularity.length - 1));
                 List<ScoredId> text = catalog.search(query, ListKind.TEXT, DEPTH_L);
                 for (ScoredId hit : text) {
-                    scoring.requireSame(query, changes.live(hit.productId()).analyzed(analysis), hit.score());
+                    scoring.requireSame(ListKind.TEXT, query, changes.live(hit.productId()).analyzed(analysis), hit.score());
                 }
-                List<Long> fresh = Rrf.fuse(ids(text), ids(catalog.search(query, ListKind.VECTOR, DEPTH_L)), DEPTH_L, TOP_K, RRF_CONSTANT);
+                List<ScoredId> vector = catalog.search(query, ListKind.VECTOR, DEPTH_L);
+                for (ScoredId hit : vector) {
+                    ShopProduct p = changes.live(hit.productId()); // a vector score needs no words
+                    scoring.requireSame(ListKind.VECTOR, query, new Product(p.id(), Map.of(), p.vector(), p.priceCents(), p.category()),
+                            hit.score());
+                }
+                List<Long> fresh = Rrf.fuse(ids(text), ids(vector), DEPTH_L, TOP_K, RRF_CONSTANT);
                 List<Long> answer = cache.get(query);
                 if (!answer.equals(fresh)) {
                     differences.add("read " + read + ", query " + query.key() + ": cache " + answer + ", fresh search " + fresh);
@@ -251,22 +268,26 @@ final class EsciReplay {
         }
 
         /** The score that Lucene's search returned must be the one that the cache computes, in every bit. */
-        void requireSame(Query query, Product product, double fromSearch) {
-            double own = score(ListKind.TEXT, query, product).orElse(Double.NaN);
+        void requireSame(ListKind kind, Query query, Product product, double fromSearch) {
+            double own = score(kind, query, product).orElse(Double.NaN);
             if (Double.compare(own, fromSearch) != 0) {
-                throw new IllegalStateException("product " + product.id() + ", query " + query.key() + ": " + own + " and " + fromSearch);
+                throw new IllegalStateException(kind + ", product " + product.id() + ", query " + query.key() + ": " + own + " and " + fromSearch);
             }
         }
     }
 
+    /** Exact in every order of adding: the true sum has at most 53 bits above the last bit of any word score. */
     static void requireExact(float[] words, String query) {
-        double sum = 0;
         BigDecimal exact = BigDecimal.ZERO;
+        double lastBit = Double.POSITIVE_INFINITY;
         for (float word : words) {
-            sum += word;
             exact = exact.add(new BigDecimal(word));
+            if (word > 0) {
+                int digits = Float.floatToIntBits(word) & 0x7fffff | 0x800000; // a normal number: scores are never that small
+                lastBit = Math.min(lastBit, (double) Math.ulp(word) * Integer.lowestOneBit(digits));
+            }
         }
-        if (exact.compareTo(new BigDecimal(sum)) != 0) {
+        if (lastBit < Double.POSITIVE_INFINITY && exact.compareTo(new BigDecimal(0x1p53 * lastBit)) >= 0) {
             throw new IllegalStateException("the sum of the word scores is not exact: " + Arrays.toString(words) + ", query " + query);
         }
     }
