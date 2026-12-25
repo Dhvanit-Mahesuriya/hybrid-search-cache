@@ -1,0 +1,8 @@
+# Later start of the Rank Lab on the kept database and index (after runs/m5/real-data-check.txt), same command as runs/m5/first-start.txt
+# Version 9623aaa-dirty plus the uncommitted change that turns fsync and synchronous_commit on and binds PostgreSQL to 127.0.0.1, 2026-12-25.
+# The server before was ended by a kill; PostgreSQL was stopped with pg_ctl. 100,017 products = 100,000 + 44 added - 27 deleted by the two checks.
+Later start: 100017 products in the index, 5000 queries, change 100
+first load 0.0 s, pipeline start (with the rebuild at a first start) 0.8 s, total 2.4 s
+on disk: database 434.4 MB, index 169.4 MB, in D:\Projects\Project-1\rank-lab-state
+heap in use after a GC: 75 MB of at most 1074 MB
+Rank Lab: http://127.0.0.1:8080/

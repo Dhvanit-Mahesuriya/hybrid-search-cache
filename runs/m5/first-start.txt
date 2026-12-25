@@ -1,0 +1,7 @@
+# First start of the Rank Lab on the real data: java -Xmx1g ... hybridcache.server.Main --data ../data --state ../rank-lab-state
+# Version 9623aaa, 2026-12-25, this Windows notebook. The state folder is on D:, outside Git.
+First start: 100000 products in the index, 5000 queries, change 0
+first load 2.6 s, pipeline start (with the rebuild at a first start) 6.9 s, total 27.1 s
+on disk: database 433.7 MB, index 295.9 MB, in D:\Projects\Project-1\rank-lab-state
+heap in use after a GC: 76 MB of at most 1074 MB
+Rank Lab: http://127.0.0.1:8080/

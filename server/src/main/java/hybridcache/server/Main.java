@@ -55,6 +55,10 @@ public final class Main {
                 .setOverrideWorkingDirectory(state.resolve("postgres").toFile())
                 .setDataDirectory(state.resolve("database"))
                 .setCleanDataDirectory(false)
+                // embedded-postgres starts the server for tests, with fsync off. This database is kept, so it must sync.
+                .setServerConfig("fsync", "on")
+                .setServerConfig("synchronous_commit", "on")
+                .setServerConfig("listen_addresses", "127.0.0.1")
                 .start();
         DataSource database = postgres.getPostgresDatabase();
         Directory index = FSDirectory.open(state.resolve("index"));

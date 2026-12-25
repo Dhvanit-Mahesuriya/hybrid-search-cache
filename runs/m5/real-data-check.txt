@@ -1,0 +1,9 @@
+# python server/check_real_data.py --seed 6, against the server of runs/m5/first-start.txt, version 9623aaa, 2026-12-25.
+# A run with seed 5 came first on the same database (50 changes, 0 differences); its output was not saved to a file.
+Real ESCI products and queries; prices, filters and changes are simulated. Through the HTTP API of the Rank Lab.
+seed 6: 200 searches compared with a fresh search, differences: 0; 0 searches refused with 400
+answered from the cache: 70 of 200
+changes through the API: 50 ({'update': 20, 'delete': 14, 'add': 16}); cached answers they deleted: 36
+metrics before: hits 252, misses 148, change 50; after: hits 522, misses 278, change 100, lag 0, epoch 1, cache emptied because scoring failed 0, server errors 0
+time of /api/search seen by this client (not a speed claim): median 27.9 ms, slowest 119.6 ms
+exit code 0
