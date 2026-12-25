@@ -190,17 +190,17 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         }
         try {
             return switch (kind) {
-                case TEXT -> textSearch(query, limit, statistics);
-                case VECTOR -> vectorSearch(query, limit);
+                case TEXT -> textSearch(currentReader(), query, limit, statistics);
+                case VECTOR -> vectorSearch(currentReader(), query, limit);
             };
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
-    /** The text list of the current products, scored with the given statistics. */
-    List<ScoredId> textSearch(Query query, int limit, FrozenStatistics statistics) throws IOException {
-        IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
+    /** The text list of the products in the reader, scored with the given statistics. */
+    static List<ScoredId> textSearch(IndexReader reader, Query query, int limit, FrozenStatistics statistics) throws IOException {
+        IndexSearcher searcher = new FrozenSearcher(reader, statistics);
         // MUST: at least one word has to match. The filter decides which products count, but adds nothing to the score.
         var matching = new BooleanQuery.Builder().add(textQuery(query), BooleanClause.Occur.MUST)
                 .add(filterQuery(query.filter()), BooleanClause.Occur.FILTER).build();
@@ -216,9 +216,9 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     }
 
     /** Scores every live product that passes the filter: O(N * (dimensions + log limit)). */
-    private List<ScoredId> vectorSearch(Query query, int limit) throws IOException {
+    static List<ScoredId> vectorSearch(IndexReader reader, Query query, int limit) throws IOException {
         PriorityQueue<ScoredId> best = new PriorityQueue<>(ScoredId.RANK_ORDER.reversed());
-        IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);
+        IndexSearcher searcher = new IndexSearcher(reader); // uses no statistics
         Weight filter = searcher.createWeight(searcher.rewrite(filterQuery(query.filter())), ScoreMode.COMPLETE_NO_SCORES, 1);
         for (LeafReaderContext leaf : searcher.getIndexReader().leaves()) {
             Scorer passing = filter.scorer(leaf);

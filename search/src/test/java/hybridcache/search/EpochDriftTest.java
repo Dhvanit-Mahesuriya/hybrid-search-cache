@@ -57,6 +57,17 @@ class EpochDriftTest {
         assertTrue(differing > 100, "too few differences to mean anything: " + differing);
     }
 
+    /** With gaps between the checkpoints, the numbers at each checkpoint stay the same. */
+    @Test
+    void fewerCheckpointsGiveTheSameNumbersThere() throws IOException {
+        List<Integer> few = List.of(5, 20, 60);
+        Result all = EpochDrift.measure(new ByteBuffersDirectory(), analysis, catalogue, queries,
+                new SmallChanges(analysis, catalogue, Mix.BALANCED, NewTexts.SAME, 901), IntStream.rangeClosed(1, 60).boxed().toList());
+        Result some = EpochDrift.measure(new ByteBuffersDirectory(), analysis, catalogue, queries,
+                new SmallChanges(analysis, catalogue, Mix.BALANCED, NewTexts.SAME, 901), few);
+        assertEquals(few.stream().map(n -> all.checkpoints().get(n - 1)).toList(), some.checkpoints());
+    }
+
     private Result slowly(SmallChanges changes, List<Integer> checkpoints) {
         List<Checkpoint> result = new ArrayList<>();
         Map<Integer, Integer> first = new TreeMap<>();

@@ -11,6 +11,8 @@ import hybridcache.core.Rrf;
 import hybridcache.core.ScoredId;
 import hybridcache.core.Scoring;
 import hybridcache.core.SmallEntryCache;
+import hybridcache.search.EpochDrift.ShopChange;
+import hybridcache.search.SmallChanges.Mix;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -105,11 +107,11 @@ final class EsciReplay {
     }
 
     /** D9: median 20.00, log-sigma 1. */
-    private static long price(SplittableRandom random) {
+    static long price(SplittableRandom random) {
         return clip(Math.exp(Math.log(2_000) + random.nextGaussian()));
     }
 
-    private static long clip(double cents) {
+    static long clip(double cents) {
         return Math.clamp(Math.round(cents), 100, 1_000_000);
     }
 
@@ -163,7 +165,7 @@ final class EsciReplay {
         }
         long time = System.nanoTime();
         try (LuceneCatalog catalog = new LuceneCatalog(index, analysis, s.changesPerEpoch())) {
-            Changes changes = new Changes(data, start, s, random.split());
+            EsciChanges changes = new EsciChanges(data, start, EsciChanges.rowsFrom(data, s.asideFrom()), Mix.BALANCED, random.split());
             long seq = fill(catalog, start);
             double indexSeconds = seconds(time);
             time = System.nanoTime();
@@ -175,8 +177,9 @@ final class EsciReplay {
             int changed = 0;
             for (int read = 0; read < s.reads(); read++) {
                 while (changed < s.changes() && (long) changed * s.reads() <= (long) read * s.changes()) { // spread evenly
-                    ShopProduct before = changes.next();
-                    ShopProduct after = changes.after;
+                    ShopChange next = changes.get();
+                    ShopProduct before = changes.before();
+                    ShopProduct after = next.after();
                     seq++;
                     Change change;
                     if (after == null) {
@@ -265,64 +268,6 @@ final class EsciReplay {
         }
         if (exact.compareTo(new BigDecimal(sum)) != 0) {
             throw new IllegalStateException("the sum of the word scores is not exact: " + Arrays.toString(words) + ", query " + query);
-        }
-    }
-
-    /** Simulated changes with the shares BALANCED of D9. New texts, vectors and brands come from products set aside. */
-    private static final class Changes {
-        private final EsciData data;
-        private final SplittableRandom random;
-        private final long[] ids;
-        private final List<Long> liveIds = new ArrayList<>();
-        private final Map<Long, long[]> live = new HashMap<>(); // ID to row and price
-        private int nextAside;
-        private ShopProduct after;
-
-        Changes(EsciData data, Start start, Settings s, SplittableRandom random) {
-            this.data = data;
-            this.random = random;
-            this.ids = start.ids();
-            this.nextAside = s.asideFrom();
-            for (int row : start.rows()) {
-                ShopProduct p = start.products().get(row);
-                liveIds.add(p.id());
-                live.put(p.id(), new long[] {row, p.priceCents()});
-            }
-        }
-
-        ShopProduct live(long id) {
-            long[] rowAndPrice = live.get(id);
-            return data.product((int) rowAndPrice[0], id, rowAndPrice[1]);
-        }
-
-        /** Returns the old version, or null for an insert. The new version is then in {@link #after}, null for a deletion. */
-        ShopProduct next() {
-            int w = random.nextInt(100);
-            if (w < 25 || liveIds.isEmpty()) {
-                int row = nextAside++;
-                liveIds.add(ids[row]);
-                live.put(ids[row], new long[] {row, price(random)});
-                after = live(ids[row]);
-                return null;
-            }
-            int place = random.nextInt(liveIds.size());
-            long id = liveIds.get(place);
-            ShopProduct before = live(id);
-            if (w < 50) {
-                liveIds.set(place, liveIds.getLast());
-                liveIds.removeLast();
-                live.remove(id);
-                after = null;
-                return before;
-            }
-            long[] rowAndPrice = live.get(id);
-            if (w < 90) {
-                rowAndPrice[1] = clip(rowAndPrice[1] * Math.exp(0.15 * random.nextGaussian()));
-            } else {
-                rowAndPrice[0] = nextAside++;
-            }
-            after = live(id);
-            return before;
         }
     }
 

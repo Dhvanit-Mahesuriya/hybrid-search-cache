@@ -96,7 +96,7 @@ final class SmallCatalogueDrift {
         }
     }
 
-    private static String changes(int firstDifference) {
+    static String changes(int firstDifference) {
         return firstDifference == EpochDrift.NEVER ? "never" : Integer.toString(firstDifference);
     }
 

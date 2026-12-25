@@ -1,16 +1,16 @@
 package hybridcache.search;
 
-import hybridcache.core.ListKind;
 import hybridcache.core.Query;
 import hybridcache.core.Rrf;
 import hybridcache.core.ScoredId;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.store.Directory;
 
 /**
@@ -76,27 +76,44 @@ final class EpochDrift {
                         catalog.upsert(++seq, change.after());
                     }
                 }
-                FrozenStatistics fresh = FrozenStatistics.count(catalog.currentReader());
+                IndexReader reader = catalog.currentReader();
+                FrozenStatistics fresh = FrozenStatistics.count(reader);
+                FrozenStatistics old = frozen;
+                // Several searches at a time, all on this one reader. Asking the catalogue for its current reader is not safe
+                // here: Lucene may open a new one and close this one, although no product changed.
+                List<Difference> differences = queries.parallelStream().map(q -> compare(reader, q, old, fresh)).toList();
                 int differing = 0;
                 int differentProducts = 0;
                 for (int q = 0; q < queries.size(); q++) {
-                    Query query = queries.get(q);
-                    // The vector list uses no statistics, so one search serves both answers.
-                    List<Long> vector = ids(catalog.search(query, ListKind.VECTOR, DEPTH_L));
-                    List<Long> withFrozen = top(catalog.textSearch(query, DEPTH_L, frozen), vector);
-                    List<Long> withFresh = top(catalog.textSearch(query, DEPTH_L, fresh), vector);
-                    if (!withFrozen.equals(withFresh)) {
+                    if (differences.get(q) != Difference.NONE) {
                         differing++;
                         firstDifference.set(q, Math.min(firstDifference.get(q), checkpoint));
-                        if (!Set.copyOf(withFrozen).equals(new HashSet<>(withFresh))) {
-                            differentProducts++;
-                        }
+                    }
+                    if (differences.get(q) == Difference.PRODUCTS) {
+                        differentProducts++;
                     }
                 }
                 result.add(new Checkpoint(checkpoint, differing, differentProducts));
             }
         }
         return new Result(result, firstDifference);
+    }
+
+    private enum Difference { NONE, ORDER, PRODUCTS }
+
+    private static Difference compare(IndexReader reader, Query query, FrozenStatistics frozen, FrozenStatistics fresh) {
+        try {
+            // The vector list uses no statistics, so one search serves both answers.
+            List<Long> vector = ids(LuceneCatalog.vectorSearch(reader, query, DEPTH_L));
+            List<Long> withFrozen = top(LuceneCatalog.textSearch(reader, query, DEPTH_L, frozen), vector);
+            List<Long> withFresh = top(LuceneCatalog.textSearch(reader, query, DEPTH_L, fresh), vector);
+            if (withFrozen.equals(withFresh)) {
+                return Difference.NONE;
+            }
+            return Set.copyOf(withFrozen).equals(Set.copyOf(withFresh)) ? Difference.ORDER : Difference.PRODUCTS;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private static List<Long> top(List<ScoredId> text, List<Long> vector) {

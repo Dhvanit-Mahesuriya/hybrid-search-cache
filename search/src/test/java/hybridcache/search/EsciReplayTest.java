@@ -23,14 +23,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The replay of step 6 on small invented files of the same form, so no download is needed. */
 class EsciReplayTest {
-    private static final int PRODUCTS = 300;
-    private static final int ASIDE = 200;
-    private static final int QUERIES = 40;
+    static final int PRODUCTS = 300;
+    static final int ASIDE = 200;
+    static final int QUERIES = 40;
 
     @TempDir
     Path dir;
 
-    private void writeFiles() throws IOException {
+    static void writeFiles(Path dir) throws IOException {
         Random random = new Random(5);
         List<String> products = new ArrayList<>();
         for (int i = 0; i < PRODUCTS + ASIDE; i++) {
@@ -70,7 +70,7 @@ class EsciReplayTest {
 
     @Test
     void filesAreReadAsTheRulesSay() throws IOException {
-        writeFiles();
+        writeFiles(dir);
         EsciData data = EsciData.load(dir, new TextAnalysis());
         assertEquals(PRODUCTS + ASIDE, data.products());
         assertEquals(QUERIES, data.queries());
@@ -90,7 +90,7 @@ class EsciReplayTest {
 
     @Test
     void everyAnswerEqualsAFreshSearchAndEveryScoreIsExact() throws IOException {
-        writeFiles();
+        writeFiles(dir);
         EsciData data = EsciData.load(dir, new TextAnalysis());
         EsciReplay.Settings settings = new EsciReplay.Settings(PRODUCTS, PRODUCTS, 4_000, 400, 100, 25, 402);
         EsciReplay.Result r = EsciReplay.run(data, settings, new ByteBuffersDirectory());
@@ -108,7 +108,7 @@ class EsciReplayTest {
     /** The facts are counted here in another way: product by product, without the index. */
     @Test
     void factsAreCountedCorrectly() throws IOException {
-        writeFiles();
+        writeFiles(dir);
         TextAnalysis analysis = new TextAnalysis();
         EsciData data = EsciData.load(dir, analysis);
         EsciReplay.Settings settings = new EsciReplay.Settings(PRODUCTS, PRODUCTS, 1, 0, 100, 25, 402);

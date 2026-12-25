@@ -188,6 +188,6 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - The longest query has 25 different words. The largest number of words that one product shared with a query, so the longest sum, was 12.
 - 7 of 7 planted bugs in the replay are caught (`runs/m3/step6-mutations.txt`).
 
-**Limits:** one seed for each size. The fresh search and the cache share Lucene's scoring; the independent checks are in steps 2 to 4. The savings were not measured here.
+**Limits:** one seed for each size. The fresh search and the cache share Lucene's scoring; the independent checks are in steps 2 to 4. The savings were not measured here: with 1 change for every 10 reads, 10 times the highest rate in D14, the number of answers from the cache says nothing about savings.
 
 **Not shown yet:** changes and new epochs while a search is running (M4).

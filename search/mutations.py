@@ -24,8 +24,8 @@ MUTATIONS = [
         float average = (float) (c.sumTotalTermFreq() / (double) c.docCount());
         return idf - idf / (1f + count * (1f / (1.2f * (0.25f + 0.75f * storedLength / average))));""")]),
     ("step 2: search uses live statistics, not the frozen ones", "LuceneCatalog.java",
-     [("IndexSearcher searcher = new FrozenSearcher(currentReader(), statistics);\n        // MUST",
-       "IndexSearcher searcher = new IndexSearcher(currentReader());\n        searcher.setSimilarity(BM25);\n        // MUST")]),
+     [("IndexSearcher searcher = new FrozenSearcher(reader, statistics);\n        // MUST",
+       "IndexSearcher searcher = new IndexSearcher(reader);\n        searcher.setSimilarity(BM25);\n        // MUST")]),
     ("step 2: search freezes only the word counts, not the number of products", "LuceneCatalog.java",
      [("        public CollectionStatistics collectionStatistics(String field) {\n            return statistics.collection();",
        "        public CollectionStatistics collectionStatistics(String field) throws IOException {\n"
@@ -135,8 +135,8 @@ MUTATIONS = [
     ("step 5: the epoch number is not stored in the entry", CORE + "SmallEntry.java",
      [("return new SmallEntry(epoch, query,", "return new SmallEntry(0, query,")]),
     ("step 5: search counts the statistics again every time", "LuceneCatalog.java",
-     [("new FrozenSearcher(currentReader(), statistics);\n        // MUST",
-       "new FrozenSearcher(currentReader(), FrozenStatistics.count(currentReader()));\n        // MUST")]),
+     [("new FrozenSearcher(reader, statistics);\n        // MUST",
+       "new FrozenSearcher(reader, FrozenStatistics.count(reader));\n        // MUST")]),
     ("step 5: search and cache count the statistics again during an epoch", "LuceneCatalog.java",
      [("        seq = changeSeq;\n", "        seq = changeSeq;\n        if (epoch > 0 && seq % 20 == 0) {\n"
        "            startEpoch();\n            epoch--;\n        }\n")]),
@@ -156,10 +156,10 @@ MUTATIONS = [
     ("step 5: a change scores the entries of older epochs", CORE + "SmallEntries.java",
      [("if (entry.epoch() == epoch && entry.affectedBy(before, after, scoring)) {", "if (entry.affectedBy(before, after, scoring)) {")]),
     ("decision B: both answers use the frozen statistics", "EpochDrift.java",
-     [("top(catalog.textSearch(query, DEPTH_L, fresh), vector)", "top(catalog.textSearch(query, DEPTH_L, frozen), vector)")]),
+     [("DEPTH_L, fresh), vector)", "DEPTH_L, frozen), vector)")]),
     ("decision B: the frozen statistics follow the changes", "EpochDrift.java",
-     [("FrozenStatistics fresh = FrozenStatistics.count(catalog.currentReader());",
-       "FrozenStatistics fresh = FrozenStatistics.count(catalog.currentReader());\n                if (applied == 30) {\n"
+     [("FrozenStatistics fresh = FrozenStatistics.count(reader);",
+       "FrozenStatistics fresh = FrozenStatistics.count(reader);\n                if (applied == 30) {\n"
        "                    frozen = fresh;\n                }")]),
     ("decision B: the first difference is overwritten by later ones", "EpochDrift.java",
      [("Math.min(firstDifference.get(q), checkpoint)", "checkpoint")]),
@@ -179,6 +179,14 @@ MUTATIONS = [
     ("step 6: another score from search is not noticed", "EsciReplay.java",
      [("Double.compare(own, fromSearch) != 0", "Double.isNaN(own)")]),
     ("step 6: lists with exactly 100 matches count as short", "EsciReplay.java", [("text < DEPTH_L ? 1 : 0", "text <= DEPTH_L ? 1 : 0")]),
+    ("decision B, ESCI: an epoch of exactly 1,000 changes is not enough", "EsciDrift.java", [("same < NEEDED", "same <= NEEDED")]),
+    ("decision B, ESCI: danger for new collections is not reported", "EsciDrift.java", [("return all < NEEDED ?", "return all < 0 ?")]),
+    ("decision B, ESCI: a new collection starts with the farthest product", "EsciChanges.java",
+     [("comparing(similarity::get).reversed()", "comparing(similarity::get)")]),
+    ("decision B, ESCI: a text change keeps the old text", "EsciChanges.java", [("rowAndPrice[0] = nextRow();", "nextRow();")]),
+    ("decision B, ESCI: the change mix is always BALANCED", "EsciChanges.java", [("this.mix = mix;", "this.mix = Mix.BALANCED;")]),
+    ("decision B, ESCI: every seed makes the same changes and prices", "EsciDrift.java",
+     [("0, 0, 1, 1, seed)", "0, 0, 1, 1, 7)"), ("new SplittableRandom(seed + 2_000_000)", "new SplittableRandom(2_000_000)")]),
 ]
 
 if __name__ == "__main__":

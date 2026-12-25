@@ -481,7 +481,8 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - 50% of the queries get a brand filter, 30% a price range. The brand is that of the query's first judged product that has one. If the catalogue has no product of this brand at the start, or if no judged product has a brand, the query gets no brand filter. So fewer than 50% have one.
 - Only half of the queries fit in the cache, so entries are also evicted.
 - Every answer is compared with a fresh Lucene search. Every text score that search returns must equal the score of the cache in every bit. For every text score, the sum of the word scores must be exact. One difference is a failure.
-- **This is a test of correctness, not of savings.** The change rate is 10 times that of the highest rate in M2, so that many entries are deleted.
+- **This is a test of correctness, not of savings.** The replay has 1 change for every 10 reads. That is 10 times the highest rate in D14. **Its hit rates are not savings and must not be presented as savings anywhere.**
+- The search index was kept in memory in M3, because opening many small files is slow on Windows. **Any speed number in M6 must say whether the index was in memory or on disk.**
 
 **Result of the replay (2026-12-25, version `c08456a`, runs/m3/replay):** 0 differences in 50,000 answers with 10,000 products and in 30,000 answers with 100,000 products. Details: docs/CORRECTNESS.md, step 6.
 
@@ -532,6 +533,11 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - 5,000 further ESCI products are set aside for new texts. An insert takes the next one. A text change gives a product the text, vector and brand of the next one; ID and price stay. NEW COLLECTION: they are used in the order of their distance to one of them, chosen by the seed, nearest first.
 - Real are products, queries and vectors. Simulated are prices, filters and all changes.
 - Seeds 311 to 315. The expected time is reported before the run. If it is more than 1 hour, the student decides first.
+- Details fixed before the run (approved run, 2026-12-25):
+  - The catalogue at the start is the first 10,000 or 100,000 products of the replay. The seed gives the prices, the filters, the order of the IDs, the 1,000 queries and the changes.
+  - Filters are drawn as in the replay. So fewer than 50% of the queries have a brand filter.
+  - NEW COLLECTION starts with one of the 5,000 products set aside. The others follow by their vectors, the most similar one first.
+  - The three outcomes below are computed by the program (`EsciDrift.decide`), which was committed before the run.
 
 **How long an epoch must be for the cache.** This is arithmetic on the saved D14 report (`simulator/needed_epoch_length.py`), done before the measurement:
 - It assumes the worst: after each new epoch, all 5,000 queries are searched again, and only small entries only pays for epochs.
