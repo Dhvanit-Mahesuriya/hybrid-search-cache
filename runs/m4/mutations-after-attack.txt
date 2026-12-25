@@ -1,0 +1,29 @@
+# Planted bugs of M4, all 19, on the code after the attack fixes (448b038), in two copies (shard 0/2 and 1/2)
+# 14 from part 7 and 5 added in part 8 for the attack fixes.
+
+## shard 0/2
+caught: M4: a database sequence numbers the changes, not the counter row
+caught: M4: the new version is stored as the old one
+caught: M4: the index commit stores the number before the last change
+caught: M4: a change delivered twice is applied again
+caught: M4: a miss stores its answer without the read lock
+caught: M4: the relay stops after a scoring failure
+caught: M4 attack: the relay stops on a database error
+caught: M4 attack: a query of another length is not refused
+caught: M4: a scoring failure is not counted
+caught: M4: a restart serves searches before applying the outbox
+
+10 of 10 planted bugs caught
+
+## shard 1/2
+caught: M4: the old version is read before the counter row is locked
+caught: M4: the snapshot for a rebuild is not one transaction
+caught: M4: the relay skips a gap
+caught: M4: the reader is refreshed outside the write lock
+caught: M4: no new epoch after a restart
+caught: M4 attack: an Error from scoring stops the relay
+caught: M4 attack: the start does not check the vector length
+caught: M4 attack: an index ahead of the database is accepted
+caught: M4: the cache is not told about a change
+
+9 of 9 planted bugs caught

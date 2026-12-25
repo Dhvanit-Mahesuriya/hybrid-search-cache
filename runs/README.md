@@ -22,6 +22,9 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m3/step6-data.txt`](m3/step6-data.txt), [`m3/step6-tests.txt`](m3/step6-tests.txt), [`m3/step6-mutations.txt`](m3/step6-mutations.txt) | M3, step 6: files and hashes, vectors, tests, planted bugs |
 | [`m3/drift-esci`](m3/drift-esci), [`m3/drift-esci-mutations.txt`](m3/drift-esci-mutations.txt) | M3, decision B on real ESCI products (simulated changes): 40 runs and the summary. This decides: DANGER |
 | [`m3/step7`](m3/step7), [`m3/step7-tests.txt`](m3/step7-tests.txt), [`m3/step7-mutations.txt`](m3/step7-mutations.txt) | M3, step 7: after the attack and the fixes. Both replays again, a comparison with decision B, all tests, all 84 planted bugs |
+| [`m4/crash-6-seeds.txt`](m4/crash-6-seeds.txt) | M4: crashes forced at 14 fixed points, 6 seeds, each followed by a restart and the checks |
+| [`m4/kills-and-readers.txt`](m4/kills-and-readers.txt) | M4: three real process kills, and readers that compare the cache with a fresh search while changes come in |
+| [`m4/mutations-first-run.txt`](m4/mutations-first-run.txt), [`m4/mutations-second-run.txt`](m4/mutations-second-run.txt), [`m4/all-tests.txt`](m4/all-tests.txt) | M4: the 14 planted bugs (11 caught in the first run, the other 3 after two added tests and one replaced bug), and all tests |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

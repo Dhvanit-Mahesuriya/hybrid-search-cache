@@ -108,6 +108,22 @@ The rules were written before the run and gave the outcome "danger" because of t
 
 The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections D14 and "Result of D14".
 
+## Changes from a database
+
+Products live in PostgreSQL. Every change writes the product and an outbox row with the old and the new version in one transaction. One relay applies the outbox to the Lucene index and the cache in order, exactly once, also after a crash. The number of the last applied change is stored in the index's own commit. After a restart the cache starts empty.
+
+**Limit: searches and changes take turns.** One read-write lock keeps every change out while a search runs, and every search out while a change is applied. It prevents this race:
+
+1. A search misses the cache and searches the index before change 42.
+2. Change 42 reaches the index and the cache. The cache has no entry for the query yet, so it deletes nothing.
+3. The search stores its answer, which is from before change 42. The cache now returns an old answer, maybe for a long time.
+
+With the lock, change 42 waits until the answer is stored, and is then checked against it. The price is waiting on both sides. A protocol that lets changes run during searches is not built.
+
+**Limit: every change must go through `ProductStore`.** A change written directly with SQL skips the outbox, and the cache would never see it.
+
+The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D17.
+
 ## How the results are checked
 
 | Check | Result |
@@ -115,9 +131,10 @@ The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections
 | Every measured answer is compared with a fresh search | 67.2 million answers of caches that must be exact, 0 wrong ([output](runs/m2/check-seed1.txt)) |
 | A second simulation, written from the rules and not from the program | All counts match |
 | The cache on Lucene with real products and queries (ESCI) and simulated changes, compared with a fresh search | 80,000 answers, 0 different ([output](runs/m3/step7)) |
-| Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py)) | The tests catch 130 of 130 |
+| Crashes forced at 14 points in the database writes, the relay and the restart, and 3 real process kills | After every restart the index equals the database, and 27,216 cached answers equal fresh searches ([crashes](runs/m4/crash-6-seeds.txt), [kills](runs/m4/kills-and-readers.txt)) |
+| Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py)) | The tests catch 144 of 144 |
 | A separate reviewer tried to break the cache | Found 2 ways to get a wrong answer. Both are fixed ([details](docs/CORRECTNESS.md#m3-step-7-an-attack-on-the-claim)) |
-| Automated tests | 238, on every push |
+| Automated tests | 268, on every push |
 
 ## Quick start
 
@@ -149,6 +166,7 @@ java -Xmx1200m -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Mai
 |---|---|
 | [`core/`](core) | Both caches in plain Java, without libraries: small entries only (the chosen design) and repair. Exact RRF |
 | [`search/`](search) | Real search with Lucene: exact text and vector lists with filters, statistics epochs, and the measurements on real data |
+| [`pipeline/`](pipeline) | PostgreSQL with an outbox, the relay to the index and the cache, and the crash tests |
 | [`simulator/`](simulator) | The simulated shop and its searches, every cache that is compared, and the decision programs |
 | [`docs/`](docs) | Rules and decisions, correctness, related work, and the pictures of this page |
 | [`runs/`](runs) | Saved results of the simulator and of the tests |

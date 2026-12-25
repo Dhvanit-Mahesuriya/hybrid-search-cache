@@ -597,3 +597,62 @@ A separate agent got the code and the claim, but not our documents, and tried to
 - **Every vector in a catalogue has the same length,** also the vector of a query. A query vector with NaN or with a too large length is refused, even if no product matches.
 - Change numbers start at 1, a search needs a limit of at least 1, and the budget of a cache cannot be negative.
 - A summary of decision B uses only complete runs of its own version. Outside a Git repository the programs stop, because there is no version to write down.
+
+## D17. Database and change pipeline (M4) — plan approved 2026-12-25
+The student approved the plan of M4 (`../M4_PLAN.md`, not in this repository) with three additions, which are included here. Module `pipeline`. The results are in docs/CORRECTNESS.md, "M4", and in runs/m4.
+
+**Database**
+- **PostgreSQL 18.7 started by the tests, without an install or Docker:** `io.zonky.test:embedded-postgres` 2.2.3 with zonky's binaries for this system. The brief names Testcontainers, which needs Docker. Not using it is the student's choice. The program code uses plain JDBC (`org.postgresql:postgresql` 42.7.15), so it works with any PostgreSQL.
+- The binaries are unpacked into `pipeline/build/postgres` (110 MB on this computer, on D:), the database files into `pipeline/build/test-tmp`.
+
+**Outbox: one transaction per change**
+- A change writes the product row and an outbox row (number, product, old version, new version, commit time) in one transaction.
+- **The number comes from a counter row, not from a PostgreSQL sequence** (brief, trap 4). A sequence hands out numbers before the commit, so number 8 can be visible before number 7, and a reader that has seen 8 skips 7. The counter row is locked until the commit, so the next writer waits. The numbers are committed in order and without gaps, and a rolled-back change also rolls back its number. The price: product writes run one at a time.
+- **The old version is exact,** because it is read while the counter row is locked. A wrong old version can leave a wrong answer in the cache (D14).
+- **Rule and limit: every product change must go through `ProductStore`.** A change written directly with SQL skips the outbox. The index and the cache would never see it, and the cache could return answers for a catalogue that no longer exists. Nothing in M4 detects such a change. The crash tests compare the index with the database only because they wrote every change through `ProductStore`.
+
+**Delivery: in order, exactly once**
+- One relay thread reads the outbox after the last applied number, in batches. It applies a row only if its number is the applied number plus 1. At a missing number it stops and reads again later; it never skips. A row with a number at or below the applied number is ignored. The counts of both cases are reported.
+- **The last applied number is stored in the Lucene commit,** as commit data (`seq`, and the vector length). Lucene writes the commit data and the index changes in one atomic step, so after a crash the index and its number belong together.
+- The index is committed after each batch, outside the lock. Changes applied after the last commit are lost in a crash. They are still in the outbox, so a restart applies them again. The database is the source of truth.
+- **Without an index commit,** at the first start or after the index folder was deleted, the index is rebuilt from the `products` table. The products and the highest number are read in one `REPEATABLE READ` transaction, so they belong to the same moment.
+- If scoring fails in the cache during a change, the cache deletes every entry (D16, changes after the attack). The relay counts this, and goes on: the change has already reached the index.
+- Outbox rows are kept.
+
+**One read-write lock: searches and changes take turns**
+- **Rule:** one fair `ReentrantReadWriteLock`. A search holds the read lock from the cache lookup until a missed answer is stored. A change holds the write lock while it reaches the index (with the refresh of the reader) and the cache, and while a new statistics epoch starts. **No change runs during a search.**
+- **The race it prevents** (brief, trap 3; D8): a miss searches the index at change 41. Change 42 reaches the index and the cache; the cache has no entry for this query yet, so it deletes nothing. Then the miss stores the answer of change 41. From then on the cache returns an answer that is too old, and maybe no later change ever deletes it. With the lock, change 42 waits until the miss has stored its answer, and is then checked against it like any other entry. A test pauses a miss at this point and shows that the change waits.
+- **Limit:** changes wait for running searches, and searches wait while a change is applied. The brief's protocol with pending entries and buffered changes would avoid this waiting. It is not built.
+- **Change from the plan:** the plan said that several searches can run at the same time. The cache is for one thread, so its lookups and misses also take a small lock of their own. In M4 one cache read runs at a time; only the fresh searches of the checks run beside it.
+- Because this small lock is held for the whole lookup, it also makes a change wait before it reaches the cache, so the stale answer of the race would still be deleted. The read lock is still needed: a planted bug that searched without it made a search use a reader that a change had just closed (`AlreadyClosedException`), and without it the two lists of one miss can come from different index states.
+- **Note for M6:** the reader is refreshed after every change. Refreshing once per batch would be faster. It is not done in M4. On this computer a refresh on disk took about 50 ms, so M4 makes no speed claim.
+- Two implementation choices made the tests faster without changing what is on disk after a commit: the product store keeps its database connections (a new one took about 80 ms on Windows), and new small index segments stay in memory until the commit (Lucene's `NRTCachingDirectory`).
+
+**Restart**
+- The index opens at its last commit, or is rebuilt from the database. The outbox rows after its number are applied before any search is served. Then a new statistics epoch starts, with an empty cache. The cache is never saved, so epoch numbers may start again at 1.
+- The default epoch length for 100,000 products stays 10,000 changes (D16).
+
+**Crash tests**
+- Mostly crashes forced at fixed points: a test hook throws at the n-th time a point is reached, the index writer loses everything after its last commit, and the database connections are closed. Then a new pipeline starts on the same database and index folder. Three real process kills of a second JVM complete the tests.
+- After every restart: the applied number equals the highest outbox number; every product in the database is in the index with the number of the change that wrote it, and the index has no other products; every answer of the cache equals a fresh search made under the same read lock.
+
+**Not in M4**
+- The HTTP API, the metrics endpoint and the demo (M5). Speed measurements and HNSW (M6).
+- Parallel changes: one relay thread, and product writes one at a time.
+- Several machines, replicas or a cluster.
+- The brief's protocol with pending entries and buffered changes.
+- A crash of PostgreSQL itself or of the disk. PostgreSQL's durability is trusted, and the Lucene commit relies on the operating system's sync.
+- Keeping the cache across a restart.
+- Deleting old outbox rows.
+- Changes that do not go through `ProductStore` (see above).
+- Kafka, Debezium, logical replication, Redis, Flyway.
+
+### Changes after the attack at the end of M4 (2026-12-25)
+A separate agent got the brief, the code and the claim of M4, but not our documents or results. It found no wrong answer, lost change or reused number in normal use, but six ways to stop the relay or the start, or to make the counts wrong. docs/CORRECTNESS.md, "M4", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or D16.
+
+- **The relay goes on after a database error.** It waits and reads again; the failed connection is closed, not kept. The number of such retries is reported. Any other error stops the relay, and the relay can then be started again.
+- **The relay counts an `Error` from scoring like any other scoring failure** and goes on, as the cache already did.
+- **The start refuses** a vector length other than the one in the index, and an index whose last change is higher than the database's. Both are checked before the store can write anything.
+- **A query with a vector of another length is refused,** also while the catalogue is empty.
+- **The number of a row is checked under the write lock,** so two callers that read the same batch apply each row once.
+- A batch and an epoch length must be at least 1.
