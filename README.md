@@ -120,6 +120,8 @@ Products live in PostgreSQL. Every change writes the product and an outbox row w
 
 With the lock, change 42 waits until the answer is stored, and is then checked against it. The price is waiting on both sides. A protocol that lets changes run during searches is not built.
 
+**Limit: cached reads also take turns.** The cache is for one thread, so every lookup and every miss also holds a small lock of its own. Only one cache read runs at a time, even when several searches hold the read lock. M6 must measure what this costs.
+
 **Limit: every change must go through `ProductStore`.** A change written directly with SQL skips the outbox, and the cache would never see it.
 
 The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D17.
