@@ -1,6 +1,7 @@
 package hybridcache.pipeline;
 
 import hybridcache.core.CacheConfig;
+import hybridcache.core.CacheStats;
 import hybridcache.core.Change;
 import hybridcache.core.ListKind;
 import hybridcache.core.Product;
@@ -325,6 +326,13 @@ public final class Pipeline implements AutoCloseable {
                     catalog.epoch(), rebuilds, maxMicrosToApply, relayRetries);
         } finally {
             lock.readLock().unlock();
+        }
+    }
+
+    /** Hits and misses of the cache. Searches made only for checks or for the demo's lists are not in them. */
+    public CacheStats cacheStats() {
+        synchronized (cacheLock) {
+            return cache.stats();
         }
     }
 
