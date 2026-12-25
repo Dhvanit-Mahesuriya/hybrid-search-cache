@@ -15,6 +15,7 @@ import hybridcache.core.SmallEntryCache;
 import hybridcache.search.LuceneCatalog;
 import hybridcache.search.ShopProduct;
 import hybridcache.search.TextAnalysis;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -75,6 +76,27 @@ public final class Pipeline implements AutoCloseable {
         }
     }
 
+    /** An answer of the cache, whether it was stored before, and the products in it, all from one index state. */
+    public record Answer(List<Long> ids, boolean fromCache, Map<Long, ShopProduct> products) {
+    }
+
+    /**
+     * For the demo (M5): the cache's answer, and the two lists of a fresh search with their fusion, all made under one
+     * read lock. So {@code fresh} must equal the cached IDs; the page shows whether it does.
+     */
+    public record Explained(Answer cached, List<ScoredId> text, List<ScoredId> vector, List<Long> fresh,
+                            Map<Long, ShopProduct> products) {
+    }
+
+    /**
+     * A change as the relay applied it, and how many cached answers it deleted. {@code cacheEmptied}: scoring failed, and
+     * the cache emptied itself (D17).
+     */
+    public record AppliedChange(long seq, long productId, String kind, long deletedFromCache, boolean cacheEmptied, long epoch) {
+    }
+
+    static final int RECENT_CHANGES = 20;
+
     private final Settings settings;
     private final ProductStore store;
     private final LuceneCatalog catalog;
@@ -95,6 +117,8 @@ public final class Pipeline implements AutoCloseable {
     private volatile long rebuilds;
     private volatile long maxMicrosToApply;
     private volatile long relayRetries;
+    private final ArrayDeque<AppliedChange> recent = new ArrayDeque<>();
+    private long deletedByThisChange; // only under cacheLock
 
     private Pipeline(DataSource database, Directory index, int dimensions, Settings settings, CrashPoints crash,
                      UnaryOperator<Scoring> forCache) {
@@ -134,7 +158,11 @@ public final class Pipeline implements AutoCloseable {
             throw e;
         }
         this.cache = new SmallEntryCache(new CacheConfig(settings.topK(), settings.depthL(), 0, settings.rrfConstant(), RefillPolicy.LAZY),
-                new PausingBackend(), forCache.apply(catalog.scoring()), settings.cachedEntries(), entry -> 1, (key, why) -> { });
+                new PausingBackend(), forCache.apply(catalog.scoring()), settings.cachedEntries(), entry -> 1, (key, why) -> {
+                    if (why == SmallEntryCache.Removal.CHANGED) {
+                        deletedByThisChange++;
+                    }
+                });
     }
 
     /**
@@ -167,6 +195,49 @@ public final class Pipeline implements AutoCloseable {
         } finally {
             lock.readLock().unlock();
         }
+    }
+
+    /** Like {@link #search}, and says whether the answer was in the cache, with the products of the answer. */
+    public Answer answer(Query query) {
+        checkLength(query);
+        lock.readLock().lock();
+        try {
+            Answer a = cached(query);
+            return new Answer(a.ids(), a.fromCache(), catalog.products(a.ids()));
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    /** See {@link Explained}. The searches for the two lists are not counted as hits or misses. */
+    public Explained explain(Query query) {
+        checkLength(query);
+        lock.readLock().lock();
+        try {
+            Answer a = cached(query);
+            List<ScoredId> text = catalog.search(query, ListKind.TEXT, settings.depthL());
+            List<ScoredId> vector = catalog.search(query, ListKind.VECTOR, settings.depthL());
+            List<Long> fresh = Rrf.fuse(ids(text), ids(vector), settings.depthL(), settings.topK(), settings.rrfConstant());
+            List<Long> all = new ArrayList<>(a.ids());
+            all.addAll(ids(text));
+            all.addAll(ids(vector));
+            return new Explained(new Answer(a.ids(), a.fromCache(), Map.of()), text, vector, fresh, catalog.products(all));
+        } finally {
+            lock.readLock().unlock();
+        }
+    }
+
+    /** Called under the read lock. A hit is a read that did not search: the cache's hit count went up. */
+    private Answer cached(Query query) {
+        synchronized (cacheLock) {
+            long hits = cache.stats().hits();
+            List<Long> ids = cache.get(query);
+            return new Answer(ids, cache.stats().hits() > hits, Map.of());
+        }
+    }
+
+    public Settings settings() {
+        return settings;
     }
 
     /** For checks: the cached answer and a fresh search, with no change in between. */
@@ -255,19 +326,29 @@ public final class Pipeline implements AutoCloseable {
         long micros = System.currentTimeMillis() * 1000 - row.committedAtMicros();
         maxMicrosToApply = Math.max(maxMicrosToApply, micros);
         crash.reached("relay: after the index change, before the cache");
+        long deleted = 0;
+        boolean emptied = false;
         if (cache != null) { // null while catching up at the start
             Product before = row.before() == null ? null : row.before().analyzed(analysis);
             try {
                 synchronized (cacheLock) {
-                    cache.apply(change, before);
+                    deletedByThisChange = 0;
+                    try {
+                        cache.apply(change, before);
+                    } finally {
+                        deleted = deletedByThisChange;
+                    }
                 }
             } catch (RuntimeException | Error e) { // the cache treats both alike
                 if (e instanceof CrashPoints.SimulatedCrash) {
                     throw e;
                 }
+                emptied = true;
                 scoringFailures++; // the cache has emptied itself; the index has the change, so go on
             }
         }
+        remember(new AppliedChange(row.seq(), row.productId(),
+                row.after() == null ? "delete" : row.before() == null ? "add" : "update", deleted, emptied, catalog.epoch()));
         crash.reached("relay: after the cache");
     }
 
@@ -333,6 +414,22 @@ public final class Pipeline implements AutoCloseable {
     public CacheStats cacheStats() {
         synchronized (cacheLock) {
             return cache.stats();
+        }
+    }
+
+    private void remember(AppliedChange change) {
+        synchronized (recent) {
+            recent.addFirst(change);
+            if (recent.size() > RECENT_CHANGES) {
+                recent.removeLast();
+            }
+        }
+    }
+
+    /** The last 20 applied changes, the newest first. */
+    public List<AppliedChange> recentChanges() {
+        synchronized (recent) {
+            return List.copyOf(recent);
         }
     }
 

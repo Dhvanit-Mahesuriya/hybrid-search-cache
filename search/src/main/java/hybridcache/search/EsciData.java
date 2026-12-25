@@ -15,13 +15,14 @@ import java.util.Set;
  * The files of search/prepare_esci.py: real products and queries, and their vectors. Products are numbered by their row.
  * The vectors stay on disk and are mapped into memory, so they need no heap.
  */
-final class EsciData {
+public final class EsciData {
     private final TextAnalysis analysis;
     private final String[] texts;
     private final int[] brands;
     private final String[] queries;
     private final int[] queryBrands;
     private final java.nio.FloatBuffer vectors;
+    private final Map<String, Integer> brandNumbers;
     private final int dimensions;
 
     private EsciData(TextAnalysis analysis, List<String> products, List<String> queries, FileChannel vectors) throws IOException {
@@ -35,6 +36,7 @@ final class EsciData {
             String brand = normalized(f[1]);
             brands[i] = brand.isEmpty() ? ShopProduct.NO_BRAND : numbers.computeIfAbsent(brand, b -> numbers.size() + 1);
         }
+        this.brandNumbers = Map.copyOf(numbers);
         this.queries = new String[queries.size()];
         this.queryBrands = new int[queries.size()];
         for (int i = 0; i < queryBrands.length; i++) {
@@ -50,7 +52,7 @@ final class EsciData {
         this.vectors = vectors.map(FileChannel.MapMode.READ_ONLY, 0, vectors.size()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer();
     }
 
-    static EsciData load(Path dir, TextAnalysis analysis) throws IOException {
+    public static EsciData load(Path dir, TextAnalysis analysis) throws IOException {
         try (FileChannel vectors = FileChannel.open(dir.resolve("vectors.f32"))) {
             return new EsciData(analysis, Files.readAllLines(dir.resolve("products.tsv")), Files.readAllLines(dir.resolve("queries.tsv")),
                     vectors);
@@ -61,16 +63,26 @@ final class EsciData {
         return brand.strip().toLowerCase(Locale.ROOT);
     }
 
-    int products() {
+    /** Brand names in lower case, with the numbers the products use as their category. */
+    public Map<String, Integer> brands() {
+        return brandNumbers;
+    }
+
+    /** A simulated price, as in the replay of M3 (D16): ESCI has no prices. */
+    public static long simulatedPrice(java.util.SplittableRandom random) {
+        return EsciReplay.price(random);
+    }
+
+    public int products() {
         return texts.length;
     }
 
-    int queries() {
+    public int queries() {
         return queries.length;
     }
 
     /** The product of a row, under any ID and price: ESCI has no prices. */
-    ShopProduct product(int row, long id, long priceCents) {
+    public ShopProduct product(int row, long id, long priceCents) {
         return new ShopProduct(id, texts[row], vector(row), priceCents, brands[row]);
     }
 
@@ -78,7 +90,7 @@ final class EsciData {
         return brands[row];
     }
 
-    String queryText(int query) {
+    public String queryText(int query) {
         return queries[query];
     }
 
@@ -91,7 +103,7 @@ final class EsciData {
         return queryBrands[query];
     }
 
-    float[] queryVector(int query) {
+    public float[] queryVector(int query) {
         return vector(texts.length + query);
     }
 

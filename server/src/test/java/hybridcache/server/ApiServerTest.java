@@ -3,34 +3,28 @@ package hybridcache.server;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import hybridcache.pipeline.Pipeline;
 import java.net.InetAddress;
 import java.util.Map;
-import org.apache.lucene.store.ByteBuffersDirectory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** The parts of the server that every endpoint shares: addresses, headers, errors. */
 class ApiServerTest {
-    private static TestDatabase database;
-    private static Pipeline pipeline;
+    private static Running running;
     private static ApiServer server;
     private static Http http;
 
     @BeforeAll
     static void start() {
-        database = TestDatabase.start();
-        pipeline = Pipeline.start(database.dataSource(), new ByteBuffersDirectory(), 4, Pipeline.Settings.defaults());
-        server = ApiServer.start(pipeline, 0);
-        http = new Http(server.port());
+        running = Running.start();
+        server = running.server;
+        http = running.http;
     }
 
     @AfterAll
     static void stop() {
-        server.close();
-        pipeline.close();
-        database.close();
+        running.close();
     }
 
     @Test

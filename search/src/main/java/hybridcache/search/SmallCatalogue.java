@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -48,6 +49,22 @@ public final class SmallCatalogue {
             queries.add(new Query(f[0] + " " + filter, analysis.queryTerms(f[0]), unit(f[4].split(" ")), filter));
         }
         return queries;
+    }
+
+    /** The texts of the hand-written queries with their vectors, each text once (the first one), for the demo server. */
+    public static Map<String, float[]> queryTexts() {
+        Map<String, float[]> out = new LinkedHashMap<>();
+        for (String[] f : rows("small-queries.tsv")) {
+            out.putIfAbsent(f[0], unit(f[4].split(" ")));
+        }
+        return out;
+    }
+
+    /** Brand names, in lower case, with the numbers that {@link #load} gives them. */
+    public static Map<String, Integer> brands() {
+        Map<String, Integer> brands = new TreeMap<>();
+        load(brands);
+        return brands;
     }
 
     private static List<String[]> rows(String file) {

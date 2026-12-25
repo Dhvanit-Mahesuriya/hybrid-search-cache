@@ -12,7 +12,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
@@ -22,6 +24,7 @@ import org.apache.lucene.document.Field;
 import org.apache.lucene.document.FieldType;
 import org.apache.lucene.document.LongField;
 import org.apache.lucene.document.NumericDocValuesField;
+import org.apache.lucene.document.StoredField;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.BinaryDocValues;
 import org.apache.lucene.index.DirectoryReader;
@@ -31,6 +34,8 @@ import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.NumericDocValues;
+import org.apache.lucene.index.ReaderUtil;
+import org.apache.lucene.index.StoredFields;
 import org.apache.lucene.index.Term;
 import org.apache.lucene.search.BooleanClause;
 import org.apache.lucene.search.BooleanQuery;
@@ -46,6 +51,7 @@ import org.apache.lucene.search.Sort;
 import org.apache.lucene.search.SortField;
 import org.apache.lucene.search.TermQuery;
 import org.apache.lucene.search.TermStatistics;
+import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.search.TopFieldCollectorManager;
 import org.apache.lucene.search.Weight;
 import org.apache.lucene.search.similarities.BM25Similarity;
@@ -68,6 +74,8 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     private static final String VECTOR = "vector";
     private static final String PRICE = "price";
     private static final String CATEGORY = "category";
+    /** The text as written, kept only to show it (M5): searches use the analysed field. */
+    private static final String STORED_TEXT = "storedText";
     /** Number of the change that wrote this version of the product. Lets a check compare the index with the database. */
     private static final String LAST_SEQ = "lastSeq";
     /** Keys of the commit data: the last change in the commit, and the length of every vector. */
@@ -222,6 +230,38 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         return result;
     }
 
+    /**
+     * The products with these IDs as the current reader has them, in the order of the IDs; an ID that is not there is left
+     * out. For showing results (M5), so they come from the same index state as the lists.
+     */
+    public Map<Long, ShopProduct> products(Collection<Long> ids) {
+        Map<Long, ShopProduct> out = new LinkedHashMap<>();
+        try {
+            DirectoryReader r = searchReader();
+            IndexSearcher searcher = new IndexSearcher(r);
+            StoredFields stored = r.storedFields();
+            for (long id : ids) {
+                TopDocs top = searcher.search(new TermQuery(key(id)), 1);
+                if (top.scoreDocs.length == 0 || out.containsKey(id)) {
+                    continue;
+                }
+                int doc = top.scoreDocs[0].doc;
+                LeafReaderContext leaf = r.leaves().get(ReaderUtil.subIndex(doc, r.leaves()));
+                BinaryDocValues vectors = leaf.reader().getBinaryDocValues(VECTOR);
+                vectors.advanceExact(doc - leaf.docBase);
+                Document d = stored.document(doc);
+                if (d.get(STORED_TEXT) == null) {
+                    throw new IllegalStateException("product " + id + " was indexed without its text; rebuild the index");
+                }
+                out.put(id, new ShopProduct(id, d.get(STORED_TEXT), floats(vectors.binaryValue()),
+                        d.getField(PRICE).numericValue().longValue(), d.getField(CATEGORY).numericValue().intValue()));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return out;
+    }
+
     /** Ends without a commit, as a crash would: everything after the last commit is lost. */
     public void closeWithoutCommit() {
         try {
@@ -262,8 +302,9 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         doc.add(new NumericDocValuesField(LAST_SEQ, lastSeq));
         doc.add(new Field(TextAnalysis.FIELD, product.text(), TEXT));
         doc.add(new BinaryDocValuesField(VECTOR, bytes(product.vector())));
-        doc.add(new LongField(PRICE, product.priceCents(), Field.Store.NO));
-        doc.add(new LongField(CATEGORY, product.category(), Field.Store.NO));
+        doc.add(new StoredField(STORED_TEXT, product.text()));
+        doc.add(new LongField(PRICE, product.priceCents(), Field.Store.YES));
+        doc.add(new LongField(CATEGORY, product.category(), Field.Store.YES));
         return doc;
     }
 

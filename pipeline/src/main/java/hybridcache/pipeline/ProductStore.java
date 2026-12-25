@@ -66,19 +66,130 @@ public final class ProductStore implements AutoCloseable {
 
     /** Inserts the product or replaces its old version. Returns the number of the change. */
     public long upsert(ShopProduct product) {
-        if (product.vector().length != dimensions) {
-            throw new IllegalArgumentException("product " + product.id() + " has a vector of length " + product.vector().length
-                    + ", the store has " + dimensions);
-        }
-        return change(product.id(), product);
+        checkLength(product);
+        return change(product.id(), before -> product);
     }
 
     /** Deletes the product. A product that does not exist still gets a change number; applying it does nothing. */
     public long delete(long productId) {
-        return change(productId, null);
+        return change(productId, before -> null);
     }
 
-    private long change(long productId, ShopProduct after) {
+    /** True if the store has no product. */
+    public boolean isEmpty() {
+        Connection c = borrow();
+        boolean reusable = false;
+        try (ResultSet r = c.createStatement().executeQuery("SELECT NOT EXISTS (SELECT 1 FROM products)")) {
+            r.next();
+            boolean empty = r.getBoolean(1);
+            reusable = true;
+            return empty;
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
+        }
+    }
+
+    /**
+     * The first load (D18): writes these products with change number 0 and without outbox rows, in one transaction. This
+     * is the one exception to the rule that every change has an outbox row (D17), and it is allowed only into an empty
+     * store at change 0. The index is then built from a snapshot, as after any start without an index.
+     */
+    public void loadInitial(List<ShopProduct> products) {
+        products.forEach(this::checkLength);
+        Connection c = borrow();
+        boolean reusable = false;
+        try {
+            c.setAutoCommit(false);
+            try {
+                // Locking the counter row makes every change wait until the load is committed or rolled back.
+                try (ResultSet r = c.createStatement().executeQuery("SELECT last_seq FROM outbox_counter FOR UPDATE")) {
+                    r.next();
+                    if (r.getLong(1) != 0) {
+                        throw new Refused("the first load needs a store at change 0, not at change " + r.getLong(1));
+                    }
+                }
+                try (ResultSet r = c.createStatement().executeQuery("SELECT count(*) FROM products")) {
+                    r.next();
+                    if (r.getLong(1) != 0) {
+                        throw new Refused("the first load needs an empty store; it has " + r.getLong(1) + " products");
+                    }
+                }
+                try (PreparedStatement s = c.prepareStatement("INSERT INTO products (id, " + COLUMNS + ", last_seq) VALUES (?, ?, ?, ?, ?, 0)")) {
+                    int n = 0;
+                    for (ShopProduct p : products) {
+                        s.setLong(1, p.id());
+                        setVersion(s, 2, p);
+                        s.addBatch();
+                        if (++n % 1000 == 0) {
+                            s.executeBatch();
+                        }
+                    }
+                    s.executeBatch();
+                }
+                c.commit();
+            } catch (SQLException | RuntimeException | Error e) {
+                rollback(c, e);
+                throw e;
+            }
+            c.setAutoCommit(true);
+            reusable = true;
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
+        }
+    }
+
+    /**
+     * Adds a product that is not in the store yet. The check and the write are one transaction, made after the counter row
+     * is locked, so two callers cannot both add it.
+     */
+    public long insertNew(ShopProduct product) {
+        checkLength(product);
+        return change(product.id(), before -> {
+            if (before != null) {
+                throw new Refused("product " + product.id() + " is already in the store");
+            }
+            return product;
+        });
+    }
+
+    /** Gives an existing product a new price, in one transaction: a product deleted meanwhile is not brought back. */
+    public long reprice(long productId, long priceCents) {
+        return change(productId, before -> {
+            if (before == null) {
+                throw new Refused("no product with ID " + productId);
+            }
+            return new ShopProduct(before.id(), before.text(), before.vector(), priceCents, before.category());
+        });
+    }
+
+    /** Deletes a product that exists, in one transaction. */
+    public long deleteExisting(long productId) {
+        return change(productId, before -> {
+            if (before == null) {
+                throw new Refused("no product with ID " + productId);
+            }
+            return null;
+        });
+    }
+
+    private void checkLength(ShopProduct product) {
+        if (product.vector().length != dimensions) {
+            throw new IllegalArgumentException("product " + product.id() + " has a vector of length " + product.vector().length
+                    + ", the store has " + dimensions);
+        }
+    }
+
+    /** What a change makes of the current version (null: the product is deleted). It may refuse the change. */
+    @FunctionalInterface
+    private interface Step {
+        ShopProduct after(ShopProduct before);
+    }
+
+    private long change(long productId, Step step) {
         Connection c = borrow();
         boolean reusable = false;
         try {
@@ -88,6 +199,7 @@ public final class ProductStore implements AutoCloseable {
                 crash.reached("store: before the counter");
                 seq = nextSeq(c);
                 ShopProduct before = product(c, productId); // exact: every writer waits for the counter row
+                ShopProduct after = step.after(before);
                 crash.reached("store: before the product row");
                 if (after == null) {
                     try (PreparedStatement s = c.prepareStatement("DELETE FROM products WHERE id = ?")) {
@@ -316,6 +428,15 @@ public final class ProductStore implements AutoCloseable {
         float[] vector = new float[bytes.length / Float.BYTES];
         ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(vector);
         return vector;
+    }
+
+    /** A change that does not fit the current version, such as a new price for a deleted product. Nothing is written. */
+    public static final class Refused extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        Refused(String message) {
+            super(message);
+        }
     }
 
     /** A database error, unchecked. */
