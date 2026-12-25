@@ -100,7 +100,7 @@ final class SmallCatalogueDrift {
         return firstDifference == EpochDrift.NEVER ? "never" : Integer.toString(firstDifference);
     }
 
-    private static String version() throws IOException {
+    static String version() throws IOException {
         Process git = new ProcessBuilder("git", "describe", "--always", "--dirty").redirectErrorStream(true).start();
         return new String(git.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
     }

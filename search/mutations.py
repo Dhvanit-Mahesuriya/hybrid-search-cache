@@ -168,6 +168,17 @@ MUTATIONS = [
      [("applied < checkpoint;", "applied < checkpoint - 1;")]),
     ("decision B: new collections use every brand", "SmallChanges.java",
      [("newTexts == NewTexts.SAME || p.category() == brand", "p.category() >= 0 || p.category() == brand")]),
+    ("step 6: the cache is not told about changes", "EsciReplay.java",
+     [("                    cache.apply(change, before == null ? null : before.analyzed(analysis));\n", "")]),
+    ("step 6: the cache gets the new version as the old one", "EsciReplay.java",
+     [("before == null ? null : before.analyzed(analysis)", "before == null ? null : (after == null ? before : after).analyzed(analysis)")]),
+    ("step 6: brands differ by upper and lower case", "EsciData.java", [("brand.strip().toLowerCase(Locale.ROOT)", "brand.strip()")]),
+    ("step 6: a query filters on products without a brand", "EsciReplay.java",
+     [("byBrand && brand != ShopProduct.NO_BRAND && brands", "byBrand && brands")]),
+    ("step 6: a query gets the vector of a product", "EsciData.java", [("vector(texts.length + query)", "vector(query)")]),
+    ("step 6: another score from search is not noticed", "EsciReplay.java",
+     [("Double.compare(own, fromSearch) != 0", "Double.isNaN(own)")]),
+    ("step 6: lists with exactly 100 matches count as short", "EsciReplay.java", [("text < DEPTH_L ? 1 : 0", "text <= DEPTH_L ? 1 : 0")]),
 ]
 
 if __name__ == "__main__":

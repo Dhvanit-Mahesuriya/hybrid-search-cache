@@ -446,6 +446,43 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - **Products without a brand** get category 0, "no brand". No query filters on category 0, so they never pass a brand filter. They appear in all other results.
 - The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.
 
+**Files of step 6** (downloaded on 2026-12-25 to `../data`, outside Git; checked by `python search/prepare_esci.py verify`)
+
+| File | Source | Bytes | SHA-256 |
+|---|---|---|---|
+| `shopping_queries_dataset_products.parquet` | ESCI | 1,108,857,465 | `25124442d064d64b26f74082d6fa09438d679efc0c183cf28d19064a2b65a265` |
+| `shopping_queries_dataset_examples.parquet` | ESCI | 51,286,808 | `4a735b693b4a424a6fc67f5be6e4c811495c488bbf66d02a602d308b2744263a` |
+| `onnx/model.onnx` | model | 90,405,214 | `6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452` |
+| `tokenizer.json` | model | 466,247 | `be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037` |
+
+- **ESCI:** Shopping Queries Dataset, https://github.com/amazon-science/esci-data, commit `7916cdf6ab75a462e77f20ab40428a10923998d5`. **Licence: Apache-2.0** (file `LICENSE` there).
+- **Model:** https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2, revision `1110a243fdf4706b3f48f1d95db1a4f5529b4d41`. Licence: Apache-2.0.
+- The sources publish the SHA-256 of the three large files, and these are equal. For `tokenizer.json` the source publishes only the Git hash (SHA-1, `cb202bfe2e3c98645018a6d12f182a434c9d3e02`). It is equal too. The SHA-256 above is our own calculation.
+- Python 3.14.4 with onnxruntime 1.32.0, numpy 2.4.6, pyarrow 23.0.1 and tokenizers 1.0.1 (from PyPI, without huggingface-hub).
+
+**Vectors**
+- Mean over the tokens that the attention mask marks, then length 1. Texts are cut at 256 tokens. The tokenizer file itself asks for 128 tokens with padding, so both settings are replaced.
+- Check with 6 pairs of texts written by Claude (`prepare_esci.py pairs`): similar pairs 0.541, 0.676 and 0.719; unrelated pairs -0.074, 0.026 and 0.065.
+
+**Choice of products and queries** (seed 401, fixed by Claude before any replay)
+- 5,000 of the 97,345 different English queries, at random.
+- Half of each catalogue are products that ESCI judged for these queries, taken in rounds: one product for each query in a round. The other half are other English products, at random. Products without a title are left out.
+- The 10,000 products are part of the 100,000. 5,000 more products, with the same two halves, are set aside for inserts and text changes.
+
+**Replay** (seed 402, fixed by Claude before the replay)
+
+| Products | Reads | Changes | New epoch after | Room in the cache |
+|---|---|---|---|---|
+| 10,000 | 50,000 | 5,000 | 1,000 changes | 2,500 entries |
+| 100,000 | 30,000 | 3,000 | 1,000 changes | 2,500 entries |
+
+- Real: product titles, brands, queries and vectors. Simulated: prices, filters, popularity and changes.
+- Prices, price changes and price ranges follow D9. The change shares are BALANCED. Popularity is Zipf with 0.9.
+- 50% of the queries get a brand filter, 30% a price range. The brand is that of the query's first judged product that has one. If the catalogue has no product of this brand at the start, or if no judged product has a brand, the query gets no brand filter. So fewer than 50% have one.
+- Only half of the queries fit in the cache, so entries are also evicted.
+- Every answer is compared with a fresh Lucene search. Every text score that search returns must equal the score of the cache in every bit. For every text score, the sum of the word scores must be exact. One difference is a failure.
+- **This is a test of correctness, not of savings.** The change rate is 10 times that of the highest rate in M2, so that many entries are deleted.
+
 ### Decision B: how long may a statistics epoch be? — rules, written 2026-12-25 before any run
 **Status: approved by the student on 2026-12-25**, with the 5% limit and the 1,000-change line. The limits and sizes below were proposed by Claude.
 

@@ -173,6 +173,11 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         return (kind, query, product) -> scoring.score(kind, query, product);
     }
 
+    /** The scoring of the current epoch only. */
+    LuceneScoring currentScoring() {
+        return scoring;
+    }
+
     @Override
     public long seq() {
         return seq;
