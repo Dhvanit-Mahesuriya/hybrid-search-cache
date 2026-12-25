@@ -1,0 +1,41 @@
+All tests of all modules, version bfc2a02: 208 passed, 0 failed. The tests of step 5:
+
+== Cache with hand-written scores (core)
+SmallEntryCacheTest > goldenExample() PASSED
+SmallEntryCacheTest > aProductBelowPlaceLChangesNothing() PASSED
+SmallEntryCacheTest > entriesOfAnOlderEpochAreEvictedFirst() PASSED
+SmallEntryCacheTest > anEntryOfAnOlderEpochIsAMiss() PASSED
+SmallEntryCacheTest > theProductAtPlaceLCounts() PASSED
+SmallEntryCacheTest > theEntryReadLongestAgoIsEvicted() PASSED
+SmallEntryCacheTest > aChangeDoesNotScoreEntriesOfAnOlderEpoch() PASSED
+SmallEntryCacheTest > withoutMemoryEveryReadSearches() PASSED
+SmallEntryCacheTest > anOldChangeHasNoEffect() PASSED
+SmallEntryCacheTest > ifScoringFailsTheChangeCanBeRepeated() PASSED
+SmallEntryCacheTest > theOldVersionMustBeOfTheSameProduct() PASSED
+
+== Small cases on Lucene
+EpochTest > anEpochEndsAfterItsNumberOfChanges() PASSED
+EpochTest > aMergeBeforeANewEpochChangesNothing() PASSED
+EpochTest > aWordThatIsNewInThisEpochWorksInSearchAndCache() PASSED
+EpochTest > anEntryOfAnOlderEpochIsNeverUsed() PASSED
+EpochTest > statisticsStayFrozenDuringChangesAndMerges() PASSED
+
+== Random changes on Lucene
+CacheOnLuceneTest > everyAnswerEqualsAFreshSearch() PASSED
+CacheOnLuceneTest > everyAnswerIsRightAcrossManyEpochs() PASSED
+
+One epoch:
+    110,000 product changes with 20 seeds; after each one, 12 queries compared with a fresh search
+      answers from the cache, all correct              849,654
+      answers after a new search                       496,746
+      of the first line: changed product matches        99,261
+      entries deleted by a change                      212,925
+      entries evicted                                  283,609
+
+Many epochs:
+    32,000 product changes with 16 seeds; after each one, 12 queries compared with a fresh search
+      epochs                                             9,336
+      answers from the cache, all correct              175,648
+      answers after a new search                       216,032
+      of these, the entry was of an older epoch         76,816
+      of these, its answer would have been wrong         7,464

@@ -151,4 +151,19 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 
 **Two weaknesses in the first version of the random test:** queries were read in a fixed order, so a cache with little memory never had a stored answer. And the count of answers that survived a matching change measured something else. Both were fixed before the numbers above.
 
-**Not shown yet:** several epochs (step 5), real product data (step 6), and changes that arrive while a search is running (M4).
+**Not shown by this step:** several epochs (step 5, below), real product data (step 6), and changes that arrive while a search is running (M4).
+
+## M3, step 5: statistics epochs
+**Claim:** the claim of step 4 holds across epochs. An entry of an older epoch is never used, and within an epoch nothing but a new epoch changes the statistics.
+
+**Why it should hold:**
+- Every entry stores the number of the epoch it was searched in. A read compares it with the number of the backend. A different number counts as a miss.
+- `LuceneCatalog.scoring()` always uses the statistics of the current epoch, so search and cache cannot use different ones.
+- The statistics are a copy. Changes and merges alter the index, not the copy.
+
+**Evidence** (output in `runs/m3/step5-tests.txt`):
+- `EpochTest`: five small cases. A stored answer that is wrong in the new epoch is not used. A word that is new in the epoch works. The scores of 60 unchanged products do not move by one bit during 300 changes and a merge, and do move in the next epoch.
+- `CacheOnLuceneTest`: 32,000 changes with 16 seeds and epochs of 1, 7, 50 and 400 changes, 9,336 epochs in total. After each change, 12 queries are compared with a fresh Lucene search: no difference. 76,816 times the stored entry was of an older epoch. 7,464 of these answers would have been wrong.
+- 10 of 10 planted bugs are caught, and the 41 of steps 2 to 4 and the 22 of D14 are caught again (`runs/m3/step5-mutations.txt`).
+
+**Not shown yet:** real product data (step 6), and a new epoch that starts while a search is running (M4).

@@ -426,7 +426,10 @@ Written before the M3 code. The student approved the plan with changes, which ar
 **Statistics epochs**
 - The statistics are counted from the live products when an epoch starts. Lucene's own numbers still contain deleted products until segments are merged, so they are not used.
 - A term that no product had at that moment counts as if one product had it. Lucene does not accept 0.
-- How long an epoch may be is measured at the end of M3. The rules for this measurement are written before it runs. It changes nothing in D14.
+- Every entry of the cache stores the number of its epoch. An entry of another epoch counts as a miss and is replaced by a new search. A product change does not score such an entry. It takes memory until it is read or evicted. It is evicted first, because it was read longest ago.
+- The epoch number needs no extra bytes in the memory model of D9 and D14: the 8 bytes for a sequence number are free, because a small entry stores no sequence number.
+- The epoch length is a parameter: the number of changes after which a new epoch starts by itself.
+- How long an epoch may be is measured by the rules below ("Decision B"). It changes nothing in D14.
 
 **Ties**
 - The first `L` matches are chosen by score, then product ID, inside Lucene, with early stopping switched off. Sorting Lucene's own first 100 afterwards would not be enough: at place 100, Lucene may already have dropped the product with the lower ID. Tests include ties exactly at place 100.
@@ -442,3 +445,48 @@ Written before the M3 code. The student approved the plan with changes, which ar
 - **Category = brand** (real data). The price is simulated. Brands are compared after trimming and in lower case.
 - **Products without a brand** get category 0, "no brand". No query filters on category 0, so they never pass a brand filter. They appear in all other results.
 - The number of filtered lists with fewer than 100 matches is recorded. For such a list, every change of a matching product deletes the small entry (D14), so many short lists would weaken the cache.
+
+### Decision B: how long may a statistics epoch be? — rules, written 2026-12-25 before any run
+**Status: waiting for the student's approval. Nothing has been measured.** The limits and sizes below are proposals by Claude.
+
+**Question.** Long epochs are good for the cache, because every new epoch makes all stored answers useless at once. But the longer an epoch lasts, the older the word counts are that BM25 uses. After how many product changes does this change the top 10?
+
+**What is measured**
+- An epoch starts, and its statistics are frozen. Then product changes follow, one at a time.
+- At a checkpoint, each query is answered twice by Lucene, on the same live products: once with the frozen statistics, once with statistics counted at that moment. Both answers are the final top 10 after RRF (`K = 10`, `L = 100`, constant 60). The cache takes no part.
+- An answer **differs** if the 10 product IDs or their order are not the same. Reported beside it: how often the IDs differ, and not only the order.
+- **First difference** of a query: the first checkpoint at which its answer differs. Reported: the earliest one, the median, and how many queries never differ. In the median, a query that never differs counts as later than the last checkpoint.
+- **Drift** at a checkpoint: the share of queries whose answer differs at that checkpoint. A difference can also disappear again, so drift and first difference are both reported.
+- **Longest good epoch:** the last checkpoint up to which the drift is at most 5% at every checkpoint. If the drift is above 5% at the first checkpoint already, the value is 0. The median over the seeds decides; the worst seed is reported.
+
+**Changes**
+- The shares are those of D9: BALANCED (25% inserts, 25% deletes, 40% prices, 10% texts) and PRICE_HEAVY (10%, 10%, 75%, 5%). Price changes count as changes, although they do not alter the statistics. Epochs are counted in the same way. The product to change or delete is chosen at random, and new prices follow the rule of D9.
+- Two kinds of new texts:
+  - **SAME:** new texts are chosen at random, so they are like the old ones.
+  - **NEW COLLECTION:** all new texts come from one topic. This is the harder case, because the counts of a few words grow quickly.
+
+**Data 1: the small catalogue** (24 invented products). It tests the program and gives a first view. **It decides nothing:** one change there touches 4% of all products.
+- 40 queries of 1 to 4 words, written by hand with their vectors, and committed before the run. 20 have no filter, 10 a brand, 10 a price range.
+- 240 changes. Every change is a checkpoint, so the first difference is exact.
+- Insert: a copy of a catalogue product with a new ID and price, in which one word is replaced by a random word of the catalogue. Text change: one word is replaced, the vector stays. NEW COLLECTION: the copied products all have one brand, chosen by the seed.
+- Seeds 301 to 310.
+
+**Data 2: ESCI** (after step 6), with 10,000 and with 100,000 products. **This decides.**
+- 1,000 queries, chosen by the seed from the 5,000 of the replay. Each counts once. Brand filter for 50% and price filter for 30%, as in M2.
+- 10,000 changes. Checkpoints after 1, 2, 5, 10, 20, 50, 100, 200, 500, 1,000, 2,000, 5,000 and 10,000 changes. So a first difference is known only as "at or before this checkpoint".
+- 5,000 further ESCI products are set aside for new texts. An insert takes the next one. A text change gives a product the text, vector and brand of the next one; ID and price stay. NEW COLLECTION: they are used in the order of their distance to one of them, chosen by the seed, nearest first.
+- Real are products, queries and vectors. Simulated are prices, filters and all changes.
+- Seeds 311 to 315. The expected time is reported before the run. If it is more than 1 hour, the student decides first.
+
+**How long an epoch must be for the cache.** This is arithmetic on the saved D14 report (`simulator/needed_epoch_length.py`), done before the measurement:
+- It assumes the worst: after each new epoch, all 5,000 queries are searched again, and only small entries only pays for epochs.
+- Small entries only then still win 4 of 8 cells, the limit for "go", if an epoch lasts at least 614 changes with 10,000 products and 873 with 100,000. The next checkpoint above both is **1,000**.
+
+**What the result means**
+- **No danger:** the longest good epoch is at least 1,000 changes with SAME and with NEW COLLECTION, for both sizes and both change mixes. The default epoch length becomes the smallest of these values.
+- **Danger only for new collections:** SAME reaches 1,000 everywhere, NEW COLLECTION does not. The default epoch length is the smallest value of SAME. The README names the limit.
+- **Danger:** SAME does not reach 1,000 everywhere. Then the savings of D14 do not hold for a cache with exact statistics epochs of that length. The work stops, and the student decides what follows before M4.
+- In every case the cache stays exact: within an epoch it returns what a fresh search returns. Drift is a question of ranking quality, not of correctness.
+- **D14 stays as it is:** its rules, numbers and verdict. No limit above is changed after a result is known.
+
+**Limits of this measurement.** The 5% limit is a choice, not a law. Every query counts the same, although popular ones matter more. Changes are simulated, because ESCI has none.
