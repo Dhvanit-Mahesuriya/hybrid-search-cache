@@ -26,6 +26,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m4/kills-and-readers.txt`](m4/kills-and-readers.txt) | M4: three real process kills, and readers that compare the cache with a fresh search while changes come in |
 | [`m4/mutations-first-run.txt`](m4/mutations-first-run.txt), [`m4/mutations-second-run.txt`](m4/mutations-second-run.txt), [`m4/all-tests.txt`](m4/all-tests.txt) | M4: the 14 planted bugs (11 caught in the first run, the other 3 after two added tests and one replaced bug), and all tests |
 | [`m4/mutations-after-attack.txt`](m4/mutations-after-attack.txt), [`m4/all-tests-after-attack.txt`](m4/all-tests-after-attack.txt), [`m4/crash-6-seeds-after-attack.txt`](m4/crash-6-seeds-after-attack.txt), [`m4/kills-and-readers-after-attack.txt`](m4/kills-and-readers-after-attack.txt) | M4, after the attack and its fixes: all 19 planted bugs, all tests, the crashes with 6 seeds, the kills and readers again |
+| [`m4/ci-linux.txt`](m4/ci-linux.txt) | M4: all tests on GitHub's Linux runner, including the pipeline tests with PostgreSQL for Linux |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run
