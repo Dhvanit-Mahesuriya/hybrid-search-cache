@@ -1,0 +1,18 @@
+# CrashTest with 6 seeds: ./gradlew :pipeline:test --tests '*CrashTest*' -Dcrash.seeds=6 --rerun
+# Version 69ad53c-dirty, 2026-12-25. Each line: one crash point, 6 seeds x 2 counts.
+CRASH REPORT, 6 seeds
+store: before the counter                               forced crashes  12, restarts  24, changes applied again   18, checks  84, answers compared  2016
+store: before the product row                           forced crashes  12, restarts  24, changes applied again   18, checks  84, answers compared  2016
+store: before the outbox row                            forced crashes  12, restarts  24, changes applied again   18, checks  84, answers compared  2016
+store: before the commit                                forced crashes  12, restarts  24, changes applied again   18, checks  84, answers compared  2016
+store: after the commit                                 forced crashes  12, restarts  24, changes applied again   30, checks  84, answers compared  2016
+relay: after reading a batch                            forced crashes  12, restarts  18, changes applied again   24, checks  78, answers compared  1872
+relay: after the index change, before the cache         forced crashes  12, restarts  24, changes applied again   48, checks  84, answers compared  2016
+relay: after the cache                                  forced crashes  12, restarts  24, changes applied again   48, checks  84, answers compared  2016
+relay: before the index commit                          forced crashes  12, restarts  24, changes applied again   42, checks  84, answers compared  2016
+relay: after the index commit                           forced crashes  12, restarts  24, changes applied again    0, checks  84, answers compared  2016
+search: a miss after its searches, before storing       forced crashes  12, restarts  24, changes applied again   15, checks  84, answers compared  2016
+start: after the rebuild, before its commit             forced crashes  12, restarts  12, changes applied again    0, checks  72, answers compared  1728
+start: before the first epoch                           forced crashes  12, restarts  12, changes applied again    0, checks  72, answers compared  1728
+store: snapshot between the number and the products     forced crashes  12, restarts  12, changes applied again    0, checks  72, answers compared  1728
+BUILD SUCCESSFUL in 8m 11s

@@ -1,0 +1,5 @@
+# Lines printed by the full test run of part 7 (runs/m4/all-tests.txt): ProcessKillTest and PipelineTest
+readers and changes: 3772 answers compared, all equal; Stats[appliedSeq=500, databaseSeq=500, applied=500, duplicatesIgnored=0, gapsWaited=0, scoringFailures=0, cacheEmptied=0, epoch=13, rebuilds=1, maxMicrosFromCommitToApplied=20214292]
+kill 1 after 1145 ms: 25 changes by the child, 14 applied again after the restart, exit code 1
+kill 2 after 1526 ms: 26 changes by the child, 19 applied again after the restart, exit code 1
+kill 3 after 2655 ms: 54 changes by the child, 37 applied again after the restart, exit code 1
