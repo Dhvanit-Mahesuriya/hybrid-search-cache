@@ -562,3 +562,23 @@ Written before the M3 code. The student approved the plan with changes, which ar
 | PRICE_HEAVY, NEW COLLECTION | 218 | 100 | 3.3% | 0.8% |
 
 240 was the highest possible value. The numbers cannot be carried over to 10,000 products: here, 240 changes are ten times the catalogue. The program works, and the ESCI data can be measured with it.
+
+**Result on ESCI (2026-12-25, version `801f3c8`, runs/m3/drift-esci). This decides. Outcome by the rules above: DANGER.**
+Real products and queries; simulated prices, filters and changes. 1,000 queries for each of the seeds 311 to 315. The search index was on disk.
+
+| Products | Change mix, new texts | Longest good epoch: median | Worst seed | Differ after 1,000 changes | Differ after 10,000 | Other products after 10,000, not only another order |
+|---|---|---|---|---|---|---|
+| 10,000 | BALANCED, SAME | **200** | 200 | 9.12% | 17.48% | 4.40% |
+| 10,000 | BALANCED, NEW COLLECTION | **200** | 100 | 9.52% | 19.06% | 5.38% |
+| 10,000 | PRICE_HEAVY, SAME | **500** | 500 | 6.10% | 15.18% | 3.94% |
+| 10,000 | PRICE_HEAVY, NEW COLLECTION | **500** | 200 | 6.82% | 16.64% | 4.54% |
+| 100,000 | BALANCED, SAME | 10,000 | 5,000 | 1.12% | 4.60% | 1.10% |
+| 100,000 | BALANCED, NEW COLLECTION | 10,000 | 5,000 | 1.48% | 4.92% | 1.24% |
+| 100,000 | PRICE_HEAVY, SAME | 10,000 | 10,000 | 0.72% | 2.62% | 0.56% |
+| 100,000 | PRICE_HEAVY, NEW COLLECTION | 10,000 | 10,000 | 0.94% | 2.96% | 0.80% |
+
+- SAME does not reach 1,000 changes everywhere: with 10,000 products it reaches 200 and 500. That is the third outcome. There is no default epoch length.
+- With 100,000 products every median is 10,000, the last checkpoint. The true value may be higher.
+- So the savings of D14 do not hold for a cache with exact statistics epochs of 200 or 500 changes on 10,000 products. **The work stops here. The student decides what follows before M4.**
+- D14 keeps its rules, its numbers and its verdict. The cache stays exact in every case.
+- A second calculation from the 40 raw files gave the same medians and the same outcome.
