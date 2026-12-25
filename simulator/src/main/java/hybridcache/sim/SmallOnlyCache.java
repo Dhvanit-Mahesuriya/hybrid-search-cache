@@ -30,6 +30,7 @@ final class SmallOnlyCache implements Strategy {
                 this.backend, scoring, budgetBytes, entrySize::ofSmall, (key, why) -> gone.put(key, switch (why) {
                     case CHANGED -> SearchCause.INVALIDATED;
                     case EVICTED -> SearchCause.EVICTED;
+                    case OUTDATED -> throw new IllegalStateException("a run has only one statistics epoch");
                 }));
     }
 

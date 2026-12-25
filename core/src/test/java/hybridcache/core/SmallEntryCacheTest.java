@@ -19,6 +19,7 @@ class SmallEntryCacheTest {
     private final TableScoring scores = new TableScoring()
             .set(A, 10.0, 7).set(B, 9.0, 9).set(E, 8.0, 3).set(F, 7.0, 2).set(C, null, 10).set(D, null, 8);
     private boolean scoringFails = false;
+    private long epoch = 1;
     private final Scoring scoring = (kind, query, product) -> {
         if (scoringFails) {
             throw new IllegalStateException("scoring failed");
@@ -104,6 +105,50 @@ class SmallEntryCacheTest {
         assertEquals(0, cache.size());
     }
 
+    /**
+     * In a new epoch the same product has another score, without any change. Here D becomes first in both lists.
+     * A has places 2 and 4 (1/62 + 1/64), B has 3 and 3 (1/63 + 1/63), so A is just ahead of B.
+     */
+    @Test
+    void anEntryOfAnOlderEpochIsAMiss() {
+        SmallEntryCache cache = cache(BIG);
+        assertEquals(List.of(B, A), cache.get(query("q")));
+        epoch = 2;
+        scores.set(D, 20.0, 20);
+        assertEquals(List.of(D, A), cache.get(query("q")));
+        assertEquals(List.of("q OUTDATED"), removed);
+        assertEquals(new CacheStats(0, 2, 4, 0), cache.stats());
+        assertEquals(List.of(D, A), cache.get(query("q")));
+        assertEquals(new CacheStats(1, 2, 4, 0), cache.stats());
+        assertEquals(1, cache.size());
+    }
+
+    /** Old and new scores cannot be compared, so a change does not look at entries of an older epoch at all. */
+    @Test
+    void aChangeDoesNotScoreEntriesOfAnOlderEpoch() {
+        SmallEntryCache cache = cache(BIG);
+        cache.get(query("q"));
+        epoch = 2;
+        catalog.apply(new Change.Delete(100, B));
+        scoringFails = true;
+        cache.apply(new Change.Delete(100, B), product(B));
+        assertEquals(List.of(), removed);
+    }
+
+    /** Entries of an older epoch still take memory until they are read or evicted. They go first: nobody reads them. */
+    @Test
+    void entriesOfAnOlderEpochAreEvictedFirst() {
+        SmallEntryCache cache = cache(2);
+        cache.get(query("a"));
+        cache.get(query("b"));
+        epoch = 2;
+        cache.get(query("c"));
+        cache.get(query("d"));
+        assertEquals(List.of("a EVICTED", "b EVICTED"), removed);
+        cache.get(query("c"));
+        assertEquals(new CacheStats(1, 4, 8, 0), cache.stats());
+    }
+
     @Test
     void theEntryReadLongestAgoIsEvicted() {
         SmallEntryCache cache = cache(2);
@@ -131,9 +176,27 @@ class SmallEntryCacheTest {
 
     /** Every entry counts as one byte, so the budget is a number of entries. */
     private SmallEntryCache cache(long budget) {
-        return new SmallEntryCache(new CacheConfig(2, 4, 0, 60, RefillPolicy.LAZY), catalog, scoring, budget,
+        return new SmallEntryCache(new CacheConfig(2, 4, 0, 60, RefillPolicy.LAZY), backend, scoring, budget,
                 entry -> 1, (key, why) -> removed.add(key + " " + why));
     }
+
+    /** The catalogue, with an epoch number that a test can change. */
+    private final SearchBackend backend = new SearchBackend() {
+        @Override
+        public List<ScoredId> search(Query query, ListKind kind, int limit) {
+            return catalog.search(query, kind, limit);
+        }
+
+        @Override
+        public long seq() {
+            return catalog.seq();
+        }
+
+        @Override
+        public long epoch() {
+            return epoch;
+        }
+    };
 
     private static Query query(String key) {
         return new Query(key, Set.of("x"), new float[0], Filter.ANY);

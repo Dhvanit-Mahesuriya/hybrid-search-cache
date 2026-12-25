@@ -4,6 +4,7 @@ import hybridcache.core.Filter;
 import hybridcache.core.ListKind;
 import hybridcache.core.Query;
 import hybridcache.core.ScoredId;
+import hybridcache.core.Scoring;
 import hybridcache.core.SearchBackend;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -76,11 +77,28 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
     private final TextAnalysis analysis;
     final IndexWriter writer;
     private DirectoryReader reader;
+    private final long changesPerEpoch;
     private FrozenStatistics statistics;
+    private LuceneScoring scoring;
+    private long epoch = 0;
+    private long changesInEpoch = 0;
     private long seq = 0;
 
+    /** A new statistics epoch starts only when {@link #startEpoch} is called. */
     public LuceneCatalog(Directory directory, TextAnalysis analysis) {
+        this(directory, analysis, Long.MAX_VALUE);
+    }
+
+    /**
+     * After the first call of {@link #startEpoch}, a new epoch also starts by itself after every {@code changesPerEpoch}
+     * changes. The last of these changes already belongs to the products that the new epoch counts.
+     */
+    public LuceneCatalog(Directory directory, TextAnalysis analysis, long changesPerEpoch) {
+        if (changesPerEpoch < 1) {
+            throw new IllegalArgumentException("changesPerEpoch must be >= 1: " + changesPerEpoch);
+        }
         this.analysis = analysis;
+        this.changesPerEpoch = changesPerEpoch;
         try {
             writer = new IndexWriter(directory, new IndexWriterConfig(analysis.analyzer()).setSimilarity(BM25));
             reader = DirectoryReader.open(writer);
@@ -106,7 +124,7 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        seq = changeSeq;
+        applied(changeSeq);
     }
 
     public void delete(long changeSeq, long productId) {
@@ -118,12 +136,19 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        applied(changeSeq);
+    }
+
+    private void applied(long changeSeq) {
         seq = changeSeq;
+        if (epoch > 0 && ++changesInEpoch >= changesPerEpoch) {
+            startEpoch();
+        }
     }
 
     /**
-     * Starts a statistics epoch: counts the live products once. Every search uses these numbers until the next call.
-     * Cached entries of an older epoch must not be used any more (step 5 of M3).
+     * Starts a statistics epoch: counts the live products once. Every search and every score uses these numbers until
+     * the next epoch starts. The epoch number tells the cache that its older entries are no longer valid.
      */
     public FrozenStatistics startEpoch() {
         try {
@@ -131,7 +156,21 @@ public final class LuceneCatalog implements SearchBackend, AutoCloseable {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+        scoring = new LuceneScoring(statistics);
+        epoch++;
+        changesInEpoch = 0;
         return statistics;
+    }
+
+    /** 0 before the first epoch. */
+    @Override
+    public long epoch() {
+        return epoch;
+    }
+
+    /** Scores one product as a search of the current epoch would. It follows the catalogue into each new epoch. */
+    public Scoring scoring() {
+        return (kind, query, product) -> scoring.score(kind, query, product);
     }
 
     @Override

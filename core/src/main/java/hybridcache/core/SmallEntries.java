@@ -16,10 +16,10 @@ public final class SmallEntries {
         this.bytesOf = bytesOf;
     }
 
-    /** Rule 6: the stored answer, without a search. Null if the query has no small entry. */
-    public List<Long> read(String key, long now) {
+    /** Rule 6: the stored answer, without a search. Null if the query has no small entry of this statistics epoch. */
+    public List<Long> read(String key, long now, long epoch) {
         SmallEntry entry = stored.get(key);
-        if (entry == null) {
+        if (entry == null || entry.epoch() != epoch) {
             return null;
         }
         stored.markRead(key, now);
@@ -30,12 +30,21 @@ public final class SmallEntries {
         stored.put(entry.query().key(), entry, lastRead, bytesOf.applyAsLong(entry));
     }
 
-    /** Rule 5: deletes every small entry that the change may affect. Returns the keys of the deleted entries. */
-    public List<String> deleteAffected(Change change, Product before) {
+    /** True if the query has a small entry, but of another statistics epoch. */
+    public boolean isOutdated(String key, long epoch) {
+        SmallEntry entry = stored.get(key);
+        return entry != null && entry.epoch() != epoch;
+    }
+
+    /**
+     * Rule 5: deletes every small entry of this epoch that the change may affect. Returns the keys of the deleted
+     * entries. Entries of another epoch are never read again and leave through eviction, so they are not scored.
+     */
+    public List<String> deleteAffected(Change change, Product before, long epoch) {
         Product after = change instanceof Change.Upsert u ? u.product() : null;
         List<String> deleted = new ArrayList<>();
         for (SmallEntry entry : stored.entries()) {
-            if (entry.affectedBy(before, after, scoring)) {
+            if (entry.epoch() == epoch && entry.affectedBy(before, after, scoring)) {
                 deleted.add(entry.query().key());
             }
         }

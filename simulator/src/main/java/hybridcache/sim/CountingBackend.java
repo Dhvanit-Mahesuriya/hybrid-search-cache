@@ -27,6 +27,11 @@ final class CountingBackend implements SearchBackend {
         return delegate.seq();
     }
 
+    @Override
+    public long epoch() {
+        return delegate.epoch();
+    }
+
     long listSearches() {
         return listSearches;
     }

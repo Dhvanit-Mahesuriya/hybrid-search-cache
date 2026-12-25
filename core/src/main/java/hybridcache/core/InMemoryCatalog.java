@@ -52,6 +52,11 @@ public final class InMemoryCatalog implements SearchBackend {
         return seq;
     }
 
+    @Override
+    public long epoch() {
+        return 0;
+    }
+
     /** Live products in product ID order. */
     public Collection<Product> liveProducts() {
         return Collections.unmodifiableCollection(products.values());

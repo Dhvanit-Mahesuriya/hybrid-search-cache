@@ -7,8 +7,10 @@ import java.util.function.ToLongFunction;
  * The cache chosen by D14: small entries only. A miss searches both lists and keeps the answer and one key per list. A
  * product change deletes every entry that it may affect; an entry is never edited.
  *
- * <p>For one thread. The caller applies each change to the backend first, then to the cache, before the next read. All
- * searches and scores must belong to the same statistics epoch.
+ * <p>For one thread. The caller applies each change to the backend first, then to the cache, before the next read.
+ *
+ * <p>Statistics epochs (D16): every entry keeps the number of the epoch it was searched in. An entry of another epoch
+ * counts as a miss. The given scoring must always belong to the current epoch of the backend.
  *
  * <p>Costs, with E entries: a hit is O(log E), a miss is two backend searches, a change scores the old and the new
  * version once for each entry and list, O(E).
@@ -17,7 +19,8 @@ import java.util.function.ToLongFunction;
  * SIGIR 2010; Bai and Junqueira, SIGIR 2012). See docs/RELATED_WORK.md.
  */
 public final class SmallEntryCache {
-    public enum Removal { CHANGED, EVICTED }
+    /** OUTDATED: read again in a later statistics epoch, and replaced by a new search. */
+    public enum Removal { CHANGED, EVICTED, OUTDATED }
 
     /** Hears about every entry that leaves the cache. */
     @FunctionalInterface
@@ -48,16 +51,21 @@ public final class SmallEntryCache {
     /** The top K product IDs for the query. Searches only if the answer is not stored. */
     public List<Long> get(Query query) {
         long now = ++reads;
-        List<Long> stored = entries.read(query.key(), now);
+        long epoch = backend.epoch();
+        List<Long> stored = entries.read(query.key(), now, epoch);
         if (stored != null) {
             hits++;
             return stored;
         }
+        boolean outdated = entries.isOutdated(query.key(), epoch);
         // Depth L is enough: fewer than L results mean fewer than L matches, otherwise the last one is at place L.
         List<ScoredId> text = backend.search(query, ListKind.TEXT, config.depthL());
         List<ScoredId> vector = backend.search(query, ListKind.VECTOR, config.depthL());
         List<Long> topK = List.copyOf(Rrf.fuse(ids(text), ids(vector), config.depthL(), config.topK(), config.rrfK()));
-        entries.add(SmallEntry.of(query, topK, text, vector, config.depthL()), now);
+        entries.add(SmallEntry.of(epoch, query, topK, text, vector, config.depthL()), now); // replaces an outdated one
+        if (outdated) {
+            listener.removed(query.key(), Removal.OUTDATED);
+        }
         while (entries.totalBytes() > budgetBytes) {
             listener.removed(entries.evictOldest(), Removal.EVICTED);
         }
@@ -80,7 +88,7 @@ public final class SmallEntryCache {
         if (change.seq() <= lastAppliedSeq) {
             return;
         }
-        List<String> deleted = entries.deleteAffected(change, before);
+        List<String> deleted = entries.deleteAffected(change, before, backend.epoch());
         lastAppliedSeq = change.seq();
         deleted.forEach(key -> listener.removed(key, Removal.CHANGED));
     }

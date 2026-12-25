@@ -389,6 +389,12 @@ final class SimBackend implements SearchBackend {
         }
     }
 
+    /** D9: the statistics stay frozen for the whole run. */
+    @Override
+    public long epoch() {
+        return 0;
+    }
+
     @Override
     public long seq() {
         return seq;

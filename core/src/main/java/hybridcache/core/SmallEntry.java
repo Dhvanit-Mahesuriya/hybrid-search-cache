@@ -8,14 +8,17 @@ import java.util.OptionalDouble;
  * A small entry of D14 (rule 2): the query, its final top K, and for each list the key at place L, or null if the
  * list has fewer than L matches. It is never edited, only kept or deleted. D14 shows why that is always right.
  *
+ * <p>The keys are scores of one statistics epoch (D16). In another epoch neither they nor the answer mean anything.
+ *
  * <p>Keeping only the result, and deleting it when a changed document's score passes a stored score, is a known
  * idea (Blanco et al., SIGIR 2010; Bai and Junqueira, SIGIR 2012). See docs/RELATED_WORK.md.
  */
-public record SmallEntry(Query query, List<Long> topK, ScoredId textKeyAtL, ScoredId vectorKeyAtL) {
+public record SmallEntry(long epoch, Query query, List<Long> topK, ScoredId textKeyAtL, ScoredId vectorKeyAtL) {
 
     /** Both lists must hold at least their first min(L, matches) entries. Further entries are ignored. */
-    public static SmallEntry of(Query query, List<Long> topK, List<ScoredId> text, List<ScoredId> vector, int depthL) {
-        return new SmallEntry(query, topK, keyAtL(text, depthL), keyAtL(vector, depthL));
+    public static SmallEntry of(long epoch, Query query, List<Long> topK, List<ScoredId> text, List<ScoredId> vector,
+                                int depthL) {
+        return new SmallEntry(epoch, query, topK, keyAtL(text, depthL), keyAtL(vector, depthL));
     }
 
     private static ScoredId keyAtL(List<ScoredId> list, int depthL) {

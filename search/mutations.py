@@ -2,7 +2,7 @@
 
 Usage (from the repository root): python search/mutations.py [part of a bug name] [test filter]
 Works like simulator/mutations.py, which holds the shared code and explains the options.
-The bugs of step 4 are in the cache of module core. Two of them need the hand-written tests there:
+The bugs of step 4 and some of step 5 are in the cache of module core. A few need the hand-written tests there:
   MUTATIONS_MODULE=core python search/mutations.py "step 4" "*SmallEntryCacheTest*"
 """
 import os
@@ -128,8 +128,33 @@ MUTATIONS = [
     ("step 4: a change applied before counts again", CORE + "SmallEntryCache.java",
      [("if (change.seq() <= lastAppliedSeq) {", "if (change.seq() < 0) {")]),
     ("step 4: a change counts as applied although scoring failed", CORE + "SmallEntryCache.java",
-     [("        List<String> deleted = entries.deleteAffected(change, before);\n        lastAppliedSeq = change.seq();\n",
-       "        lastAppliedSeq = change.seq();\n        List<String> deleted = entries.deleteAffected(change, before);\n")]),
+     [("        List<String> deleted = entries.deleteAffected(change, before, backend.epoch());\n        lastAppliedSeq = change.seq();\n",
+       "        lastAppliedSeq = change.seq();\n        List<String> deleted = entries.deleteAffected(change, before, backend.epoch());\n")]),
+    ("step 5: an old entry is used after a new epoch", CORE + "SmallEntries.java",
+     [("if (entry == null || entry.epoch() != epoch) {", "if (entry == null) {")]),
+    ("step 5: the epoch number is not stored in the entry", CORE + "SmallEntry.java",
+     [("return new SmallEntry(epoch, query,", "return new SmallEntry(0, query,")]),
+    ("step 5: search counts the statistics again every time", "LuceneCatalog.java",
+     [("new FrozenSearcher(currentReader(), statistics);\n        // MUST",
+       "new FrozenSearcher(currentReader(), FrozenStatistics.count(currentReader()));\n        // MUST")]),
+    ("step 5: search and cache count the statistics again during an epoch", "LuceneCatalog.java",
+     [("        seq = changeSeq;\n", "        seq = changeSeq;\n        if (epoch > 0 && seq % 20 == 0) {\n"
+       "            startEpoch();\n            epoch--;\n        }\n")]),
+    ("step 5: a merge changes the statistics", "LuceneCatalog.java",
+     [("        if (newer != null) {\n", "        if (newer != null) {\n"
+       "            if (epoch > 0 && newer.leaves().size() == 1 && reader.leaves().size() > 1) {\n"
+       "                statistics = FrozenStatistics.count(newer);\n"
+       "                scoring = new LuceneScoring(statistics);\n            }\n")]),
+    ("step 5: the epoch number does not increase", "LuceneCatalog.java", [("        epoch++;\n", "        epoch = 1;\n")]),
+    ("step 5: the cache keeps scoring with the statistics of the first epoch", "LuceneCatalog.java",
+     [("        scoring = new LuceneScoring(statistics);\n",
+       "        if (scoring == null) {\n            scoring = new LuceneScoring(statistics);\n        }\n")]),
+    ("step 5: an epoch starts one change too late", "LuceneCatalog.java",
+     [("++changesInEpoch >= changesPerEpoch", "++changesInEpoch > changesPerEpoch")]),
+    ("step 5: a new epoch does not count the newest changes", "LuceneCatalog.java",
+     [("statistics = FrozenStatistics.count(currentReader());", "statistics = FrozenStatistics.count(reader);")]),
+    ("step 5: a change scores the entries of older epochs", CORE + "SmallEntries.java",
+     [("if (entry.epoch() == epoch && entry.affectedBy(before, after, scoring)) {", "if (entry.affectedBy(before, after, scoring)) {")]),
 ]
 
 if __name__ == "__main__":

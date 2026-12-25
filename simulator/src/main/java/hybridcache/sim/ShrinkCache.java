@@ -55,7 +55,7 @@ final class ShrinkCache implements Strategy {
     @Override
     public List<Long> read(Query query, long now) {
         String key = query.key();
-        List<Long> stored = small.read(key, now);
+        List<Long> stored = small.read(key, now, backend.epoch());
         if (stored != null) {
             return stored; // rule 6: no search, and the entry stays small
         }
@@ -72,7 +72,7 @@ final class ShrinkCache implements Strategy {
 
     @Override
     public void change(Change change, Product before) {
-        for (String key : small.deleteAffected(change, before)) {
+        for (String key : small.deleteAffected(change, before, backend.epoch())) {
             gone.put(key, SearchCause.INVALIDATED); // rule 5
         }
         for (CacheEntry entry : repairing.apply(change)) {
@@ -112,7 +112,7 @@ final class ShrinkCache implements Strategy {
             topK = Rrf.fuse(entry.list(ListKind.TEXT).ids(), entry.list(ListKind.VECTOR).ids(),
                     params.depthL(), params.topK(), params.rrfK());
         }
-        return SmallEntry.of(entry.query(), topK, entry.list(ListKind.TEXT).entries(),
+        return SmallEntry.of(backend.epoch(), entry.query(), topK, entry.list(ListKind.TEXT).entries(),
                 entry.list(ListKind.VECTOR).entries(), params.depthL());
     }
 

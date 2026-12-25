@@ -12,6 +12,8 @@ import java.util.OptionalDouble;
 /**
  * A result cache that repairs its entries when products change.
  *
+ * <p>For one statistics epoch only: this design was not chosen (D9, D14), so it knows no epochs.
+ *
  * <p>Single-threaded in M1. The caller applies each change to the backend first, then to the cache.
  *
  * <p>Costs, with E cached entries and D = L + R:

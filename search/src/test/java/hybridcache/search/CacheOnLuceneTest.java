@@ -13,10 +13,13 @@ import hybridcache.core.Query;
 import hybridcache.core.RefillPolicy;
 import hybridcache.core.Rrf;
 import hybridcache.core.ScoredId;
+import hybridcache.core.Scoring;
 import hybridcache.core.SmallEntryCache;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
@@ -28,50 +31,76 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Small entries only, on real Lucene searches: after every single product change, every answer of the cache must equal a
- * fresh search. One statistics epoch per seed; several epochs follow in step 5 of M3.
+ * fresh search. Once with one statistics epoch per seed, once with many.
  */
 class CacheOnLuceneTest {
-    static final int SEEDS = 20;
-    static final int CHANGES = 5_500;
     static final int QUERIES = 12;
     static final int RRF_K = 60;
 
     /** What one seed did. The test means little unless entries survive many changes and many are deleted. */
-    private record Counts(long changes, long hits, long misses, long keptAlthoughMatching, long deleted, long evicted) {
+    private record Counts(long changes, long hits, long misses, long keptAlthoughMatching, long deleted, long evicted,
+                          long epochs, long outdated, long outdatedAndWrong) {
         Counts plus(Counts o) {
             return new Counts(changes + o.changes, hits + o.hits, misses + o.misses, keptAlthoughMatching + o.keptAlthoughMatching,
-                    deleted + o.deleted, evicted + o.evicted);
+                    deleted + o.deleted, evicted + o.evicted, epochs + o.epochs, outdated + o.outdated,
+                    outdatedAndWrong + o.outdatedAndWrong);
         }
     }
 
     @Test
     void everyAnswerEqualsAFreshSearch() throws Exception {
-        Counts total = new Counts(0, 0, 0, 0, 0, 0);
-        try (ExecutorService threads = Executors.newFixedThreadPool(4)) {
-            List<Callable<Counts>> runs = new ArrayList<>();
-            for (long seed = 101; seed < 101 + SEEDS; seed++) {
-                long s = seed;
-                runs.add(() -> new Run(s).run());
-            }
-            for (Future<Counts> run : threads.invokeAll(runs)) {
-                total = total.plus(run.get());
-            }
+        List<Run> runs = new ArrayList<>();
+        for (long seed = 101; seed <= 120; seed++) {
+            runs.add(new Run(seed, 5_500, Long.MAX_VALUE));
         }
-        System.out.printf("%,d product changes with %d seeds; after each one, %d queries compared with a fresh search%n",
-                total.changes(), SEEDS, QUERIES);
+        Counts total = runAll(runs);
         System.out.printf("  answers from the cache, all correct           %,10d%n", total.hits());
         System.out.printf("  answers after a new search                    %,10d%n", total.misses());
         System.out.printf("  of the first line: changed product matches    %,10d%n", total.keptAlthoughMatching());
         System.out.printf("  entries deleted by a change                   %,10d%n", total.deleted());
         System.out.printf("  entries evicted                               %,10d%n", total.evicted());
+        assertEquals(0, total.outdated());
         assertTrue(total.changes() >= 100_000);
         assertTrue(total.hits() > 500_000 && total.keptAlthoughMatching() > 20_000 && total.deleted() > 50_000
                 && total.evicted() > 50_000, "the run is too easy");
     }
 
+    /** Each of the four sizes with each of the four epoch lengths. A new epoch starts in the middle of the changes. */
+    @Test
+    void everyAnswerIsRightAcrossManyEpochs() throws Exception {
+        List<Run> runs = new ArrayList<>();
+        for (int i = 0; i < 16; i++) {
+            runs.add(new Run(201 + i, 2_000, List.of(1L, 7L, 50L, 400L).get(i / 4)));
+        }
+        Counts total = runAll(runs);
+        System.out.printf("  epochs                                        %,10d%n", total.epochs());
+        System.out.printf("  answers from the cache, all correct           %,10d%n", total.hits());
+        System.out.printf("  answers after a new search                    %,10d%n", total.misses());
+        System.out.printf("  of these, the entry was of an older epoch     %,10d%n", total.outdated());
+        System.out.printf("  of these, its answer would have been wrong    %,10d%n", total.outdatedAndWrong());
+        assertTrue(total.epochs() > 5_000 && total.hits() > 50_000 && total.outdated() > 10_000
+                && total.outdatedAndWrong() > 500, "the run is too easy");
+    }
+
+    private static Counts runAll(List<Run> runs) throws Exception {
+        Counts total = new Counts(0, 0, 0, 0, 0, 0, 0, 0, 0);
+        try (ExecutorService threads = Executors.newFixedThreadPool(4)) {
+            List<Callable<Counts>> calls = new ArrayList<>();
+            runs.forEach(run -> calls.add(run::run));
+            for (Future<Counts> result : threads.invokeAll(calls)) {
+                total = total.plus(result.get());
+            }
+        }
+        System.out.printf("%,d product changes with %d seeds; after each one, %d queries compared with a fresh search%n",
+                total.changes(), runs.size(), QUERIES);
+        return total;
+    }
+
     /** One seed: its own index, cache and random numbers, so seeds can run at the same time. */
     private static final class Run {
         private final long seed;
+        private final int changes;
+        private final long changesPerEpoch;
         private final Random random;
         private final int topK;
         private final int depthL;
@@ -82,9 +111,12 @@ class CacheOnLuceneTest {
         private boolean epochStarted = false;
         private long deleted = 0;
         private long evicted = 0;
+        private long outdated = 0;
 
-        Run(long seed) {
+        Run(long seed, int changes, long changesPerEpoch) {
             this.seed = seed;
+            this.changes = changes;
+            this.changesPerEpoch = changesPerEpoch;
             this.random = new Random(seed);
             int[] size = List.of(new int[] {3, 5, 60}, new int[] {5, 10, 100}, new int[] {10, 20, 150},
                     new int[] {10, 100, 300}).get((int) (seed % 4));
@@ -97,23 +129,24 @@ class CacheOnLuceneTest {
         }
 
         Counts run() throws Exception {
-            try (LuceneCatalog catalog = new LuceneCatalog(new ByteBuffersDirectory(), analysis)) {
+            try (LuceneCatalog catalog = new LuceneCatalog(new ByteBuffersDirectory(), analysis, changesPerEpoch)) {
                 long seq = 0;
                 for (long id = 1; id <= products; id++) {
                     ShopProduct p = randomProduct(id);
                     live.put(id, p);
                     catalog.upsert(++seq, p);
                 }
-                LuceneScoring scoring = new LuceneScoring(catalog.startEpoch());
+                catalog.startEpoch();
+                Scoring scoring = catalog.scoring();
                 epochStarted = true;
                 BruteForceOracle oracle = new BruteForceOracle(scoring);
                 // Every entry counts as one byte. Every third seed has room for only 8 of the 12 queries.
                 SmallEntryCache cache = new SmallEntryCache(new CacheConfig(topK, depthL, 0, RRF_K, RefillPolicy.LAZY),
                         catalog, scoring, seed % 3 == 0 ? 8 : 1_000, entry -> 1, (key, why) -> {
-                            if (why == SmallEntryCache.Removal.CHANGED) {
-                                deleted++;
-                            } else {
-                                evicted++;
+                            switch (why) {
+                                case CHANGED -> deleted++;
+                                case EVICTED -> evicted++;
+                                case OUTDATED -> outdated++;
                             }
                         });
                 List<Query> queries = new ArrayList<>();
@@ -121,7 +154,9 @@ class CacheOnLuceneTest {
                     queries.add(randomQuery("q" + q));
                 }
                 long keptAlthoughMatching = 0;
-                for (int i = 0; i < CHANGES; i++) {
+                long outdatedAndWrong = 0;
+                Map<String, List<Long>> lastAnswer = new HashMap<>();
+                for (int i = 0; i < changes; i++) {
                     long id = 1 + random.nextInt(products * 5 / 4); // some IDs are not live
                     ShopProduct old = live.get(id);
                     Product before = old == null ? null : old.analyzed(analysis);
@@ -144,9 +179,14 @@ class CacheOnLuceneTest {
                         List<Long> fresh = Rrf.fuse(ids(catalog.search(query, ListKind.TEXT, depthL)),
                                 ids(catalog.search(query, ListKind.VECTOR, depthL)), depthL, topK, RRF_K);
                         long hits = cache.stats().hits();
+                        long outdatedBefore = outdated;
                         assertEquals(fresh, cache.get(query), "seed=" + seed + " change " + i + " " + change + " " + query);
                         if (cache.stats().hits() > hits && (matches(scoring, query, before) || matches(scoring, query, after))) {
                             keptAlthoughMatching++;
+                        }
+                        List<Long> last = lastAnswer.put(query.key(), fresh);
+                        if (outdated > outdatedBefore && !fresh.equals(last)) {
+                            outdatedAndWrong++;
                         }
                     }
                     if (i % 50 == 0) { // a second opinion with its own sorting, filter and RRF
@@ -157,11 +197,12 @@ class CacheOnLuceneTest {
                         }
                     }
                 }
-                return new Counts(CHANGES, cache.stats().hits(), cache.stats().misses(), keptAlthoughMatching, deleted, evicted);
+                return new Counts(changes, cache.stats().hits(), cache.stats().misses(), keptAlthoughMatching, deleted, evicted,
+                        catalog.epoch(), outdated, outdatedAndWrong);
             }
         }
 
-        private static boolean matches(LuceneScoring scoring, Query query, Product p) {
+        private static boolean matches(Scoring scoring, Query query, Product p) {
             return p != null && query.filter().passes(p) && scoring.score(ListKind.TEXT, query, p).isPresent();
         }
 
