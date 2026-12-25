@@ -2,9 +2,16 @@
 
 The student chose the name hybrid-search-cache: https://github.com/Dhvanit-Mahesuriya/hybrid-search-cache (public). The local folder and the packages keep the working name `hybrid-cache`. Full brief: `../PROJECT_PROMPT.md` (not in this repository).
 
+## How the student wants the work done (2026-12-25)
+- Stop and wait only: after the M4 plan; at the end of M4; before any download, install, run of more than 1 hour, or push; if a check fails, or a rule or an earlier result would have to change. Otherwise continue without asking.
+- Never fabricate results. Never change the results of D9, D14 or D16.
+- Commit after every finished part (locally; pushes need approval).
+- **Pause rule:** when the student writes "pause", stop within 10 minutes. Start nothing new, finish or cleanly stop the current small step, commit what works, write at the top of this file where the work stopped, what is half done and the next step, then say "safe to close".
+
 ## Current milestone
 M2 (module `simulator`) is finished. The first design, "repair" (D9): **NO_GO**. The second, "shrink" (D14): **GO_WITH_SMALL_ENTRIES_ONLY**, accepted by the student on 2026-12-24. Runs: runs/m2/d14, report: runs/m2/d14-report. Limits: docs/DECISIONS.md, "Result of D14".
-- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. Steps 1 to 6 are done: the replay on real data had 0 differences. Decision B on ESCI: **DANGER** (D16). With 10,000 products a statistics epoch may last only 200 to 500 changes, but D14 needs about 1,000. With 100,000 products there is no danger. The student narrowed the claim: savings only for 100,000 products, default epoch 10,000 changes there. Step 7 is done: a separate agent broke the claim twice, both are fixed (CORRECTNESS, "M3, step 7"). **Stop here:** do not start M4 before the student has approved the M3 report. Never present the hit rates of the replay as savings.
+- **Now: M3** (module `search`, Lucene, rules in D16), with small entries only. Order: 1 index and golden test, 2 frozen statistics and score test, 3 exact search with filters and ties, 4 move small entries only to `core`, 5 epochs, 6 real data, 7 planted bugs and attack. Steps 1 to 6 are done: the replay on real data had 0 differences. Decision B on ESCI: **DANGER** (D16). With 10,000 products a statistics epoch may last only 200 to 500 changes, but D14 needs about 1,000. With 100,000 products there is no danger. The student narrowed the claim: savings only for 100,000 products, default epoch 10,000 changes there. Step 7 is done: a separate agent broke the claim twice, both are fixed (CORRECTNESS, "M3, step 7"). **M3 approved on 2026-12-25.**
+- **Next: M4** (database and change pipeline). The plan is in `../M4_PLAN.md`. Write no M4 code before the student approves the plan. Never present the hit rates of the replay as savings.
 - Real data: `python search/prepare_esci.py verify|select|pairs|embed`, files in `../data`, never in Git. Replay: class `EsciReplay`, run with `java` directly.
 - Push the commits of a step only after the student approves it.
 - On 2026-12-23 every commit got a new number. Runs and documents use the old ones; runs/README.md has the table. Never merge or push the old history (local tag `old-b52aa59`), and never force-push.

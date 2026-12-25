@@ -586,7 +586,7 @@ Real products and queries; simulated prices, filters and changes. 1,000 queries 
 **What follows (decided by the student on 2026-12-25, after the result)**
 - The outcome stays DANGER. No rule, limit or number above is changed, and D14 stays as it is.
 - **The claim is narrowed.** The savings of small entries only are claimed for large catalogues (100,000 products), not for 10,000 products.
-- **Default epoch length for 100,000 products: 10,000 changes.** This applies the rule "the smallest of these values" to the four cells with 100,000 products. The rules above give no default when the outcome is DANGER, so this is a decision of the student and not an outcome of the rules. 10,000 is also the longest epoch that was measured. Longer epochs are not covered.
+- **Default epoch length for 100,000 products: 10,000 changes.** This applies the rule "the smallest of these values" to the four cells with 100,000 products. The rules above give no default when the outcome is DANGER, so this is a decision of the student and not an outcome of the rules. The student confirmed it on 2026-12-25 when approving M3. 10,000 is also the longest epoch that was measured. Longer epochs are not covered.
 - With 10,000 products and epochs of 200 changes (BALANCED) and 500 changes (PRICE_HEAVY), small entries only win 3 of 8 cells in the worst case of `simulator/needed_epoch_length.py`. With 100,000 products and 10,000 changes they win 7 of 8.
 
 ### Changes after the attack at the end of M3 (2026-12-25)
