@@ -1,0 +1,50 @@
+M5 planted bugs (server/mutations.py), version 5285f09-dirty, run on 2026-12-25 in two exported copies, offline.
+The tests are those of the working tree after part 5 plus ExplainDuringChangesTest, MetricsLagTest and the rank checks in SearchEndpointsTest (not yet committed when this ran).
+
+== shard 0/2 ==
+caught: M5: the Host header is not checked
+    by: ApiServerTest > aMissingHostIsRefused(); ApiServerTest > anotherHostIsRefused(); ChangeEndpointsTest > aChangeWithAnotherHostIsRefused()
+caught: M5: the Origin of a change is not checked
+    by: ChangeEndpointsTest > aChangeFromAnotherOriginIsRefused()
+caught: M5: the server listens on every address
+    by: ApiServerTest > listensOnlyOnTheLoopbackAddress()
+caught: M5: maxPrice is read from minPrice
+    by: ChangeEndpointsTest > aNewPriceMovesAProductOutOfABand(); SearchEndpointsTest > aSecondSearchComesFromTheCache(); SearchEndpointsTest > badSearchesAreRefusedWithAClearMessage(); SearchEndpointsTest > everyAnswerEqualsAFreshSearch(); SearchEndpointsTest > filtersAreEchoed()
+caught: M5: a price with three decimals is accepted
+    by: SearchEndpointsTest > badSearchesAreRefusedWithAClearMessage()
+caught: M5: a hit is shown as a miss
+    by: ChangeEndpointsTest > aDeleteReachesTheStoreTheIndexAndTheCache(); SearchEndpointsTest > aSecondSearchComesFromTheCache()
+caught: M5: a fused product shows its vector rank as its text rank
+    by: SearchEndpointsTest > explainShowsBothListsAndTheirFusion()
+caught: M5: the lag is computed the wrong way round
+    by: MetricsLagTest > lagIsTheChangesInTheDatabaseThatTheIndexDoesNotHaveYet()
+caught: M5: the first load is allowed into a store that has products
+    by: FirstLoadTest > aSecondLoadIsRefused()
+caught: M5: < is not escaped
+    by: JsonTest > escapesWhatCouldEndAScriptTag()
+
+10 of 10 planted bugs caught
+
+== shard 1/2 ==
+caught: M5: a Host that only starts with this server is accepted
+    by: ApiServerTest > anotherHostIsRefused()
+caught: M5: a change without an Origin is accepted
+    by: ChangeEndpointsTest > aChangeFromAnotherOriginIsRefused()
+caught: M5: the brand filter is ignored
+    by: SearchEndpointsTest > everyAnswerEqualsAFreshSearch(); SearchEndpointsTest > filtersAreEchoed()
+caught: M5: a price band with min above max is accepted
+    by: SearchEndpointsTest > badSearchesAreRefusedWithAClearMessage()
+caught: M5: an unknown brand gives an error 500
+    by: SearchEndpointsTest > badSearchesAreRefusedWithAClearMessage()
+caught: M5: the lists of explain come from another moment than the cached answer
+    by: ExplainDuringChangesTest > theCachedAnswerAlwaysEqualsTheFreshSearchOfTheSameMoment()
+caught: M5: the arithmetic shows the rank one too high
+    by: SearchEndpointsTest > explainShowsBothListsAndTheirFusion()
+caught: M5: a delete of a missing product is accepted
+    by: ChangeEndpointsTest > aDeleteReachesTheStoreTheIndexAndTheCache()
+caught: M5: a quote in a title is not escaped
+    by: JsonTest > escapesQuotesBackslashesAndControlCharacters(); SearchEndpointsTest > badSearchesAreRefusedWithAClearMessage()
+caught: M5: the page is served without its content policy
+    by: PageTest > theThreeFilesAreServedWithTheirTypes()
+
+10 of 10 planted bugs caught

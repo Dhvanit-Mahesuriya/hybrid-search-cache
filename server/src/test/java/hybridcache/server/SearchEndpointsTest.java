@@ -120,6 +120,8 @@ class SearchEndpointsTest {
             assertEquals(e.get("fresh"), ids(fused));
             assertEquals(independentFusion(ids(text), ids(vector), 60, 10), ids(fused), q);
             for (Map<String, Object> p : fused) {
+                assertEquals(rankIn(text, (Long) p.get("id")), p.get("textRank"), q);
+                assertEquals(rankIn(vector, (Long) p.get("id")), p.get("vectorRank"), q);
                 List<String> terms = new ArrayList<>();
                 for (String side : new String[] {"textRank", "vectorRank"}) {
                     if (p.get(side) != null) {
@@ -134,6 +136,15 @@ class SearchEndpointsTest {
                 assertTrue(a > b || (a == b && (Long) text.get(i - 1).get("id") < (Long) text.get(i).get("id")), q);
             }
         }
+    }
+
+    private static Long rankIn(List<Map<String, Object>> list, long id) {
+        for (Map<String, Object> p : list) {
+            if ((Long) p.get("id") == id) {
+                return (Long) p.get("rank");
+            }
+        }
+        return null;
     }
 
     /** RRF with exact fractions in BigInteger, written here again and not taken from {@code Rrf}. */
