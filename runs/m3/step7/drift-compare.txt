@@ -1,0 +1,10 @@
+Eight of the 40 runs of decision B (seed 311, all sizes, change mixes and new texts) repeated with version f66333f, after the fixes of step 7.
+Compared with runs/m3/drift-esci without the title line, which names the version.
+same       n10000-BALANCED-SAME-s311.txt
+same       n10000-BALANCED-NEW_COLLECTION-s311.txt
+same       n10000-PRICE_HEAVY-SAME-s311.txt
+same       n10000-PRICE_HEAVY-NEW_COLLECTION-s311.txt
+same       n100000-BALANCED-SAME-s311.txt
+same       n100000-BALANCED-NEW_COLLECTION-s311.txt
+same       n100000-PRICE_HEAVY-SAME-s311.txt
+same       n100000-PRICE_HEAVY-NEW_COLLECTION-s311.txt

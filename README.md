@@ -114,8 +114,10 @@ The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections
 |---|---|
 | Every measured answer is compared with a fresh search | 67.2 million answers of caches that must be exact, 0 wrong ([output](runs/m2/check-seed1.txt)) |
 | A second simulation, written from the rules and not from the program | All counts match |
-| Bugs planted on purpose, one at a time ([script](simulator/mutations.py)) | The tests catch 46 of 46 |
-| Automated tests | 162, on every push |
+| The cache on Lucene with real products and queries (ESCI) and simulated changes, compared with a fresh search | 80,000 answers, 0 different ([output](runs/m3/step7)) |
+| Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py)) | The tests catch 130 of 130 |
+| A separate reviewer tried to break the cache | Found 2 ways to get a wrong answer. Both are fixed ([details](docs/CORRECTNESS.md#m3-step-7-an-attack-on-the-claim)) |
+| Automated tests | 238, on every push |
 
 ## Quick start
 
@@ -146,7 +148,7 @@ java -Xmx1200m -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Mai
 | Folder | Content |
 |---|---|
 | [`core/`](core) | Both caches in plain Java, without libraries: small entries only (the chosen design) and repair. Exact RRF |
-| [`search/`](search) | Real search with Lucene, in progress: exact text and vector lists with filters, frozen BM25 statistics |
+| [`search/`](search) | Real search with Lucene: exact text and vector lists with filters, statistics epochs, and the measurements on real data |
 | [`simulator/`](simulator) | The simulated shop and its searches, every cache that is compared, and the decision programs |
 | [`docs/`](docs) | Rules and decisions, correctness, related work, and the pictures of this page |
 | [`runs/`](runs) | Saved results of the simulator and of the tests |
@@ -157,7 +159,7 @@ The Java packages and some documents still use the working name `hybrid-cache`.
 
 | Document | Read it to find out |
 |---|---|
-| [CORRECTNESS.md](docs/CORRECTNESS.md) | why a repaired answer always equals a fresh one |
+| [CORRECTNESS.md](docs/CORRECTNESS.md) | why a cached answer always equals a fresh one, and what was found when others tried to break this |
 | [DECISIONS.md](docs/DECISIONS.md) | which choices were made and why, with the frozen go or no-go rules |
 | [RELATED_WORK.md](docs/RELATED_WORK.md) | what others did before, and what is different here |
 

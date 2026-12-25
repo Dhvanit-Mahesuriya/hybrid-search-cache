@@ -1,0 +1,240 @@
+All tests of all modules after the fixes of step 7: 238 passed, none failed. SmallEntryCacheTest got one more check afterwards and passed again.
+AdversarialTest > bug_negativeCategoryOtherThanMinusOne_coreAndOracleDisagree() PASSED
+AdversarialTest > gap_lazyRefillWhileBackendAheadBreaksSeqPromise() PASSED
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [1] LAZY PASSED
+AdversarialTest > probe_randomWithReusedIdsAndNegativeZero(RefillPolicy) > [2] EAGER PASSED
+AdversarialTest > probe_changesForUnknownProducts() PASSED
+AdversarialTest > probe_floorProductDeletedAndReinserted() PASSED
+AdversarialTest > probe_updateAtExactlyLDoesNotRefillBetweenDeleteAndInsert() PASSED
+AdversarialTest > probe_negativeZeroTiesWithZero() PASSED
+AdversarialTest > bug_capacityOverflowCrashesOnFirstMiss() PASSED
+AdversarialTest > bug_largeRrfKOverflowsExactComparison() PASSED
+GoldenExampleTest > fuseFlipsOrderWithoutTheNewProduct() PASSED
+GoldenExampleTest > repairingCacheFollowsTheFlip() PASSED
+AttackRandomTest > nastyInput() PASSED
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+LargeRandomOpsTest > productionSizedListsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [1] LAZY PASSED
+RandomOpsTest > randomOperationsMatchBruteForce(RefillPolicy) > [2] EAGER PASSED
+RankedListTest > tieWithFloorScoreUsesProductId() PASSED
+RankedListTest > offerBelowFloorIsIgnored() PASSED
+RankedListTest > offerAboveFloorIsAdded() PASSED
+RankedListTest > offerBelowLastOfFullExhaustedListLeavesEntriesButEndsExhaustion() PASSED
+RankedListTest > offerIntoExhaustedListIsAlwaysAdded() PASSED
+RankedListTest > overflowDropsLastAndSetsFloor() PASSED
+RankedListTest > removeKeepsFloor() PASSED
+RankedListTest > needsRefillOnlyWhenShortAndNotExhausted() PASSED
+RankedListTest > reinsertAtFloorKeyIsAdded() PASSED
+RankedListTest > buildWithAtMostDMatchesIsExhausted() PASSED
+RankedListTest > emptyBuildIsExhausted() PASSED
+RankedListTest > findReturnsStoredEntry() PASSED
+RankedListTest > buildWithMoreThanDMatchesKeepsDAndSetsFloor() PASSED
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [1] LAZY PASSED
+RepairingCacheTest > priceChangeThatKeepsFilterMembershipChangesNothing(RefillPolicy) > [2] EAGER PASSED
+RepairingCacheTest > filterMatchingNothingStaysEmptyWithoutSearching() PASSED
+RepairingCacheTest > missCostsTwoListSearchesAndHitCostsNone() PASSED
+RepairingCacheTest > changesKeepApplyingToAShortList() PASSED
+RepairingCacheTest > lazyRefillWaitsForReadAndSearchesOnlyTheShortList() PASSED
+RepairingCacheTest > duplicateChangeIsIgnored() PASSED
+RepairingCacheTest > eagerRefillSearchesImmediately() PASSED
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [1] LAZY PASSED
+RepairingCacheTest > exactRrfTieThroughTheCache(RefillPolicy) > [2] EAGER PASSED
+RepairingCacheTest > applyReportsOnlyEntriesWhoseListsChanged() PASSED
+RepairingCacheTest > emptyCatalogThenInsert() PASSED
+RepairingCacheTest > priceChangeMovesProductOutOfAndIntoFilter() PASSED
+RrfTest > productInBothListsBeatsOneInOnlyOne() PASSED
+RrfTest > onlyTheFirstLEntriesCount() PASSED
+RrfTest > exactTieIsBrokenByLowerProductId() PASSED
+RrfTest > equalFractionsCompareEqualEvenThoughDoublesDiffer() PASSED
+RrfTest > emptyListsGiveEmptyResult() PASSED
+SmallEntryCacheTest > aNegativeBudgetIsRefused() PASSED
+SmallEntryCacheTest > goldenExample() PASSED
+SmallEntryCacheTest > aProductBelowPlaceLChangesNothing() PASSED
+SmallEntryCacheTest > entriesOfAnOlderEpochAreEvictedFirst() PASSED
+SmallEntryCacheTest > ifScoringFailsTheCacheIsEmptied() PASSED
+SmallEntryCacheTest > anEntryOfAnOlderEpochIsAMiss() PASSED
+SmallEntryCacheTest > theProductAtPlaceLCounts() PASSED
+SmallEntryCacheTest > theEntryReadLongestAgoIsEvicted() PASSED
+SmallEntryCacheTest > aChangeDoesNotScoreEntriesOfAnOlderEpoch() PASSED
+SmallEntryCacheTest > withoutMemoryEveryReadSearches() PASSED
+SmallEntryCacheTest > anOldChangeHasNoEffect() PASSED
+SmallEntryCacheTest > theOldVersionMustBeOfTheSameProduct() PASSED
+Bm25ScoringTest > statisticsAreFrozenAtTheStart() PASSED
+Bm25ScoringTest > scoreWorkedOutByHand() PASSED
+D14HandCheckedTest > shrinkingKeepsTheFlagForFewerThanLMatches() PASSED
+D14HandCheckedTest > equalKeysKeepTheEntry() PASSED
+D14HandCheckedTest > changesBelowPlaceLKeepTheEntry() PASSED
+D14HandCheckedTest > theLatestReasonCounts() PASSED
+D14HandCheckedTest > oneChangedListIsEnough() PASSED
+D14HandCheckedTest > aProductThatLeavesTheFirstLDeletesTheEntry() PASSED
+D14HandCheckedTest > aListWithExactlyLMatchesHasAKeyAtPlaceL() PASSED
+D14HandCheckedTest > shrinkingIsNotAReadAndSmallEntriesGoLast() PASSED
+D14HandCheckedTest > anEntryLargerThanTheMemoryIsNotKept() PASSED
+D14HandCheckedTest > whenMemoryIsFullTheEntryReadLongestAgoIsShrunk() PASSED
+D14HandCheckedTest > anEntryFusesAgainBeforeItShrinks() PASSED
+D14HandCheckedTest > smallEntriesOnlyEvictsTheEntryReadLongestAgo() PASSED
+D14HandCheckedTest > theProductAtPlaceLItselfCounts() PASSED
+D14HandCheckedTest > theFilterDecidesWhetherAVersionHasAKey() PASSED
+D14HandCheckedTest > equalScoresAreDecidedByTheId() PASSED
+D14HandCheckedTest > sizesOfTheTableInD14() PASSED
+D14HandCheckedTest > aListWithFewerThanLMatchesIsAlwaysAffected() PASSED
+D14HandCheckedTest > anEntryThatNeedsARefillIsRemovedInsteadOfShrunk() PASSED
+D14HandCheckedTest > roomIsMadeAfterAChangeThatMakesListsLonger() PASSED
+D14HandCheckedTest > aFullEntryIsRefilledWhenItIsRead() PASSED
+D14HandCheckedTest > aProductThatEntersTheFirstLDeletesTheEntry() PASSED
+DecisionD14Test > theVerdictOrderIsThatOfD9() PASSED
+DecisionD14Test > aMissingRowBlocksTheVerdict() PASSED
+DecisionD14Test > aRunHasThe37RowsThatTheDecisionNeeds() PASSED
+DecisionD14Test > smallEntriesOnlyCannotRescueShrink() PASSED
+DecisionD14Test > thirtyPercentLimitsAreInclusiveAndExact() PASSED
+DecisionD14Test > theBestTtlIsChosenAsInD9() PASSED
+DecisionD14Test > sensitivityChecksDoNotDecide() PASSED
+DecisionD14Test > theOtherConditionsAreAlsoNeededAlone() PASSED
+DecisionD14Test > theSettingsAreThoseOfTheText() PASSED
+DecisionD14Test > theReportNamesTheResultAndEveryCheck() PASSED
+DecisionD14Test > noVerdictForMissingDuplicatedOrOtherRuns() PASSED
+DecisionD14Test > smallEntriesOnlyMustAlsoPassC2() PASSED
+DecisionD14Test > thePlansHave80RunsEach() PASSED
+DecisionD14Test > mediansOverTheFiveSeeds() PASSED
+DecisionD14Test > onlySeeds6To10Count() PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [1] "no-cache" PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [2] "clear-all" PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [3] "delete-affected" PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [4] "shrink" PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [5] "full-only" PASSED
+DecisionD14Test > aStaleExactStrategyBlocksTheVerdict(String) > [6] "small-only" PASSED
+DecisionD14Test > fullEntriesStayIfTheyHelpInFourCellsAtOneSize() PASSED
+DecisionD14Test > smallEntriesOnlyNeedTheirOwnGo() PASSED
+DecisionTest > thirtyPercentLimitIsInclusiveAndExact() PASSED
+DecisionTest > noVerdictForMissingDuplicatedOrMixedRuns() PASSED
+DecisionTest > noCacheIsTheBaselineWhenNoTtlQualifies() PASSED
+DecisionTest > discussWhenOneToThreeWinAtEitherSize() PASSED
+DecisionTest > onePercentLimitIsInclusiveAndExact() PASSED
+DecisionTest > staleExactStrategyBlocksTheVerdict() PASSED
+DecisionTest > mediansNotMeans() PASSED
+DecisionTest > goWhenFourOrMoreCellsWinAtBothSizes() PASSED
+DecisionTest > noGoWhenZeroWinAtEitherSize() PASSED
+DecisionTest > runsOfOtherCellsAreIgnored() PASSED
+HandCheckedTest > histogramNeverReportsBelowTheTrueValue() PASSED
+HandCheckedTest > searchesByCause() PASSED
+HandCheckedTest > staleRateHitsAndSearches() PASSED
+HandCheckedTest > memoryModelByHand() PASSED
+HandCheckedTest > deleteAffectedInvalidatesOnlyWhatChanges() PASSED
+HandCheckedTest > strategyReportsAccountedBytes() PASSED
+HandCheckedTest > lruEvictsLeastRecentlyUsed() PASSED
+HandCheckedTest > budgetIndependentStrategiesStopOnEviction() PASSED
+HandCheckedTest > lruBudgetUnit() PASSED
+NeverStaleTest > theStrategiesOfD14AreNeverStale(ChangeMix) > [1] BALANCED PASSED
+NeverStaleTest > theStrategiesOfD14AreNeverStale(ChangeMix) > [2] PRICE_HEAVY PASSED
+NeverStaleTest > theStrategiesOfD14AreNeverStale(ChangeMix) > [3] CHURN PASSED
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [1] BALANCED PASSED
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [2] PRICE_HEAVY PASSED
+NeverStaleTest > exactStrategiesAreNeverStale(ChangeMix) > [3] CHURN PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [1] BALANCED, 0 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [2] BALANCED, 1 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [3] BALANCED, 10 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [4] PRICE_HEAVY, 0 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [5] PRICE_HEAVY, 1 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [6] PRICE_HEAVY, 10 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [7] CHURN, 0 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [8] CHURN, 1 PASSED
+ReferenceComparisonD14Test > everyCountMatchesTheReference(ChangeMix, int) > [9] CHURN, 10 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [1] BALANCED, 0 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [2] BALANCED, 5 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [3] BALANCED, 50 PASSED
+CacheOnLuceneTest > everyAnswerEqualsAFreshSearch() PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [4] PRICE_HEAVY, 0 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [5] PRICE_HEAVY, 5 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [6] PRICE_HEAVY, 50 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [7] CHURN, 0 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [8] CHURN, 5 PASSED
+ReferenceComparisonTest > everyCountMatchesTheReference(ChangeMix, int) > [9] CHURN, 50 PASSED
+ReferenceD14Test > theWrittenRulesNeverReturnAStaleResult(ChangeMix) > [1] BALANCED PASSED
+ReferenceD14Test > theWrittenRulesNeverReturnAStaleResult(ChangeMix) > [2] PRICE_HEAVY PASSED
+ReferenceD14Test > theWrittenRulesNeverReturnAStaleResult(ChangeMix) > [3] CHURN PASSED
+SavedD9Test > aSeedStillGivesTheSameWorkload(ChangeMix, long, String) > [1] "BALANCED", "3", "8ca4c4a2c1596406" PASSED
+SavedD9Test > aSeedStillGivesTheSameWorkload(ChangeMix, long, String) > [2] "PRICE_HEAVY", "4", "fe00395a28ad46aa" PASSED
+SavedD9Test > aSeedStillGivesTheSameWorkload(ChangeMix, long, String) > [3] "CHURN", "5", "266004d712a51e15" PASSED
+SavedD9Test > theD9ReportStaysTheSame() PASSED
+SimBackendTest > keptListsAreDroppedOnlyWhenAChangeCanAlterThem() PASSED
+SimBackendTest > fullSearchCheckCatchesAStaleKeptList() PASSED
+SimBackendTest > ranksAfterMatchesRankOrder() PASSED
+SimBackendTest > searchesEqualBruteForceThroughChanges() PASSED
+SimBackendTest > changesMustArriveInOrder() PASSED
+WorkloadTest > productIdsAreRandom() PASSED
+WorkloadTest > shareOfTopicWords() PASSED
+WorkloadTest > everyChangeCarriesTheVersionItReplaces(ChangeMix) > [1] BALANCED PASSED
+WorkloadTest > everyChangeCarriesTheVersionItReplaces(ChangeMix) > [2] PRICE_HEAVY PASSED
+WorkloadTest > everyChangeCarriesTheVersionItReplaces(ChangeMix) > [3] CHURN PASSED
+WorkloadTest > queryVectorsComeFromTheQuerysOwnTopic() PASSED
+WorkloadTest > priceChangesAreSmallStepsFromTheOldPrice() PASSED
+WorkloadTest > changeRateAndPopularity() PASSED
+WorkloadTest > vectorNoise() PASSED
+WorkloadTest > changeMixAndTargets(ChangeMix) > [1] BALANCED PASSED
+WorkloadTest > changeMixAndTargets(ChangeMix) > [2] PRICE_HEAVY PASSED
+WorkloadTest > changeMixAndTargets(ChangeMix) > [3] CHURN PASSED
+WorkloadTest > productsTextLengthPricesAndCategories() PASSED
+WorkloadTest > queryLengthsFilterSharesAndPriceBands() PASSED
+CacheOnLuceneTest > everyAnswerIsRightAcrossManyEpochs() PASSED
+EpochDriftTest > changesFollowTheRules() PASSED
+EpochDriftTest > priceChangesAloneNeverMakeADifference() PASSED
+EpochDriftTest > theLongestGoodEpochEndsBeforeTheFirstCheckpointAboveFivePercent() PASSED
+EpochDriftTest > theMedianOfAnEvenNumberIsTheLowerMiddleValue() PASSED
+EpochDriftTest > theQueriesAreAsTheRulesSay() PASSED
+EpochDriftTest > fewerCheckpointsGiveTheSameNumbersThere() PASSED
+EpochDriftTest > sameResultAsWithSeparateIndexes() PASSED
+EpochTest > anEpochEndsAfterItsNumberOfChanges() PASSED
+EpochTest > aMergeBeforeANewEpochChangesNothing() PASSED
+EpochTest > aWordThatIsNewInThisEpochWorksInSearchAndCache() PASSED
+EpochTest > anEntryOfAnOlderEpochIsNeverUsed() PASSED
+EpochTest > statisticsStayFrozenDuringChangesAndMerges() PASSED
+EsciDriftTest > oneCellIsEnoughToChangeTheOutcome() PASSED
+EsciDriftTest > newTextsComeInTheRightOrder() PASSED
+EsciDriftTest > changesUseTheGivenSharesAndOrder() PASSED
+EsciDriftTest > aSavedRunIsReadBackAndTheSeedDecidesEverything() PASSED
+EsciDriftTest > aSummaryUsesOnlyCompleteRunsOfItsOwnVersion() PASSED
+EsciDriftTest > theMedianDecidesAndTheWorstIsReported() PASSED
+EsciDriftTest > theThreeOutcomes() PASSED
+EsciDriftTest > withoutGitThereIsNoVersion() PASSED
+EsciReplayTest > aProductWithAnotherScoreIsNoticed() PASSED
+EsciReplayTest > theProductsSetAsideAreNotInTheCatalogue() PASSED
+EsciReplayTest > anInexactSumIsNoticed() PASSED
+EsciReplayTest > filesAreReadAsTheRulesSay() PASSED
+EsciReplayTest > aWrongAnswerIsReported() PASSED
+EsciReplayTest > factsAreCountedCorrectly() PASSED
+EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact() PASSED
+ExactSearchTest > aRepeatedQueryWordCountsOnce() PASSED
+ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT PASSED
+ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR PASSED
+ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [1] TEXT PASSED
+ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21 PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22 PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23 PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24 PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25 PASSED
+ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26 PASSED
+ExactSearchTest > textListNeedsAWordEvenWithAFilter() PASSED
+GoldenLuceneTest > newProductFlipsTheOrderWithoutEnteringTheResult() PASSED
+InputChecksTest > everyProductHasAVectorOfTheSameLength() PASSED
+InputChecksTest > aSearchNeedsAPositiveLimit() PASSED
+InputChecksTest > changeNumbersStartAtOne() PASSED
+InputChecksTest > aBadQueryVectorIsRefusedAndDoesNotHarmOtherEntries() PASSED
+ScoreBitsTest > longTextsAndExtremeCounts() PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1 PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2 PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3 PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4 PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5 PASSED
+ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6 PASSED
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11 PASSED
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12 PASSED
+ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13 PASSED
+SmallCatalogueTest > luceneVersionIsPinned() PASSED
+SmallCatalogueTest > textSearchFindsTheMugs() PASSED
+SmallCatalogueTest > vectorsMustHaveLengthOne() PASSED
+SmallCatalogueTest > productsWithoutBrandShareCategoryZero() PASSED
+SmallCatalogueTest > analyzerLowersCaseAndKeepsWordEndings() PASSED
+SumOrderTest > everyWordScoreIsAMultipleOfTheUnitOfItsWeight() PASSED
+SumOrderTest > aQueryWhoseSumDependsOnTheOrderIsRefused() PASSED
+BUILD SUCCESSFUL in 3m 22s

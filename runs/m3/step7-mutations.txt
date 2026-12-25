@@ -1,0 +1,241 @@
+All 84 planted bugs of M3, run on the code after the fixes of step 7. 84 of 84 are caught.
+Each group ran with the tests of its step. "NOT CAUGHT" below means: not by the tests named in the heading. Each of these four bugs is
+caught by the tests of a later heading.
+
+== Step 2, ScoreBitsTest
+caught: step 2: cache uses the exact length, not the rounded one
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts()
+caught: step 2: search uses live statistics, not the frozen ones
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts(); ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13
+caught: step 2: search freezes only the word counts, not the number of products
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts(); ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13
+caught: step 2: deleted products are counted in the statistics
+    by: ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13
+caught: step 2: search uses the live count for a word that is new or occurred once
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: a new word counts as 0 products
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts(); ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13
+caught: step 2: cache keeps its word scorers after the epoch ends
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: cache adds the words as float, not double
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: cache does not round the sum to float
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts()
+caught: step 2: cache counts a repeated word once
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts()
+caught: step 2: cache gives score 0 where no word matches
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6; ScoreBitsTest > longTextsAndExtremeCounts()
+caught: step 2: cache splits words at spaces, without the analyzer
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: cache has its own vector formula
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: index stores vectors with half precision
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: vector search still sees deleted products
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: an update keeps the old version in the index
+    by: ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [1] 1; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [2] 2; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [3] 3; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [4] 4; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [5] 5; ScoreBitsTest > cacheScoresEqualLuceneScoresBitForBit(long) > [6] 6
+caught: step 2: BM25 b = 0.7 in search and cache
+    by: ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [1] 11; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [2] 12; ScoreBitsTest > sameAsPlainLuceneAndAsAnIndependentFormula(long) > [3] 13
+
+17 of 17 planted bugs caught
+
+== Step 3, ExactSearchTest
+caught: step 3: text takes Lucene's own first 100 and sorts them by ID afterwards
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [1] TEXT
+caught: step 3: vector keeps any of the tied products, then sorts by ID
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR
+caught: step 3: text gives ties to the higher ID
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [1] TEXT
+caught: step 3: with a filter, products without any query word match
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > textListNeedsAWordEvenWithAFilter()
+caught: step 3: the filter adds to the text score
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: the highest price is excluded
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: the lowest price is excluded
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: the category is ignored
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: products without a brand pass every brand filter
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: vector filters after choosing the first 100
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26
+caught: step 3: vector search skips the last segment
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR
+caught: step 3: vector keeps one product too few
+    by: ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR
+caught: step 3: searches do not see the newest changes
+    by: ExactSearchTest > filterLimitsAreInclusive(ListKind) > [1] TEXT; ExactSearchTest > filterLimitsAreInclusive(ListKind) > [2] VECTOR; ExactSearchTest > randomSearchesEqualAFullSort(long) > [1] 21; ExactSearchTest > randomSearchesEqualAFullSort(long) > [2] 22; ExactSearchTest > randomSearchesEqualAFullSort(long) > [3] 23; ExactSearchTest > randomSearchesEqualAFullSort(long) > [4] 24; ExactSearchTest > randomSearchesEqualAFullSort(long) > [5] 25; ExactSearchTest > randomSearchesEqualAFullSort(long) > [6] 26; ExactSearchTest > textListNeedsAWordEvenWithAFilter(); ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [1] TEXT; ExactSearchTest > tieAtPlace100GoesToTheLowestIds(ListKind) > [2] VECTOR
+
+13 of 13 planted bugs caught
+
+== Step 4, SmallEntryCacheTest in core
+caught: step 4: checks only the new key, not the old key
+    by: SmallEntryCacheTest > anOldChangeHasNoEffect(); SmallEntryCacheTest > theProductAtPlaceLCounts()
+caught: step 4: checks only the old key, not the new key
+    by: SmallEntryCacheTest > goldenExample()
+caught: step 4: 'above' instead of 'at or above' the stored key
+    by: SmallEntryCacheTest > theProductAtPlaceLCounts()
+caught: step 4: compares only the score, not the product ID on a tie
+    by: SmallEntryCacheTest > theProductAtPlaceLCounts()
+NOT CAUGHT: step 4: a list with fewer than L matches is treated as not affected
+caught: step 4: the stored key is the one at place L - 1
+    by: SmallEntryCacheTest > theProductAtPlaceLCounts()
+NOT CAUGHT: step 4: the vector list is not checked
+NOT CAUGHT: step 4: a change of only price or category is ignored
+caught: step 4: the cache searches only to depth K
+    by: SmallEntryCacheTest > aProductBelowPlaceLChangesNothing(); SmallEntryCacheTest > goldenExample()
+caught: step 4: a change applied before counts again
+    by: SmallEntryCacheTest > anOldChangeHasNoEffect(); SmallEntryCacheTest > ifScoringFailsTheCacheIsEmptied()
+
+7 of 10 planted bugs caught
+
+== Step 4, CacheOnLuceneTest
+caught: step 4: a list with fewer than L matches is treated as not affected
+    by: CacheOnLuceneTest > everyAnswerEqualsAFreshSearch(); CacheOnLuceneTest > everyAnswerIsRightAcrossManyEpochs()
+
+1 of 1 planted bugs caught
+caught: step 4: the vector list is not checked
+    by: CacheOnLuceneTest > everyAnswerEqualsAFreshSearch(); CacheOnLuceneTest > everyAnswerIsRightAcrossManyEpochs()
+
+1 of 1 planted bugs caught
+caught: step 4: a change of only price or category is ignored
+    by: CacheOnLuceneTest > everyAnswerEqualsAFreshSearch(); CacheOnLuceneTest > everyAnswerIsRightAcrossManyEpochs()
+
+1 of 1 planted bugs caught
+
+== Step 5, EpochTest
+caught: step 5: an old entry is used after a new epoch
+    by: EpochTest > anEntryOfAnOlderEpochIsNeverUsed()
+caught: step 5: the epoch number is not stored in the entry
+    by: EpochTest > anEntryOfAnOlderEpochIsNeverUsed()
+caught: step 5: search counts the statistics again every time
+    by: EpochTest > aWordThatIsNewInThisEpochWorksInSearchAndCache(); EpochTest > statisticsStayFrozenDuringChangesAndMerges()
+caught: step 5: search and cache count the statistics again during an epoch
+    by: EpochTest > statisticsStayFrozenDuringChangesAndMerges()
+caught: step 5: a merge changes the statistics
+    by: EpochTest > statisticsStayFrozenDuringChangesAndMerges()
+caught: step 5: the epoch number does not increase
+    by: EpochTest > anEntryOfAnOlderEpochIsNeverUsed(); EpochTest > anEpochEndsAfterItsNumberOfChanges(); EpochTest > statisticsStayFrozenDuringChangesAndMerges()
+caught: step 5: the cache keeps scoring with the statistics of the first epoch
+    by: EpochTest > aWordThatIsNewInThisEpochWorksInSearchAndCache(); EpochTest > statisticsStayFrozenDuringChangesAndMerges()
+caught: step 5: an epoch starts one change too late
+    by: EpochTest > anEpochEndsAfterItsNumberOfChanges()
+caught: step 5: a new epoch does not count the newest changes
+    by: EpochTest > anEntryOfAnOlderEpochIsNeverUsed(); EpochTest > anEpochEndsAfterItsNumberOfChanges()
+NOT CAUGHT: step 5: a change scores the entries of older epochs
+
+9 of 10 planted bugs caught
+
+== Step 5, SmallEntryCacheTest in core
+caught: step 5: a change scores the entries of older epochs
+    by: SmallEntryCacheTest > aChangeDoesNotScoreEntriesOfAnOlderEpoch()
+
+1 of 1 planted bugs caught
+
+== Step 6, EsciReplayTest
+caught: step 6: the cache is not told about changes
+    by: EsciReplayTest > aWrongAnswerIsReported(); EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact()
+caught: step 6: the cache gets the new version as the old one
+    by: EsciReplayTest > aWrongAnswerIsReported(); EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact()
+caught: step 6: brands differ by upper and lower case
+    by: EsciReplayTest > filesAreReadAsTheRulesSay()
+caught: step 6: a query filters on products without a brand
+    by: EsciReplayTest > factsAreCountedCorrectly()
+caught: step 6: a query gets the vector of a product
+    by: EsciReplayTest > filesAreReadAsTheRulesSay()
+caught: step 6: another score from search is not noticed
+    by: EsciReplayTest > aProductWithAnotherScoreIsNoticed()
+caught: step 6: lists with exactly 100 matches count as short
+    by: EsciReplayTest > factsAreCountedCorrectly()
+
+7 of 7 planted bugs caught
+
+== Decision B, EpochDriftTest and EsciDriftTest
+caught: decision B: both answers use the frozen statistics
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes(); EsciDriftTest > aSavedRunIsReadBackAndTheSeedDecidesEverything()
+caught: decision B: the frozen statistics follow the changes
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: the first difference is overwritten by later ones
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: exactly 5% counts as too many
+    by: EpochDriftTest > theLongestGoodEpochEndsBeforeTheFirstCheckpointAboveFivePercent()
+caught: decision B: a checkpoint is measured one change too early
+    by: EpochDriftTest > sameResultAsWithSeparateIndexes()
+caught: decision B: new collections use every brand
+    by: EpochDriftTest > changesFollowTheRules()
+caught: decision B, ESCI: an epoch of exactly 1,000 changes is not enough
+    by: EsciDriftTest > theThreeOutcomes()
+caught: decision B, ESCI: danger for new collections is not reported
+    by: EsciDriftTest > oneCellIsEnoughToChangeTheOutcome(); EsciDriftTest > theThreeOutcomes()
+caught: decision B, ESCI: a new collection starts with the farthest product
+    by: EsciDriftTest > newTextsComeInTheRightOrder()
+caught: decision B, ESCI: a text change keeps the old text
+    by: EsciDriftTest > changesUseTheGivenSharesAndOrder()
+caught: decision B, ESCI: the change mix is always BALANCED
+    by: EsciDriftTest > changesUseTheGivenSharesAndOrder()
+caught: decision B, ESCI: every seed makes the same changes and prices
+    by: EsciDriftTest > aSavedRunIsReadBackAndTheSeedDecidesEverything()
+
+12 of 12 planted bugs caught
+
+== Step 7, SmallEntryCacheTest in core
+caught: step 7, core: entries stay in the cache when scoring failed
+    by: SmallEntryCacheTest > ifScoringFailsTheCacheIsEmptied()
+caught: step 7, core: a change does not count as applied when scoring failed
+    by: SmallEntryCacheTest > ifScoringFailsTheCacheIsEmptied()
+caught: step 7, core: the caller does not hear that scoring failed
+    by: SmallEntryCacheTest > ifScoringFailsTheCacheIsEmptied()
+
+3 of 3 planted bugs caught
+
+== Step 7
+caught: step 7: the replay compares nothing
+    by: EsciReplayTest > aWrongAnswerIsReported()
+
+1 of 1 planted bugs caught
+caught: step 7: the sum of the words is checked in one order only
+    by: EsciReplayTest > anInexactSumIsNoticed()
+
+1 of 1 planted bugs caught
+caught: step 7: the cache gets a vector score that is one bit lower
+    by: EsciReplayTest > aWrongAnswerIsReported(); EsciReplayTest > everyAnswerEqualsAFreshSearchAndEveryScoreIsExact()
+
+1 of 1 planted bugs caught
+caught: step 7: a query whose sum depends on the order is searched
+    by: SumOrderTest > aQueryWhoseSumDependsOnTheOrderIsRefused()
+
+1 of 1 planted bugs caught
+caught: step 7: the unit of a word score is taken too large
+    by: SumOrderTest > everyWordScoreIsAMultipleOfTheUnitOfItsWeight()
+
+1 of 1 planted bugs caught
+caught: step 7: a query vector of another length is accepted
+    by: InputChecksTest > aBadQueryVectorIsRefusedAndDoesNotHarmOtherEntries()
+
+1 of 1 planted bugs caught
+caught: step 7: a query vector with NaN is accepted
+    by: InputChecksTest > aBadQueryVectorIsRefusedAndDoesNotHarmOtherEntries()
+
+1 of 1 planted bugs caught
+caught: step 7: a product vector of another length is accepted
+    by: InputChecksTest > everyProductHasAVectorOfTheSameLength()
+
+1 of 1 planted bugs caught
+caught: step 7: same products and new collection are swapped
+    by: EsciDriftTest > newTextsComeInTheRightOrder()
+
+1 of 1 planted bugs caught
+caught: step 7: the best seed decides, not the median
+    by: EsciDriftTest > theMedianDecidesAndTheWorstIsReported()
+
+1 of 1 planted bugs caught
+caught: step 7: a run of another version is used
+    by: EsciDriftTest > aSummaryUsesOnlyCompleteRunsOfItsOwnVersion()
+
+1 of 1 planted bugs caught
+caught: step 7: an error text of git counts as a version
+    by: EsciDriftTest > withoutGitThereIsNoVersion()
+
+1 of 1 planted bugs caught

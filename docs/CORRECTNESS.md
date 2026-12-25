@@ -118,7 +118,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - An independent BM25 formula agrees within 1e-5, and plain Lucene agrees in every bit once no deleted copies are left. These two checks catch mistakes that search and cache share.
 - 17 of 17 planted bugs are caught (`runs/m3/step2-mutations.txt`). In the first run it was 14: two bugs were missed and one did not compile. The tests had almost no words that were new in an epoch, and the deletion test had no deleted copies left in the index. Both are fixed.
 
-**Not shown by this step:** the choice of the first 100 (step 3, below), the cache itself (step 4), and real product data (step 6). The exactness of the sum is tested, not proven for every catalogue size.
+**Not shown by this step:** the choice of the first 100 (step 3, below), the cache itself (step 4), and real product data (step 6). The exactness of the sum was only tested here. Step 7 found a query that breaks it, and replaced the test by a rule.
 
 ## M3, step 3: exact search on Lucene
 **Claim:** both lists of `LuceneCatalog` equal the first `L` of a full sort of all live products that pass the filter, by score, then product ID.
@@ -190,4 +190,39 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 
 **Limits:** one seed for each size. The fresh search and the cache share Lucene's scoring; the independent checks are in steps 2 to 4. The savings were not measured here: with 1 change for every 10 reads, 10 times the highest rate in D14, the number of answers from the cache says nothing about savings.
 
-**Not shown yet:** changes and new epochs while a search is running (M4).
+**Not shown by this step:** changes and new epochs while a search is running (M4).
+
+## M3, step 7: an attack on the claim
+A separate agent got the brief, the code and the claim of steps 2 to 6, but not our documents, saved results or planted bugs. Its task was to break the claim. **It succeeded twice.** Each finding came with a running test and was checked against the code before anything was changed.
+
+**Wrong answers, now fixed**
+
+| Finding | What happened | Now |
+|---|---|---|
+| The order of adding | Lucene and the cache add the word scores in another order. With 990 query words on 100,000 products the sum in `double` was rounded, the two scores differed, and the cache kept a wrong answer | Such a query is refused |
+| An error during a change | One query with a bad vector was stored, because no product matched it. Later changes then failed at this entry, and the cache kept wrong answers for other queries. Repeating the failed change after another one had no effect | Bad vectors are refused, and an error empties the cache |
+
+**Why no order of adding matters now.** Lucene's score of one word is `weight - weight / (1 + x)` with `x >= 0`, computed in `float`.
+- It is at most the weight.
+- It is a multiple of half an ulp of the weight. If the subtracted part is at least half the weight, the subtraction is exact. If not, the result is at least half the weight, and has no smaller digits.
+- So every partial sum is a multiple of the smallest such unit, and at most the sum of the weights. If that is below 2^53 units, a `double` holds it without rounding, in every order and for every product.
+
+`LuceneScoring.requireExactSums` checks this once per search. `SumOrderTest` tests the two properties of the word score with 200,000 random cases. All 5,000 ESCI queries pass with both catalogue sizes.
+
+**Weak tests and programs, now fixed**
+- The replay compared text scores only, not vector scores. No test showed that it reports a wrong answer.
+- Its check of the word sums looked at one order only.
+- Two planted mistakes in the program of decision B were not caught by its tests: swapped kinds of new products, and the best seed in place of the median. The program itself was right in both places.
+- The summary of decision B accepted runs of another version. All 40 saved runs have the same version, so this did not matter for the result.
+
+**What the attack did not break:** 64,400 random changes and 429,158 answers against its own oracle, which has its own words, BM25, filter, order and RRF. 30,000 difficult texts. All 65,536 inputs of the decision rule that it tried. The drift measurement against its own oracle. A shorter version of the random attack stays as `AttackRandomTest`.
+
+**Evidence after the fixes** (version `f66333f`)
+- 238 tests pass (`runs/m3/step7-tests.txt`).
+- 84 of 84 planted bugs of M3 are caught (`runs/m3/step7-mutations.txt`).
+- Both replays were repeated: 0 differences in 50,000 and 30,000 answers, with the same counts as before (`runs/m3/step7`). Every vector score that search returned is now compared too.
+- Decision B was repeated for seed 311: 8 of 8 runs are the same (`runs/m3/step7/drift-compare.txt`).
+
+**The claim at the end of M3:** for one thread, if every change goes to the catalogue first and then to the cache, with the exact old version, before the next read, then every answer of the cache equals a fresh search in the same epoch, fused with RRF. Queries and products that break the input rules are refused with an error.
+
+**Not shown yet:** changes and new epochs while a search is running, and crashes (M4). The attack did not examine the Panama vector code of Lucene, an index that already contains products when it is opened, or the simulator.

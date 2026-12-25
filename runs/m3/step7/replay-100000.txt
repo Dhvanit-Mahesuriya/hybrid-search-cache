@@ -1,0 +1,4 @@
+Real ESCI products and queries. Prices, filters, popularity and changes are simulated.
+Version f66333f, Settings[products=100000, asideFrom=100000, reads=30000, changes=3000, changesPerEpoch=1000, cachedEntries=2500, seed=402]
+differences: 0
+Result[reads=30000, hits=20893, misses=9107, changes=3000, epochs=4, deleted=2448, evicted=1730, outdated=2429, differences=[], scoresChecked=1439890, mostWordsScored=12, indexSeconds=9.5237962, replaySeconds=1597.7145937]
