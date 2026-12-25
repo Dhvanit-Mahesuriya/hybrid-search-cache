@@ -1,0 +1,17 @@
+# Planted bugs of M4, second run of the 3 that were not caught
+# Two tests were added: ProductStoreTest.aSnapshotIsOneMoment, and plain searches in PipelineTest.readersAndChangesAtTheSameTime.
+# "The index is committed before the batch is applied" was not a bug and was replaced by "a restart serves searches before applying the outbox".
+
+caught: M4: a miss stores its answer without the read lock
+    by: PipelineTest > readersAndChangesAtTheSameTime()
+
+1 of 1 planted bugs caught
+caught: M4: a restart serves searches before applying the outbox
+    by: CrashTest > everyRestartRecoversToCorrectResults(String) > [11] "search: a miss after its searches, before storing"; CrashTest > everyRestartRecoversToCorrectResults(String) > [1] "store: before the counter"; CrashTest > everyRestartRecoversToCorrectResults(String) > [2] "store: before the product row"; CrashTest > everyRestartRecoversToCorrectResults(String) > [3] "store: before the outbox row"; CrashTest > everyRestartRecoversToCorrectResults(String) > [4] "store: before the commit"; CrashTest > everyRestartRecoversToCorrectResults(String) > [5] "store: after the commit"; CrashTest > everyRestartRecoversToCorrectResults(String) > [6] "relay: after reading a batch"; CrashTest > everyRestartRecoversToCorrectResults(String) > [7] "relay: after the index change, before the cache"; CrashTest > everyRestartRecoversToCorrectResults(String) > [8] "relay: after the cache"; CrashTest > everyRestartRecoversToCorrectResults(String) > [9] "relay: before the index commit"; PipelineTest > aRestartContinuesAndAMissingIndexIsRebuilt(); ProcessKillTest > aKilledProcessRecoversToCorrectResults()
+
+1 of 1 planted bugs caught
+
+caught: M4: the snapshot for a rebuild is not one transaction
+    by: ProductStoreTest > aSnapshotIsOneMoment()
+
+1 of 1 planted bugs caught

@@ -71,6 +71,28 @@ class ProductStoreTest {
         assertEquals(List.of(1L), store.after(0, 1).stream().map(OutboxRow::seq).toList());
     }
 
+    /** A change committed while a snapshot is read belongs to neither half of it: the products match the number. */
+    @Test
+    void aSnapshotIsOneMoment() {
+        SplittableRandom random = new SplittableRandom(6);
+        ProductStore writer = store(CrashPoints.NONE);
+        for (int i = 0; i < 5; i++) {
+            writer.upsert(Products.random(i, random));
+        }
+        ShopProduct late = Products.random(2, random);
+        CrashPoints between = point -> {
+            if (point.equals("store: snapshot between the number and the products")) {
+                writer.upsert(late); // another connection, committed before the products are read
+                writer.upsert(Products.random(9, random));
+            }
+        };
+        ProductStore.Snapshot snapshot = store(between).snapshot();
+        assertEquals(5, snapshot.seq());
+        assertEquals(5, snapshot.products().size());
+        assertEquals(List.of(1L, 2L, 3L, 4L, 5L), snapshot.lastSeqs());
+        assertEquals(7, writer.lastSeq());
+    }
+
     @Test
     void aVectorOfAnotherLengthIsRefused() {
         ProductStore store = store(CrashPoints.NONE);

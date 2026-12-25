@@ -78,7 +78,7 @@ class PipelineTest {
             pipeline.startRelay(2);
             AtomicBoolean done = new AtomicBoolean(false);
             AtomicLong compared = new AtomicLong();
-            ExecutorService threads = Executors.newFixedThreadPool(3);
+            ExecutorService threads = Executors.newFixedThreadPool(4);
             List<Future<List<String>>> readers = new ArrayList<>();
             for (int r = 0; r < 3; r++) {
                 SplittableRandom own = random.split();
@@ -95,6 +95,15 @@ class PipelineTest {
                     return wrong;
                 }));
             }
+            SplittableRandom plain = random.split();
+            Future<Long> searcher = threads.submit(() -> { // plain searches, without a check: they must not fail
+                long count = 0;
+                while (!done.get()) {
+                    pipeline.search(queries.get(plain.nextInt(queries.size())));
+                    count++;
+                }
+                return count;
+            });
             for (int i = 0; i < 400; i++) {
                 change(store, random);
             }
@@ -103,6 +112,7 @@ class PipelineTest {
             for (Future<List<String>> f : readers) {
                 assertEquals(List.of(), f.get(60, TimeUnit.SECONDS));
             }
+            assertTrue(searcher.get(60, TimeUnit.SECONDS) > 0);
             threads.shutdown();
             assertNull(pipeline.relayFailure());
             Pipeline.Stats stats = pipeline.stats();

@@ -46,6 +46,8 @@ tasks.test {
     doFirst { tmp.mkdirs() }
     systemProperty("pipeline.postgres.dir", postgresDir.path)
     systemProperty("java.io.tmpdir", tmp.path)
+    // More crashes: ./gradlew :pipeline:test --tests '*CrashTest*' -Dcrash.seeds=6
+    providers.systemProperty("crash.seeds").orNull?.let { systemProperty("crash.seeds", it) }
     testLogging {
         events("passed", "failed", "skipped")
         showStandardStreams = true
