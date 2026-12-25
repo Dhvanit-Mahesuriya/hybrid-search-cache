@@ -104,6 +104,7 @@ class SmallEntryCacheTest {
         assertEquals(0, cache.size());
         assertEquals(0, cache.totalBytes());
         assertEquals(List.of("q CHANGED"), removed);
+        assertEquals(1, cache.emptiedAfterErrors());
         // The caller goes on without repeating the change. The answers must still be right.
         List<Long> fresh = cache.get(query("q"));
         assertFalse(fresh.contains(B));

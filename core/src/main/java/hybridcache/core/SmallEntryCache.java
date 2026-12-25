@@ -36,6 +36,7 @@ public final class SmallEntryCache {
     private long lastAppliedSeq;
     private long reads;
     private long hits;
+    private long emptiedAfterErrors;
 
     /** {@code config}: only K, L and the RRF constant are used. This cache has no spare entries and no refill. */
     public SmallEntryCache(CacheConfig config, SearchBackend backend, Scoring scoring, long budgetBytes,
@@ -99,12 +100,18 @@ public final class SmallEntryCache {
         try {
             deleted = entries.deleteAffected(change, before, backend.epoch());
         } catch (RuntimeException | Error e) {
+            emptiedAfterErrors++;
             while (entries.size() > 0) {
                 listener.removed(entries.evictOldest(), Removal.CHANGED);
             }
             throw e;
         }
         deleted.forEach(key -> listener.removed(key, Removal.CHANGED));
+    }
+
+    /** How often a failed scoring emptied the cache. Not part of {@link CacheStats}, so the simulator's results stay as they are. */
+    public long emptiedAfterErrors() {
+        return emptiedAfterErrors;
     }
 
     public CacheStats stats() {

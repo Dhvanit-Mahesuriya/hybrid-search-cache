@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
 import javax.sql.DataSource;
 
 /**
@@ -20,13 +21,16 @@ import javax.sql.DataSource;
  * commit, so number 8 can commit before number 7, and a reader that has seen 8 skips 7 (brief, trap 4). The counter row
  * stays locked until the commit, so the next writer gets its number only after the previous change has committed. The
  * numbers become visible in order and without gaps, and a rolled-back change also rolls back its number.
+ *
+ * <p>Connections are kept and used again: on Windows, PostgreSQL starts a process for each new one, about 80 ms.
  */
-public final class ProductStore {
+public final class ProductStore implements AutoCloseable {
     private static final String COLUMNS = "text, vector, price_cents, category";
 
     private final DataSource database;
     private final int dimensions;
     private final CrashPoints crash;
+    private final ArrayBlockingQueue<Connection> idle = new ArrayBlockingQueue<>(8);
 
     /** @param dimensions the length of every product vector */
     public ProductStore(DataSource database, int dimensions, CrashPoints crash) {
@@ -75,7 +79,9 @@ public final class ProductStore {
     }
 
     private long change(long productId, ShopProduct after) {
-        try (Connection c = database.getConnection()) {
+        Connection c = borrow();
+        boolean reusable = false;
+        try {
             c.setAutoCommit(false);
             long seq;
             try {
@@ -113,10 +119,46 @@ public final class ProductStore {
                 rollback(c, e);
                 throw e;
             }
+            c.setAutoCommit(true);
+            reusable = true;
             crash.reached("store: after the commit");
             return seq;
         } catch (SQLException e) {
             throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
+        }
+    }
+
+    private Connection borrow() {
+        Connection c = idle.poll();
+        if (c != null) {
+            return c;
+        }
+        try {
+            return database.getConnection();
+        } catch (SQLException e) {
+            throw new StoreException(e);
+        }
+    }
+
+    /** A connection after an error is closed, not used again: its state is not known. */
+    private void giveBack(Connection c, boolean reusable) {
+        if (reusable && idle.offer(c)) {
+            return;
+        }
+        try {
+            c.close();
+        } catch (SQLException e) {
+            // nothing to do: the connection is gone either way
+        }
+    }
+
+    /** Closes the kept connections. */
+    @Override
+    public void close() {
+        for (Connection c = idle.poll(); c != null; c = idle.poll()) {
+            giveBack(c, false);
         }
     }
 
@@ -137,10 +179,16 @@ public final class ProductStore {
 
     /** The current version of a product, or null. */
     public ShopProduct product(long productId) {
-        try (Connection c = database.getConnection()) {
-            return product(c, productId);
+        Connection c = borrow();
+        boolean reusable = false;
+        try {
+            ShopProduct p = product(c, productId);
+            reusable = true;
+            return p;
         } catch (SQLException e) {
             throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
         }
     }
 
@@ -155,8 +203,9 @@ public final class ProductStore {
 
     /** Up to {@code limit} outbox rows after {@code seq}, in order. */
     public List<OutboxRow> after(long seq, int limit) {
-        try (Connection c = database.getConnection();
-             PreparedStatement s = c.prepareStatement("SELECT seq, product_id, old_text, old_vector, old_price_cents, old_category,"
+        Connection c = borrow();
+        boolean reusable = false;
+        try (PreparedStatement s = c.prepareStatement("SELECT seq, product_id, old_text, old_vector, old_price_cents, old_category,"
                      + " new_text, new_vector, new_price_cents, new_category,"
                      + " (extract(epoch FROM committed_at) * 1000000)::bigint FROM outbox WHERE seq > ? ORDER BY seq LIMIT ?")) {
             s.setLong(1, seq);
@@ -168,20 +217,28 @@ public final class ProductStore {
                     rows.add(new OutboxRow(r.getLong(1), id, version(id, r, 3), version(id, r, 7), r.getLong(11)));
                 }
             }
+            reusable = true;
             return rows;
         } catch (SQLException e) {
             throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
         }
     }
 
     /** The number of the last committed change, 0 if there is none. */
     public long lastSeq() {
-        try (Connection c = database.getConnection();
-             ResultSet r = c.createStatement().executeQuery("SELECT last_seq FROM outbox_counter")) {
+        Connection c = borrow();
+        boolean reusable = false;
+        try (ResultSet r = c.createStatement().executeQuery("SELECT last_seq FROM outbox_counter")) {
             r.next();
-            return r.getLong(1);
+            long seq = r.getLong(1);
+            reusable = true;
+            return seq;
         } catch (SQLException e) {
             throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
         }
     }
 
@@ -191,7 +248,9 @@ public final class ProductStore {
 
     /** One REPEATABLE READ transaction, so that the products and the number belong to the same moment. */
     public Snapshot snapshot() {
-        try (Connection c = database.getConnection()) {
+        Connection c = borrow();
+        boolean reusable = false;
+        try {
             c.setAutoCommit(false);
             c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
             try {
@@ -210,6 +269,9 @@ public final class ProductStore {
                     }
                 }
                 c.commit();
+                c.setAutoCommit(true);
+                c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+                reusable = true;
                 return new Snapshot(seq, products, lastSeqs);
             } catch (SQLException | RuntimeException | Error e) {
                 rollback(c, e);
@@ -217,6 +279,8 @@ public final class ProductStore {
             }
         } catch (SQLException e) {
             throw new StoreException(e);
+        } finally {
+            giveBack(c, reusable);
         }
     }
 
