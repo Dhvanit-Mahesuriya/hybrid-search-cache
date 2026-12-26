@@ -299,8 +299,15 @@ The rules are in docs/DECISIONS.md, D18. Every number here comes from the saved 
 | Host, Origin, wrong method, unknown path, large or wrong body, repeated parameter, unknown query or brand, bad price, change of a missing product | 403, 405, 404, 413, 415, 400 or 409 with a JSON message; nothing written |
 | The database closed under the server | 500 with its reason; the server goes on answering |
 | The first load into a store with products, after a change, or with vectors of another length | Refused; nothing written |
-| 20 planted bugs in the server and in the code M5 added to the pipeline (`server/mutations.py`) | 20 of 20 caught |
+| 20 planted bugs in the server and in the code M5 added to the pipeline (`server/mutations.py`), and 2 more for the fix after the attack | 20 of 20, then 2 of 2 caught |
 | The 19 planted bugs of M4 on the changed pipeline code | 19 of 19 caught |
-| Every test of every module, offline | 317 tests, 0 failures |
+| Every test of every module, offline | 317 tests before the attack, 327 after its fix; 0 failures each time |
+| Real data again after the fix (`--seed 7`) | 200 searches, 0 differences; 43 from the cache; 50 changes deleted 38 cached answers; 0 server errors |
+| The attacker's slow-client script against the real-data server | Before the fix: no answer in 8 s with 4 slow clients. After: answered at once |
 
 **Limits.** No login and no HTTPS. The embedded PostgreSQL accepts local connections without a password, so a program on the same computer can change products without the outbox. The page was checked by hand in one browser (keyboard only, phone width, a search, a delete and a price change); it has no automatic browser test.
+
+**The attack at the end of M5.** A separate agent got the brief, the claims and the code (not these documents, the results or the planted bugs) and tried to break the claims. It found two breaks, both of "nothing makes the server stop answering":
+- Four clients that send half a request stopped every answer, with no time limit. Fixed: one virtual thread per request, and the JDK server closes a request after 20 s. With 4 such clients a normal request is now answered at once (9 ms in `AttackTest`); a stalled request is closed after the limit (`StalledRequestTest`).
+- Malformed HTTP is refused by the JDK server itself with an HTML page, not a JSON error. The claim was narrowed (D18); the test checks that each is refused and that the server goes on.
+What held: answers with filters while prices cross the filter bounds and with cache hits (23,400 answers, 18,915 from the cache, all equal to a fresh search), the arithmetic and ranks of explain against the agent's own exact RRF, exact filter results over every brand and price bound, refused changes writing nothing, and the Host and Origin checks. On the real server: 2,880 explains during 40 reprices across the filter bounds, 0 differences. The agent's tests are kept in `AttackTest`.
