@@ -1,0 +1,16 @@
+Dec 26, 2026 1:26:45 PM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+{"part":"memory","strategy":"small-only","repeat":1,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11386656,"countedPerEntry":1741.6,"measuredPerEntry":2504.2}
+{"part":"memory","strategy":"delete-affected","repeat":1,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15337800,"countedPerEntry":3459.2,"measuredPerEntry":6700.7}
+{"part":"memory","strategy":"small-only","repeat":2,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11314544,"countedPerEntry":1741.6,"measuredPerEntry":2488.4}
+{"part":"memory","strategy":"delete-affected","repeat":2,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15337800,"countedPerEntry":3459.2,"measuredPerEntry":6700.7}
+{"part":"memory","strategy":"small-only","repeat":3,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11307504,"countedPerEntry":1741.6,"measuredPerEntry":2486.8}
+{"part":"memory","strategy":"delete-affected","repeat":3,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15335528,"countedPerEntry":3459.2,"measuredPerEntry":6699.7}
+# M6, D19 section 5. Real ESCI products and queries; simulated prices, popularity, traffic and changes.
+# {"args":"memory --data D:/Projects/Project-1/data --work D:/Projects/Project-1/m6-runs/system/work --out D:/Projects/Project-1/m6-runs/system/memory.part","commit":"ae7ed31","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1024,"finishedAt":"2026-12-26T08:15:31.803531400Z","wallSeconds":1127.3} vectorModule=false gc=G1 Young Generation
+{"part":"memory","strategy":"small-only","repeat":1,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11386656,"countedPerEntry":1741.6,"measuredPerEntry":2504.2}
+{"part":"memory","strategy":"delete-affected","repeat":1,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15337800,"countedPerEntry":3459.2,"measuredPerEntry":6700.7}
+{"part":"memory","strategy":"small-only","repeat":2,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11314544,"countedPerEntry":1741.6,"measuredPerEntry":2488.4}
+{"part":"memory","strategy":"delete-affected","repeat":2,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15337800,"countedPerEntry":3459.2,"measuredPerEntry":6700.7}
+{"part":"memory","strategy":"small-only","repeat":3,"entries":4547,"budgetBytes":7920000,"countedBytes":7919036,"measuredBytes":11307504,"countedPerEntry":1741.6,"measuredPerEntry":2486.8}
+{"part":"memory","strategy":"delete-affected","repeat":3,"entries":2289,"budgetBytes":7920000,"countedBytes":7918208,"measuredBytes":15335528,"countedPerEntry":3459.2,"measuredPerEntry":6699.7}

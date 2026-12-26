@@ -1,0 +1,53 @@
+M6, D19 sections 3 to 6. Real ESCI products and queries (100,000 products); simulated prices, popularity, traffic and changes.
+Computer: 13th Gen Intel Core i7-1360P (performance and efficiency cores), 16 logical processors, 15.6 GB, SSD, Windows 11.
+All times in microseconds. Percentiles are nearest-rank over every measured value.
+
+Section 3, speed of one search, without the vector module (as the Rank Lab runs)
+  commit ae7ed31, Java 25.0.5.1, Windows 11 amd64, 16 logical processors, heap 1024 MB, vectorModule=false gc=G1 Young Generation, 210 s
+  first load 2.6 s, pipeline start 7.1 s, 20000 warm-up reads, 50000 measured
+  hit    48848 answers: median     279.9, p95     706.8, p99    1027.1, mean     332.3
+  miss    1152 answers: median    8296.1, p95  120108.4, p99  145961.4, mean   32510.2
+
+Section 3, speed of one search, with --add-modules jdk.incubator.vector
+  commit ae7ed31, Java 25.0.5.1, Windows 11 amd64, 16 logical processors, heap 1024 MB, vectorModule=true gc=G1 Young Generation, 161 s
+  first load 3.0 s, pipeline start 7.1 s, 20000 warm-up reads, 50000 measured
+  hit    48848 answers: median     356.0, p95     652.7, p99     869.9, mean     353.1
+  miss    1152 answers: median    8431.9, p95   66234.4, p99   69625.9, mean   24032.7
+
+Section 4, the cache lock: medians of 3 repeats of 30 s after 20 s of warm-up; each run starts with an empty cache
+  commit ae7ed31, Java 25.0.5.1, Windows 11 amd64, 16 logical processors, heap 1024 MB, vectorModule=false gc=G1 Young Generation, 3154 s
+  changes  traffic    readers  searches/s  hits/s   median    p99  changes written/applied in 30 s, waiting at the end (each repeat)
+  none     normal           1         123      86      379   83552  0/0/0 0/0/0 0/0/0
+  none     normal           2         123      88      508  111366  0/0/0 0/0/0 0/0/0
+  none     normal           4         138      99      984  153932  0/0/0 0/0/0 0/0/0
+  none     normal           8         133      96    42338  258706  0/0/0 0/0/0 0/0/0
+  none     hits-only        1        4504    4504      189     626  0/0/0 0/0/0 0/0/0
+  none     hits-only        2       12850   12850      187     294  0/0/0 0/0/0 0/0/0
+  none     hits-only        4       19139   19139      248     435  0/0/0 0/0/0 0/0/0
+  none     hits-only        8       24363   24363      338     634  0/0/0 0/0/0 0/0/0
+  10/s     normal           1          43      24      899  148419  301/301/0 300/301/0 301/300/0
+  10/s     normal           2          37      20    54106  212671  301/302/2 300/304/0 300/303/2
+  10/s     normal           4          38      22    92920  279682  302/278/54 301/266/75 300/297/40
+  10/s     normal           8          53      33   142303  364711  302/200/194 301/197/198 300/210/162
+  10/s     hits-only        1         939     933      308   38413  301/300/0 300/301/0 300/300/0
+  10/s     hits-only        2        4817    4809      240    1053  300/300/0 300/300/0 301/300/0
+  10/s     hits-only        4        8656    8650      267    1457  300/300/0 301/300/0 300/300/0
+  10/s     hits-only        8       13030   13023      318    2078  301/300/0 300/300/0 300/300/0
+
+Section 5, bytes per cache entry: main budget 7,920,000 counted bytes; counted = the D14 model (384 dimensions, 16 bytes per list entry)
+  commit ae7ed31, Java 25.0.5.1, Windows 11 amd64, 16 logical processors, heap 1024 MB, vectorModule=false gc=G1 Young Generation, 1127 s
+  small-only      repeat 1: 4547 entries, counted 1741.6 per entry, measured 2504.2 per entry (measured / counted 1.44)
+  delete-affected repeat 1: 2289 entries, counted 3459.2 per entry, measured 6700.7 per entry (measured / counted 1.94)
+  small-only      repeat 2: 4547 entries, counted 1741.6 per entry, measured 2488.4 per entry (measured / counted 1.43)
+  delete-affected repeat 2: 2289 entries, counted 3459.2 per entry, measured 6700.7 per entry (measured / counted 1.94)
+  small-only      repeat 3: 4547 entries, counted 1741.6 per entry, measured 2486.8 per entry (measured / counted 1.43)
+  delete-affected repeat 3: 2289 entries, counted 3459.2 per entry, measured 6699.7 per entry (measured / counted 1.94)
+
+Section 6, time per change with a reader refresh after every change (the steps of Pipeline.applyOne, timed apart)
+  commit ae7ed31, Java 25.0.5.1, Windows 11 amd64, 16 logical processors, heap 1024 MB, vectorModule=false gc=G1 Young Generation, 176 s
+  2000 changes (BALANCED), cached answers 3711 at the start, 1729 at the end
+  index update                    2000: median     860.1, p95    1388.9, p99    1922.3, mean     718.4
+  reader refresh                  2000: median   54001.4, p95   69765.7, p99   78282.4, mean   44092.4
+  cache                           2000: median     899.2, p95    2509.4, p99    3320.5, mean    1122.9
+  all three                       2000: median   55982.5, p95   71908.7, p99   80265.1, mean   45933.6
+  commit, once per 100 changes      20: median   37492.2, p95   70713.8, p99  111251.2, mean   42318.7
