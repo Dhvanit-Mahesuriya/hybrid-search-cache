@@ -88,7 +88,7 @@ MUTATIONS = [
     ("M7: a password written before a crash is replaced", "DatabasePassword.java",
      [("                if (password.isEmpty()) { // a new database, or one made by M5", "                if (true) { // a new database, or one made by M5")]),
     ("M7: no check that a connection without the password is refused", "DatabasePassword.java",
-     [("            requireRefusedWithoutPassword(postgres.getPort());\n", "")]),
+     [("            requireRefusedWithoutPassword(postgres.getPort());\n            return withPassword;", "            return withPassword;")]),
     ("M7 security review: any error counts as a refused login", "DatabasePassword.java",
      [('        return "28P01".equals(state) || "28000".equals(state) || "08004".equals(state);', '        return true;')]),
     ("M7 security review: no check of other roles", "DatabasePassword.java",
