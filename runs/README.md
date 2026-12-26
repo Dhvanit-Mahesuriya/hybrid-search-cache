@@ -33,6 +33,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m5/all-tests.txt`](m5/all-tests.txt) | M5: every test of every module, offline |
 | [`m5/mutations-after-attack.txt`](m5/mutations-after-attack.txt), [`m5/all-tests-after-attack.txt`](m5/all-tests-after-attack.txt) | M5: the planted bugs for the fix of the attack, and every test again after it |
 | [`m5/real-data-check-after-attack.txt`](m5/real-data-check-after-attack.txt), [`m5/slow-clients-after-attack.txt`](m5/slow-clients-after-attack.txt) | M5: the real-data check again after the fix, and the attacker's slow-client script against the real server |
+| [`m5/ci-linux.txt`](m5/ci-linux.txt) | M5: all tests on GitHub's Linux runner after the push, including the server tests |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

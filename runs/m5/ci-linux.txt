@@ -1,0 +1,9 @@
+# GitHub Actions on Linux (ubuntu-latest), run 51882516980, commit eb5df4b, 2026-12-26: ./gradlew test
+327 tests passed, 0 failed, 0 skipped (core, simulator, search, pipeline, server)
+readers and changes: 4196 answers compared, all equal
+kill 1 after 1145 ms: 197 changes by the child, 26 applied again after the restart, exit code 137
+kill 2 after 1526 ms: 326 changes by the child, 52 applied again after the restart, exit code 137
+kill 3 after 2655 ms: 927 changes by the child, 80 applied again after the restart, exit code 137
+slow clients: first answer after 0 ms (-1: none in 150 s); after they closed: HTTP/1.1 200 OK
+explain during changes: 3003 answers, all equal to a fresh search; 10750 changes
+BUILD SUCCESSFUL in 4m 50s
