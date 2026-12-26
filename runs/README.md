@@ -36,6 +36,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m5/ci-linux.txt`](m5/ci-linux.txt) | M5: all tests on GitHub's Linux runner after the push, including the server tests |
 | [`m6/mutations.txt`](m6/mutations.txt) | M6: planted bugs in the exact helper, the loop, the traffic, the run settings, the decision program and the fixed copy (D19, check a) |
 | [`m6/all-tests.txt`](m6/all-tests.txt) | M6: every test of every module, and the test on 10,000 ESCI products, before the fixed copy |
+| [`m6/checks-before-runs.txt`](m6/checks-before-runs.txt) | M6: the fixed copy, the timing run and the parallel check on seed 500, free disk and memory, before the 40 runs |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

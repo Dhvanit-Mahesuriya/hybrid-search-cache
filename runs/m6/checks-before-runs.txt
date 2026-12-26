@@ -1,0 +1,31 @@
+Checks before the 40 savings runs (D19, section 8, checks c, d, f, g), 2026-12-26.
+Only seed 500 (development and timing, never a result). Its savings numbers are not reported.
+Program: the fixed copy D:/Projects/Project-1/m6-program/3090c8a (commit 3090c8a, read-only, SHA-256 of every jar in M6-MANIFEST.txt).
+Machine: 13th Gen Intel Core i7-1360P, 16 logical processors, 16 GB RAM, Windows 11, JDK 25.0.5 (Temurin), -Xmx1500m per run.
+Index on disk: FSDirectory under NRTCachingDirectory in D:/Projects/Project-1/.tmp/m6-index, deleted after each complete run.
+
+f. Refusals, each checked once:
+   run with --expect-commit 7b53565 on the copy of 3090c8a: "the copy is of commit 3090c8a, not of the expected 7b53565"
+   the driver started from the repository: "no M6-DRIVER.txt: run the driver from the fixed copy, not from the repository"
+   the driver of the copy with another commit: "the copy is of commit 3090c8a, not of commit 7b53565"
+   No folder was written by any of them.
+
+c. Timing run, alone: alpha 0.9, rate 10, BALANCED, seed 500 (the cell with the most changes)
+   7.8 min (466.5 s; building the index 6.6 s), peak heap 798 MB (sum of pool peaks), 2,202 changes, no epoch ended.
+   Helper checked at 4,180 reads (all of the first 2,000 measured reads and every 100th read), 0 differences.
+   Exact strategies (no cache, delete-affected, small entries only): 0 stale answers; every strategy 200,000 measured reads.
+   Short queries at the start: 2,706 of 5,000. Filtered queries 3,226, with a short text list 2,555: the numbers of
+   D16 for 100,000 products (data/facts-100000.txt), so the catalogue and the filters are those of D16.
+
+d. Parallel check: the same run again beside alpha 1.2, rate 1, PRICE_HEAVY, seed 500 (2 at a time).
+   python simulator/compare_runs.py on the two folders: 19 of 19 rows the same, 44 fields compared in each row;
+   not compared (measured times): changeNanosMean, changeP50, changeP95, changeP99, readNanosMean, readP50, readP95, readP99.
+   Times beside each other: 9.3 min (alpha 0.9, rate 10) and 4.9 min (alpha 1.2, rate 1).
+   Restart: the driver started again on the finished folder: "2 runs, 2 complete, 0 to do".
+
+Estimate for the 40 runs, 2 at a time: 20 runs at rate 10 (about 9.3 min each) and 20 at rate 1 (about 4.9 min each)
+   = about 142 min of pairs, so 2.5 to 3 hours. A third run at a time is not possible: each run takes about 1.1 GB,
+   and free memory (3.9 GB) would fall below 1 GB.
+
+g. Free disk: C: 97.6 GB of 351.9 GB, D: 71.2 GB of 300.0 GB. Free memory: 3,914 MB of 16,025 MB.
+   Results and work files go to D: only (the driver refuses another drive).
