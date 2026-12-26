@@ -34,6 +34,25 @@ public final class Main {
     private Main() {
     }
 
+    /** PostgreSQL with its data in {@code state/database}, kept between starts; {@code binaries}: where it is unpacked. */
+    static EmbeddedPostgres startDatabase(Path state, java.io.File binaries) throws IOException {
+        Files.createDirectories(state);
+        EmbeddedPostgres.Builder builder = EmbeddedPostgres.builder();
+        String password = DatabasePassword.forStart(state); // stops here if the password file is lost (D20)
+        if (!password.isEmpty()) {
+            builder.setConnectConfig("password", password);
+        }
+        return builder
+                .setOverrideWorkingDirectory(binaries)
+                .setDataDirectory(state.resolve("database"))
+                .setCleanDataDirectory(false) // so pg_hba.conf is written only once, when the folder is made (D20)
+                // embedded-postgres starts the server for tests, with fsync off. This database is kept, so it must sync.
+                .setServerConfig("fsync", "on")
+                .setServerConfig("synchronous_commit", "on")
+                .setServerConfig("listen_addresses", "127.0.0.1")
+                .start();
+    }
+
     public static void main(String[] args) throws Exception {
         Map<String, String> options = options(args);
         Path state = Path.of(options.getOrDefault("state", "rank-lab-state")).toAbsolutePath().normalize();
@@ -51,16 +70,8 @@ public final class Main {
             shop = Shop.esci(data);
         }
         Files.createDirectories(state);
-        EmbeddedPostgres postgres = EmbeddedPostgres.builder()
-                .setOverrideWorkingDirectory(state.resolve("postgres").toFile())
-                .setDataDirectory(state.resolve("database"))
-                .setCleanDataDirectory(false)
-                // embedded-postgres starts the server for tests, with fsync off. This database is kept, so it must sync.
-                .setServerConfig("fsync", "on")
-                .setServerConfig("synchronous_commit", "on")
-                .setServerConfig("listen_addresses", "127.0.0.1")
-                .start();
-        DataSource database = postgres.getPostgresDatabase();
+        EmbeddedPostgres postgres = startDatabase(state, state.resolve("postgres").toFile());
+        DataSource database = DatabasePassword.secure(postgres, state); // D20: before anything is written
         Directory index = FSDirectory.open(state.resolve("index"));
         ProductStore.createTables(database);
         boolean firstLoad;

@@ -691,7 +691,7 @@ The plan is `../M5_PLAN.md` (outside the repository). The student approved it wi
 - The 100,000 ESCI products of M3 (rows 0 to 99,999, ID = row + 1) and the 5,000 queries. Prices are simulated by the rule of M3 with seed 402; brand filters as in M3 (D16). The savings claim of M3 is only for this size.
 - The demo's PostgreSQL is the embedded one of the tests, with its files in a state folder on D: (outside Git), bound to 127.0.0.1.
 - **Durability (student's addition after M5):** `fsync` and `synchronous_commit` are **on** for the Rank Lab server, so a committed change survives a crash of the computer. The M4 and M5 tests use the library's defaults (both **off**). That is fine for them: they kill only the Java process (the crash points, and `destroyForcibly` of a second JVM in the kill test), never PostgreSQL or the computer, and a running PostgreSQL keeps every committed transaction without fsync. So the tests show nothing about a power loss.
-- **Limit:** this PostgreSQL accepts local connections without a password (embedded-postgres sets up `trust`). Any program on the same computer could change products directly and skip the outbox (the limit of D17). Run the demo only on your own computer.
+- **Limit (until M7; replaced by D20, section 1, which gives it a password):** this PostgreSQL accepts local connections without a password (embedded-postgres sets up `trust`). Any program on the same computer could change products directly and skip the outbox (the limit of D17). Run the demo only on your own computer.
 
 **Not in M5**
 - A live embedding model (see above).

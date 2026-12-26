@@ -82,6 +82,13 @@ MUTATIONS = [
      [('        System.setProperty("sun.net.httpserver.maxReqTime", String.valueOf(MAX_REQUEST_SECONDS));\n', '')]),
     ("M5: the page is served without its content policy", "ApiServer.java",
      [("""            headers.set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");\n""", "")]),
+    # M7, D20: the database password
+    ("M7: pg_hba.conf is not changed", "DatabasePassword.java",
+     [("                    Files.writeString(hbaFile, closed(hba));\n", "")]),
+    ("M7: a password written before a crash is replaced", "DatabasePassword.java",
+     [("                if (password.isEmpty()) { // a new database, or one made by M5", "                if (true) { // a new database, or one made by M5")]),
+    ("M7: no check that a connection without the password is refused", "DatabasePassword.java",
+     [("            requireRefusedWithoutPassword(postgres.getPort());\n", "")]),
 ]
 
 if __name__ == "__main__":

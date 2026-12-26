@@ -1,0 +1,130 @@
+package hybridcache.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.postgresql.ds.PGSimpleDataSource;
+
+/** D20, section 1: the Rank Lab's database gets a password, and refuses connections without it. */
+class DatabasePasswordTest {
+    private static final File BINARIES = new File(System.getProperty("server.postgres.dir", "build/postgres"), "password");
+
+    private static EmbeddedPostgres start(Path state) throws Exception {
+        return Main.startDatabase(state, BINARIES);
+    }
+
+    private static DataSource withoutPassword(EmbeddedPostgres pg) {
+        PGSimpleDataSource ds = new PGSimpleDataSource();
+        ds.setServerNames(new String[] {"127.0.0.1"});
+        ds.setPortNumbers(new int[] {pg.getPort()});
+        ds.setUser("postgres");
+        ds.setDatabaseName("postgres");
+        return ds;
+    }
+
+    private static long count(DataSource ds, String sql) throws SQLException {
+        try (Connection c = ds.getConnection(); Statement s = c.createStatement(); ResultSet r = s.executeQuery(sql)) {
+            r.next();
+            return r.getLong(1);
+        }
+    }
+
+    @Test
+    void aNewDatabaseGetsAPasswordAndRefusesConnectionsWithoutIt(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state)) {
+            DataSource ds = DatabasePassword.secure(pg, state);
+            String password = Files.readString(state.resolve(DatabasePassword.FILE));
+            assertTrue(password.matches("[0-9a-f]{64}"), password);
+            assertEquals(1, count(ds, "SELECT 1"));
+            assertThrows(SQLException.class, () -> withoutPassword(pg).getConnection().close());
+            String hba = Files.readString(state.resolve("database").resolve("pg_hba.conf"));
+            assertTrue(hba.contains("scram-sha-256"), hba);
+            assertTrue(DatabasePassword.rules(hba).noneMatch(line -> line.endsWith("trust")), hba);
+        }
+    }
+
+    @Test
+    void aSecondStartReadsTheSamePassword(@TempDir Path state) throws Exception {
+        String first;
+        try (EmbeddedPostgres pg = start(state)) {
+            DatabasePassword.secure(pg, state);
+            first = Files.readString(state.resolve(DatabasePassword.FILE));
+        }
+        try (EmbeddedPostgres pg = start(state)) {
+            DataSource ds = DatabasePassword.secure(pg, state);
+            assertEquals(first, Files.readString(state.resolve(DatabasePassword.FILE)));
+            assertEquals(1, count(ds, "SELECT 1"));
+            assertThrows(SQLException.class, () -> withoutPassword(pg).getConnection().close());
+        }
+    }
+
+    @Test
+    void aDatabaseOfM5GetsThePasswordAndKeepsItsRows(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state); Connection c = pg.getPostgresDatabase().getConnection();
+             Statement s = c.createStatement()) { // as M5 left it: trust, no password file
+            s.execute("CREATE TABLE kept (id int)");
+            s.execute("INSERT INTO kept VALUES (1), (2), (3)");
+        }
+        assertTrue(Files.notExists(state.resolve(DatabasePassword.FILE)));
+        try (EmbeddedPostgres pg = start(state)) {
+            DataSource ds = DatabasePassword.secure(pg, state);
+            assertEquals(3, count(ds, "SELECT count(*) FROM kept"));
+            assertThrows(SQLException.class, () -> withoutPassword(pg).getConnection().close());
+        }
+    }
+
+    @Test
+    void aMissingOrEmptyPasswordFileStopsTheStart(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state)) {
+            DatabasePassword.secure(pg, state);
+        }
+        for (String content : new String[] {null, "", "  \n"}) {
+            if (content == null) {
+                Files.delete(state.resolve(DatabasePassword.FILE));
+            } else {
+                Files.writeString(state.resolve(DatabasePassword.FILE), content);
+            }
+            IllegalStateException e = assertThrows(IllegalStateException.class, () -> start(state).close()); // before the start
+            assertTrue(e.getMessage().contains(DatabasePassword.FILE), e.getMessage());
+        }
+    }
+
+    @Test
+    void aTrustRuleThatIsNotChangedStopsTheStart(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state)) {
+            pg.getPostgresDatabase().getConnection().close();
+        }
+        Path hba = state.resolve("database").resolve("pg_hba.conf");
+        // First matching rule wins. A trust rule with a comment after it is not rewritten, so it stays open.
+        Files.writeString(hba, "host all all 127.0.0.1/32 trust # kept open\n" + Files.readString(hba));
+        try (EmbeddedPostgres pg = start(state)) {
+            IllegalStateException e = assertThrows(IllegalStateException.class, () -> DatabasePassword.secure(pg, state));
+            assertTrue(e.getMessage().contains("without a password"), e.getMessage());
+        }
+    }
+
+    @Test
+    void aPasswordFileWrittenBeforeACrashIsUsedAgain(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state)) { // the file was written, then the start stopped before pg_hba changed
+            pg.getPostgresDatabase().getConnection().close();
+        }
+        Files.writeString(state.resolve(DatabasePassword.FILE), "ab".repeat(32));
+        try (EmbeddedPostgres pg = start(state)) {
+            DataSource ds = DatabasePassword.secure(pg, state);
+            assertEquals("ab".repeat(32), Files.readString(state.resolve(DatabasePassword.FILE)));
+            assertEquals(1, count(ds, "SELECT 1"));
+        }
+    }
+}
