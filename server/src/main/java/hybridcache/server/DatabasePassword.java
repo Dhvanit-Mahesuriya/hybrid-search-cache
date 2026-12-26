@@ -3,14 +3,25 @@ package hybridcache.server;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclEntryPermission;
+import java.nio.file.attribute.AclEntryType;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
+import java.sql.ResultSet;
 import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.sql.DataSource;
@@ -77,7 +88,7 @@ final class DatabasePassword {
                     byte[] random = new byte[32];
                     new SecureRandom().nextBytes(random);
                     password = HexFormat.of().formatHex(random);
-                    Files.writeString(passwordFile, password);
+                    writeOwnerOnly(passwordFile, password);
                 }
                 // A file written before a crash is used again: the role may already have that password.
                 if (!password.matches("[0-9a-f]{64}")) {
@@ -88,12 +99,27 @@ final class DatabasePassword {
                     s.execute("ALTER ROLE " + USER + " PASSWORD '" + password + "'"); // 64 hex characters: no quoting needed
                     Files.writeString(hbaFile, closed(hba));
                     s.execute("SELECT pg_reload_conf()");
+                    // After the security review of M7: a session opened while the database was open is ended, and a
+                    // login role that the Rank Lab did not make stops the start.
+                    requireRefusedWithoutPassword(postgres.getPort());
+                    s.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid()"
+                            + " AND backend_type = 'client backend'");
+                    try (ResultSet r = s.executeQuery("SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname <> '" + USER + "'")) {
+                        List<String> others = new ArrayList<>();
+                        while (r.next()) {
+                            others.add(r.getString(1));
+                        }
+                        if (!others.isEmpty()) {
+                            throw new IllegalStateException("the database has login roles the Rank Lab did not make: " + others);
+                        }
+                    }
                 }
             } else if (password.isEmpty()) {
                 throw new IllegalStateException("the database asks for a password, but " + passwordFile
                         + " is missing or empty. It cannot be made again without the old one: restore the file, or remove "
                         + state + " and start again (the products are loaded again)");
             }
+            requireOwnerOnly(passwordFile);
             DataSource withPassword = dataSource(postgres.getPort(), password);
             withPassword.getConnection().close();
             requireRefusedWithoutPassword(postgres.getPort());
@@ -127,6 +153,57 @@ final class DatabasePassword {
         return ds;
     }
 
+    /**
+     * True only for a refusal of the login itself: a wrong or missing password (28P01, 28000, and 08004, which pgjdbc
+     * gives when the server asks for a password and none is set). A server that is down or slow is not a refusal.
+     */
+    static boolean isLoginRefused(SQLException e) {
+        String state = e.getSQLState();
+        return "28P01".equals(state) || "28000".equals(state) || "08004".equals(state);
+    }
+
+    /** Writes the file so that only its owner can read it: POSIX rw-------, or an ACL with only the owner on Windows. */
+    static void writeOwnerOnly(Path file, String text) throws IOException {
+        Files.deleteIfExists(file);
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            Files.createFile(file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        } else {
+            Files.createFile(file);
+            AclFileAttributeView acl = Files.getFileAttributeView(file, AclFileAttributeView.class);
+            UserPrincipal owner = Files.getOwner(file);
+            acl.setAcl(List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(owner)
+                    .setPermissions(EnumSet.allOf(AclEntryPermission.class)).build()));
+        }
+        Files.writeString(file, text);
+    }
+
+    /**
+     * Makes the file readable by its owner only, in place (a file copied back by hand may have wider rights), then
+     * stops the start if others than the owner may still read it.
+     */
+    static void requireOwnerOnly(Path file) throws IOException {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
+            Set<java.nio.file.attribute.PosixFilePermission> perms = Files.getPosixFilePermissions(file);
+            if (!PosixFilePermissions.toString(perms).equals("rw-------")) {
+                throw new IllegalStateException(file + " may be read by others (" + PosixFilePermissions.toString(perms) + ")");
+            }
+            return;
+        }
+        AclFileAttributeView acl = Files.getFileAttributeView(file, AclFileAttributeView.class);
+        if (acl == null) {
+            return; // no ACL on this file system: nothing to check
+        }
+        UserPrincipal owner = Files.getOwner(file);
+        acl.setAcl(List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(owner)
+                .setPermissions(EnumSet.allOf(AclEntryPermission.class)).build()));
+        for (AclEntry e : acl.getAcl()) {
+            if (e.type() == AclEntryType.ALLOW && !e.principal().equals(owner)) {
+                throw new IllegalStateException(file + " may be read by " + e.principal().getName());
+            }
+        }
+    }
+
     /** The reload is applied by PostgreSQL a moment later, so this waits up to 10 s for the refusal. */
     private static void requireRefusedWithoutPassword(int port) {
         PGSimpleDataSource open = new PGSimpleDataSource();
@@ -136,13 +213,18 @@ final class DatabasePassword {
         open.setDatabaseName(USER);
         long deadline = System.nanoTime() + 10_000_000_000L;
         while (true) {
+            SQLException last = null;
             try {
                 open.getConnection().close();
-            } catch (SQLException refused) {
-                return;
+            } catch (SQLException e) {
+                if (isLoginRefused(e)) {
+                    return;
+                }
+                last = e; // not a refusal of the login (for example, the server is down): try again, then fail
             }
             if (System.nanoTime() > deadline) {
-                throw new IllegalStateException("the database still accepts a connection without a password");
+                throw new IllegalStateException(last == null ? "the database still accepts a connection without a password"
+                        : "could not check that the database refuses a connection without a password", last);
             }
             try {
                 Thread.sleep(50);

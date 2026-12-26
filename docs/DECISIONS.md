@@ -923,6 +923,10 @@ The 40 runs were checked against each finding: none of them has any of these fau
   - At the very first start, between PostgreSQL starting and the reload, a local program could connect without a password. This takes milliseconds, before any product is loaded.
   - The server still listens on 127.0.0.1 only, and "run the demo only on your own computer" stays.
 - **The tests of the pipeline** keep the library's default (`trust`, fsync off; D18): they start and stop their own databases.
+- **Added after a security review of the first version (same day, before the end of M7):**
+  - The password file is readable by its owner only: POSIX `rw-------`, or on Windows an access list with only the owner. A file with wider rights (for example one copied back by hand) is narrowed in place at the next start.
+  - Only a refused login counts as "refused" (SQL states 28P01, 28000, and 08004 from pgjdbc). A server that is down does not pass the check.
+  - Right after the change, every other session that was opened while the database was open is ended, and a login role that the Rank Lab did not make stops the start.
 
 ### 2. The TTL panel in the Rank Lab
 - **What it shows:** beside the exact cache, the Rank Lab shows what a simple TTL cache would answer for the same search, and whether that answer is stale, meaning it differs from a fresh search made at the same moment.

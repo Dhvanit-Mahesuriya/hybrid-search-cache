@@ -1,13 +1,19 @@
 package hybridcache.server;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.io.File;
+import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -99,6 +105,43 @@ class DatabasePasswordTest {
             IllegalStateException e = assertThrows(IllegalStateException.class, () -> start(state).close()); // before the start
             assertTrue(e.getMessage().contains(DatabasePassword.FILE), e.getMessage());
         }
+    }
+
+    @Test
+    void thePasswordFileCanBeReadOnlyByItsOwner(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state)) {
+            DatabasePassword.secure(pg, state);
+        }
+        Path file = state.resolve(DatabasePassword.FILE);
+        assertOwnerOnly(file);
+        String kept = Files.readString(file);
+        Files.delete(file); // copied back by hand, with the folder's rights
+        Files.writeString(file, kept);
+        try (EmbeddedPostgres pg = start(state)) {
+            DatabasePassword.secure(pg, state);
+        }
+        assertOwnerOnly(file);
+        assertEquals(kept, Files.readString(file));
+    }
+
+    private static void assertOwnerOnly(Path file) throws Exception {
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file)));
+            return;
+        }
+        AclFileAttributeView acl = Files.getFileAttributeView(file, AclFileAttributeView.class);
+        UserPrincipal owner = Files.getOwner(file);
+        for (AclEntry e : acl.getAcl()) {
+            assertEquals(owner, e.principal(), e.toString());
+        }
+    }
+
+    @Test
+    void onlyARefusedLoginCountsAsRefused() {
+        assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "28P01")));
+        assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "08004")));
+        assertFalse(DatabasePassword.isLoginRefused(new SQLException("connection refused", "08001")));
+        assertFalse(DatabasePassword.isLoginRefused(new SQLException("x")));
     }
 
     @Test
