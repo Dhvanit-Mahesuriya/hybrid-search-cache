@@ -706,8 +706,8 @@ A separate agent attacked what is new in M5. It got the brief, the claims and th
 2. **Claim narrowed, not fixed.** Malformed HTTP gets the JDK server's own HTML refusal, not a JSON error (see "Refused requests" above). Another HTTP parser would be needed to change this. The server goes on answering after each one; a test checks that.
 Two planted bugs were added for the fix.
 
-## D19. Measurements on the real system (M6) — rules proposed 2026-12-26, before any code or run
-**Status: proposed by Claude, waiting for the student's approval.** Nothing of M6 is coded or run yet. Once approved, these rules are frozen: results are reported as they come out, and no rule, seed or setting is changed after a result is seen. Every result says: real ESCI products and queries; simulated prices, popularity, traffic and changes.
+## D19. Measurements on the real system (M6) — approved 2026-12-26, before any code or run
+**Status: approved by the student on 2026-12-26, with the changes in section 8** (written in before any code or run). The rules were proposed by Claude. They are frozen: results are reported as they come out, and no rule, seed or setting is changed after a result is seen. Every result says: real ESCI products and queries; simulated prices, popularity, traffic and changes.
 
 ### 1. Savings: list-searches per 1,000 requests
 - **Data:** the 100,000 ESCI products and 5,000 queries of D16 (vectors of 384 dimensions), real brand filters by the rule of D16 (50% of the queries get a brand filter, 30% a price range), prices simulated with seed 402 as in D16. The index is built from the products at the start of each run.
@@ -717,7 +717,7 @@ Two planted bugs were added for the fix.
 - **Budget:** the main budget of D14, 7,920,000 counted bytes, with the memory model of D14 (384 dimensions). Real entries have as many terms as the real query, so fewer or more entries fit than in D14.
 - **Epochs:** a new statistics epoch after 10,000 changes (D16). A run has at most 2,200 changes, so **no epoch ends inside a run.** The cost of epochs is therefore added by arithmetic: every cache that stores scores (delete-affected, small entries) loses every entry at each new epoch, at most 2 list-searches per stored entry. The bound added is 2 × E × r / 10,000 list-searches per 1,000 requests, with E the entries at the end of the run and r the changes per 1,000 requests (for example 9 with 4,500 entries at r = 10). TTL does not store scores and gets no addition.
 - **Stale answers:** an answer is stale if it differs from a fresh search at the same moment. A TTL setting qualifies if at most 1% of its measured answers are stale (D9). The best TTL is the qualifying one with the fewest list-searches.
-- **The fresh answer:** a full search for every read of every strategy would take days. So the fresh lists of each query are kept by an exact helper: it searches Lucene again for a list only when a change could have changed that list (the rule of delete-affected, without a memory limit). Every 100th read, the helper's lists are compared with a full Lucene search, every score bit for bit. **One difference stops the run,** and it is reported. A test compares the helper with a full search at every read on a smaller catalogue.
+- **The fresh answer:** a full search for every read of every strategy would take days. So the fresh lists of each query are kept by an exact helper: it searches Lucene again for a list only when a change could have changed that list (the rule of delete-affected, without a memory limit). The helper's lists are compared with a full Lucene search, every score bit for bit, **at every read during the first 2,000 measured reads of each run, and at every 100th read after that.** **One difference stops the run,** and it is reported. A test compares the helper with a full search at every read on a smaller catalogue.
 - **Conditions per cell (median of the 5 seeds), as in D9 and D14,** for small entries only:
   - **C1:** at least 30% fewer list-searches than the best qualifying TTL; if no TTL qualifies, than no cache.
   - **C2:** at least 30% fewer list-searches than delete-affected.
@@ -751,9 +751,41 @@ Two planted bugs were added for the fix.
 
 ### 6. Reader refresh
 - The pipeline refreshes the index reader after every change (D17 note). Measure on a copy of the index on disk, with 2,000 changes (BALANCED): time per change for the index update, the refresh and the cache, with a refresh after every change.
-- For comparison only: a refresh after every 10 and every 100 changes, in measurement code outside the pipeline. **The pipeline is not changed in M6.** A refresh once per batch would let a search miss changes that are already applied, so it would need new rules first.
+- **The pipeline is not changed in M6.** A comparison with a refresh after every 10 and every 100 changes was planned and was **dropped by the student to save time.** (A refresh once per batch would also let a search miss changes that are already applied, so it would need new rules first.)
 
 ### 7. Not in M6
 - **HNSW** or any approximate vector search: it can miss products that an exact search finds, so a cached answer could no longer be compared with a fresh one bit for bit. The exactness claim would break.
 - D10 (adaptive spare entries) and the eager refill of D6: the chosen design has no spare entries.
-- Passwords for the demo database, the TTL cache beside the Rank Lab, a live embedding model: possibly M7.
+- Passwords for the demo database (decided for M7), the TTL cache beside the Rank Lab, a live embedding model: possibly M7.
+
+### 8. Changes by the student at approval (2026-12-26), and the run rules
+**Changes**
+1. The helper check at every read during the first 2,000 measured reads of each run, besides every 100th read (section 1).
+2. Reader refresh: only the time per change of the current pipeline; the batch comparison is dropped (section 6).
+3. The attack by a separate agent covers only the helper and the counting, about 45 minutes.
+4. One harness measures speed, the lock and memory (sections 3 to 5).
+5. The demo database password stays for M7.
+
+Every number above stays as approved: 5 seeds (501 to 505), 200,000 measured requests, 16 TTL values, 8 cells, 3 repeats, and all helper checks.
+
+**Before the 40 runs. All must pass, then the student is asked, and the runs start only on the word "start".**
+- a. The helper equals a full search at every read in a test on 10,000 ESCI products, and its planted bugs are all caught.
+- b. The decision program for C1, C2 and the outcome is written and tested on made-up results, before any real result exists.
+- c. A timing run on seed 500, one cell. Its time and the estimate for the 40 runs are reported.
+- d. Parallel check: seed 500 once alone and once beside a second run. Every counted number must be the same.
+- e. Everything is committed, and the working tree is clean.
+- f. The program is built once and copied to a fixed folder outside the repository (as for D9 and D14). The 40 runs use only this copy, so code written during the night cannot change them. Each run records the commit and refuses to start if the copy does not match it.
+- g. Free disk space on C: and D:, and free memory, are reported. Results go to D: only.
+
+**During the 40 runs**
+- 2 runs at a time, or 3 if free memory stays above 1 GB, each with a fixed heap limit.
+- Each run writes its own result folder when it is complete. After a stop, a restart skips finished runs and repeats only the unfinished ones.
+- A log file records the start, end and result of each run, and the free memory.
+- If the helper check fails in any run, all runs stop and it is reported: then every number would be wrong.
+- If free memory falls below 700 MB, no new run starts until it rises again.
+- Meanwhile the code for sections 3 to 6 may be written and tested, but no timed measurement runs until the 40 runs are finished. The fixed copy is not touched.
+- On "pause": the running runs finish or are stopped cleanly, and it is said which are done.
+
+**After the 40 runs**
+- Check: 40 result folders, each complete, one commit, no helper failure, no stale answers for the exact strategies. Then the decision program runs.
+- Then the speed, lock and memory runs on a quiet machine, section 6, the attack, the documents. The milestone stops with the report, before pushing.
