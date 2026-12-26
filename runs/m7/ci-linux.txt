@@ -1,0 +1,9 @@
+# GitHub Actions on Linux (ubuntu-latest), run 51947514893, commit c0318ef, 2026-12-26: ./gradlew test
+401 tests passed, 0 failed, 0 skipped (core, simulator, search, pipeline, server, measure; the 8 tests that need the real ESCI data run only locally)
+    readers and changes: 7099 answers compared, all equal; Stats[appliedSeq=500, databaseSeq=500, applied=500, duplicatesIgnored=0, gapsWaited=0, scoringFailures=0, cacheEmptied=0, epoch=13, rebuilds=1, maxMicrosFromCommitToApplied=1598580, relayRetries=0]
+    kill 1 after 1145 ms: 336 changes by the child, 176 applied again after the restart, exit code 137
+    kill 2 after 1526 ms: 723 changes by the child, 482 applied again after the restart, exit code 137
+    kill 3 after 2655 ms: 1828 changes by the child, 1231 applied again after the restart, exit code 137
+    slow clients: first answer after 0 ms (-1: none in 150 s); after they closed: HTTP/1.1 200 OK
+    explain during changes: 3003 answers, all equal to a fresh search; 10198 changes; CacheStats[hits=0, misses=3003, listSearches=6006, refills=0]
+BUILD SUCCESSFUL in 6m 38s
