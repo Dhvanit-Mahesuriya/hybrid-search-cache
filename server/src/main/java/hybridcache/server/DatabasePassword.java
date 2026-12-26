@@ -10,6 +10,7 @@ import java.nio.file.attribute.AclEntry;
 import java.nio.file.attribute.AclEntryPermission;
 import java.nio.file.attribute.AclEntryType;
 import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.FileAttribute;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.sql.ResultSet;
@@ -56,6 +57,9 @@ final class DatabasePassword {
         try {
             Path hbaFile = state.resolve("database").resolve("pg_hba.conf");
             Path passwordFile = state.resolve(FILE);
+            if (Files.exists(passwordFile)) {
+                requireOwnedByThisUser(passwordFile, processOwner(state));
+            }
             String password = Files.exists(passwordFile) ? Files.readString(passwordFile).strip() : "";
             if (Files.exists(hbaFile) && !isOpen(Files.readString(hbaFile)) && password.isEmpty()) {
                 throw new IllegalStateException("the database asks for a password, but " + passwordFile
@@ -80,6 +84,13 @@ final class DatabasePassword {
         try {
             Path hbaFile = state.resolve("database").resolve("pg_hba.conf");
             Path passwordFile = state.resolve(FILE);
+            UserPrincipal owner = processOwner(state);
+            if (isPosix()) { // so that no other user can put files into the state folder
+                Files.setPosixFilePermissions(state, PosixFilePermissions.fromString("rwx------"));
+            }
+            if (Files.exists(passwordFile)) {
+                requireOwnedByThisUser(passwordFile, owner); // before its content is used
+            }
             String hba = Files.readString(hbaFile);
             boolean open = isOpen(hba);
             String password = Files.exists(passwordFile) ? Files.readString(passwordFile).strip() : "";
@@ -88,7 +99,7 @@ final class DatabasePassword {
                     byte[] random = new byte[32];
                     new SecureRandom().nextBytes(random);
                     password = HexFormat.of().formatHex(random);
-                    writeOwnerOnly(passwordFile, password);
+                    writeOwnerOnly(passwordFile, password, owner);
                 }
                 // A file written before a crash is used again: the role may already have that password.
                 if (!password.matches("[0-9a-f]{64}")) {
@@ -99,29 +110,19 @@ final class DatabasePassword {
                     s.execute("ALTER ROLE " + USER + " PASSWORD '" + password + "'"); // 64 hex characters: no quoting needed
                     Files.writeString(hbaFile, closed(hba));
                     s.execute("SELECT pg_reload_conf()");
-                    // After the security review of M7: a session opened while the database was open is ended, and a
-                    // login role that the Rank Lab did not make stops the start.
+                    // After the security review of M7: a session opened while the database was open is ended.
                     requireRefusedWithoutPassword(postgres.getPort());
                     s.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid()"
                             + " AND backend_type = 'client backend'");
-                    try (ResultSet r = s.executeQuery("SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname <> '" + USER + "'")) {
-                        List<String> others = new ArrayList<>();
-                        while (r.next()) {
-                            others.add(r.getString(1));
-                        }
-                        if (!others.isEmpty()) {
-                            throw new IllegalStateException("the database has login roles the Rank Lab did not make: " + others);
-                        }
-                    }
                 }
             } else if (password.isEmpty()) {
                 throw new IllegalStateException("the database asks for a password, but " + passwordFile
                         + " is missing or empty. It cannot be made again without the old one: restore the file, or remove "
                         + state + " and start again (the products are loaded again)");
             }
-            requireOwnerOnly(passwordFile);
+            requireOwnerOnly(passwordFile, owner);
             DataSource withPassword = dataSource(postgres.getPort(), password);
-            withPassword.getConnection().close();
+            requireNoOtherLoginRole(withPassword); // at every start, so a role made in the open window is found later too
             requireRefusedWithoutPassword(postgres.getPort());
             return withPassword;
         } catch (IOException e) {
@@ -162,27 +163,78 @@ final class DatabasePassword {
         return "28P01".equals(state) || "28000".equals(state) || "08004".equals(state);
     }
 
-    /** Writes the file so that only its owner can read it: POSIX rw-------, or an ACL with only the owner on Windows. */
-    static void writeOwnerOnly(Path file, String text) throws IOException {
+    private static boolean isPosix() {
+        return FileSystems.getDefault().supportedFileAttributeViews().contains("posix");
+    }
+
+    /**
+     * The user this program runs as, as the file system names it: the owner of a file it has just made. (When it runs
+     * elevated on Windows, this is the Administrators group, as for every file it makes.)
+     */
+    static UserPrincipal processOwner(Path dir) throws IOException {
+        Path probe = Files.createTempFile(dir, "owner-", ".tmp");
+        try {
+            return Files.getOwner(probe);
+        } finally {
+            Files.delete(probe);
+        }
+    }
+
+    /** Stops the start if another user owns the file: it could have been put there to set a password they know. */
+    static void requireOwnedByThisUser(Path file, UserPrincipal owner) throws IOException {
+        UserPrincipal actual = Files.getOwner(file);
+        if (!actual.equals(owner)) {
+            throw new IllegalStateException(file + " belongs to " + actual.getName() + ", not to " + owner.getName()
+                    + " who runs the Rank Lab");
+        }
+    }
+
+    private static AclEntry ownerEntry(UserPrincipal owner) {
+        return AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(owner)
+                .setPermissions(EnumSet.allOf(AclEntryPermission.class)).build();
+    }
+
+    /** Makes the file with owner-only rights from the start (POSIX rw-------, or a Windows ACL with only the owner). */
+    static void writeOwnerOnly(Path file, String text, UserPrincipal owner) throws IOException {
         Files.deleteIfExists(file);
-        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+        if (isPosix()) {
             Files.createFile(file, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
         } else {
-            Files.createFile(file);
-            AclFileAttributeView acl = Files.getFileAttributeView(file, AclFileAttributeView.class);
-            UserPrincipal owner = Files.getOwner(file);
-            acl.setAcl(List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(owner)
-                    .setPermissions(EnumSet.allOf(AclEntryPermission.class)).build()));
+            List<AclEntry> only = List.of(ownerEntry(owner));
+            Files.createFile(file, new FileAttribute<List<AclEntry>>() {
+                @Override
+                public String name() {
+                    return "acl:acl";
+                }
+
+                @Override
+                public List<AclEntry> value() {
+                    return only;
+                }
+            });
         }
         Files.writeString(file, text);
+    }
+
+    private static void requireNoOtherLoginRole(DataSource ds) throws SQLException {
+        try (Connection c = ds.getConnection(); Statement s = c.createStatement();
+             ResultSet r = s.executeQuery("SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname <> '" + USER + "'")) {
+            List<String> others = new ArrayList<>();
+            while (r.next()) {
+                others.add(r.getString(1));
+            }
+            if (!others.isEmpty()) {
+                throw new IllegalStateException("the database has login roles the Rank Lab did not make: " + others);
+            }
+        }
     }
 
     /**
      * Makes the file readable by its owner only, in place (a file copied back by hand may have wider rights), then
      * stops the start if others than the owner may still read it.
      */
-    static void requireOwnerOnly(Path file) throws IOException {
-        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+    static void requireOwnerOnly(Path file, UserPrincipal owner) throws IOException {
+        if (isPosix()) {
             Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"));
             Set<java.nio.file.attribute.PosixFilePermission> perms = Files.getPosixFilePermissions(file);
             if (!PosixFilePermissions.toString(perms).equals("rw-------")) {
@@ -194,9 +246,7 @@ final class DatabasePassword {
         if (acl == null) {
             return; // no ACL on this file system: nothing to check
         }
-        UserPrincipal owner = Files.getOwner(file);
-        acl.setAcl(List.of(AclEntry.newBuilder().setType(AclEntryType.ALLOW).setPrincipal(owner)
-                .setPermissions(EnumSet.allOf(AclEntryPermission.class)).build()));
+        acl.setAcl(List.of(ownerEntry(owner)));
         for (AclEntry e : acl.getAcl()) {
             if (e.type() == AclEntryType.ALLOW && !e.principal().equals(owner)) {
                 throw new IllegalStateException(file + " may be read by " + e.principal().getName());

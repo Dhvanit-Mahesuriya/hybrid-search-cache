@@ -926,7 +926,9 @@ The 40 runs were checked against each finding: none of them has any of these fau
 - **Added after a security review of the first version (same day, before the end of M7):**
   - The password file is readable by its owner only: POSIX `rw-------`, or on Windows an access list with only the owner. A file with wider rights (for example one copied back by hand) is narrowed in place at the next start.
   - Only a refused login counts as "refused" (SQL states 28P01, 28000, and 08004 from pgjdbc). A server that is down does not pass the check.
-  - Right after the change, every other session that was opened while the database was open is ended, and a login role that the Rank Lab did not make stops the start.
+  - Right after the change, every other session that was opened while the database was open is ended.
+  - A login role that the Rank Lab did not make stops the start, at every start (not only the first), so a role made in the open window is found later too.
+  - The owner-only rights are set when the file is made, not after. The file's owner must be the user that runs the Rank Lab (found from a file it has just made), checked before the password is read. On POSIX the state folder is `rwx------`; on Windows it keeps the rights of the folder it is in.
 
 ### 2. The TTL panel in the Rank Lab
 - **What it shows:** beside the exact cache, the Rank Lab shows what a simple TTL cache would answer for the same search, and whether that answer is stale, meaning it differs from a fresh search made at the same moment.

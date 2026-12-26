@@ -91,6 +91,8 @@ MUTATIONS = [
      [("            requireRefusedWithoutPassword(postgres.getPort());\n", "")]),
     ("M7 security review: any error counts as a refused login", "DatabasePassword.java",
      [('        return "28P01".equals(state) || "28000".equals(state) || "08004".equals(state);', '        return true;')]),
+    ("M7 security review: no check of other login roles", "DatabasePassword.java",
+     [("            requireNoOtherLoginRole(withPassword); // at every start, so a role made in the open window is found later too\n", "")]),
 ]
 
 if __name__ == "__main__":

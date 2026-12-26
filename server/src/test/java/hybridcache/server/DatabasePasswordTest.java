@@ -137,6 +137,20 @@ class DatabasePasswordTest {
     }
 
     @Test
+    void aLoginRoleMadeWhileTheDatabaseWasOpenStopsEveryLaterStart(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state); Connection c = pg.getPostgresDatabase().getConnection();
+             Statement s = c.createStatement()) { // open, as M5 left it
+            s.execute("CREATE ROLE intruder LOGIN PASSWORD 'known'");
+        }
+        for (int i = 0; i < 2; i++) {
+            try (EmbeddedPostgres pg = start(state)) {
+                IllegalStateException e = assertThrows(IllegalStateException.class, () -> DatabasePassword.secure(pg, state));
+                assertTrue(e.getMessage().contains("intruder"), e.getMessage());
+            }
+        }
+    }
+
+    @Test
     void onlyARefusedLoginCountsAsRefused() {
         assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "28P01")));
         assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "08004")));
