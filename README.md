@@ -105,7 +105,7 @@ java -cp "simulator/build/install/simulator/lib/*" hybridcache.sim.Main decide -
 | The cache on Lucene with real products and queries and simulated changes | 80,000 answers, 0 different from a fresh search ([output](runs/m3/step7)) |
 | Crashes forced at 14 points, and 3 real process kills | After every restart the index equals the database, and 27,216 cached answers equal fresh searches ([crashes](runs/m4/crash-6-seeds-after-attack.txt), [kills](runs/m4/kills-and-readers-after-attack.txt)) |
 | The helper of the 40 savings runs on real products, against a full Lucene search | 167,200 checks, 0 different ([decision](runs/m6/savings-decision.txt)) |
-| Bugs planted on purpose, one at a time | The tests catch every one ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py), [server](server/mutations.py), [measure](measure/mutations.py)) |
+| Bugs planted on purpose, one at a time | The current tests catch every one; where a bug was missed at first, a test was added and the bug planted again ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py), [server](server/mutations.py), [measure](measure/mutations.py)) |
 | An independent review tried to break the code, at the end of M3, M4, M5 and M6 | Every finding is listed with its fix in [CORRECTNESS.md](docs/CORRECTNESS.md) |
 | Automated tests | They run on every push on Linux ([last run](runs/m6/ci-linux.txt)) |
 
