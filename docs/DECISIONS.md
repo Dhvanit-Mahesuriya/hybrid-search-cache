@@ -689,7 +689,8 @@ The plan is `../M5_PLAN.md` (outside the repository). The student approved it wi
 
 **Real data**
 - The 100,000 ESCI products of M3 (rows 0 to 99,999, ID = row + 1) and the 5,000 queries. Prices are simulated by the rule of M3 with seed 402; brand filters as in M3 (D16). The savings claim of M3 is only for this size.
-- The demo's PostgreSQL is the embedded one of the tests, with its files in a state folder on D: (outside Git). embedded-postgres turns fsync off for tests; the demo turns `fsync` and `synchronous_commit` on and binds it to 127.0.0.1.
+- The demo's PostgreSQL is the embedded one of the tests, with its files in a state folder on D: (outside Git), bound to 127.0.0.1.
+- **Durability (student's addition after M5):** `fsync` and `synchronous_commit` are **on** for the Rank Lab server, so a committed change survives a crash of the computer. The M4 and M5 tests use the library's defaults (both **off**). That is fine for them: they kill only the Java process (the crash points, and `destroyForcibly` of a second JVM in the kill test), never PostgreSQL or the computer, and a running PostgreSQL keeps every committed transaction without fsync. So the tests show nothing about a power loss.
 - **Limit:** this PostgreSQL accepts local connections without a password (embedded-postgres sets up `trust`). Any program on the same computer could change products directly and skip the outbox (the limit of D17). Run the demo only on your own computer.
 
 **Not in M5**
@@ -704,3 +705,55 @@ A separate agent attacked what is new in M5. It got the brief, the claims and th
 1. **Fixed.** Four connections that send half a request, or a GET that announces a body and never sends it, took all 4 threads of the first build, with no time limit: nobody got an answer until those connections closed. Now each request runs on its own virtual thread, so a slow client holds only its own thread, and the JDK server closes a request after 20 s (`sun.net.httpserver.maxReqTime` and `maxRspTime`). The limit must be longer than a search can wait for the read lock, because the JDK server counts that wait too. A first try with a 2 s limit and the 4 threads failed for that reason: it also closed a normal request that waited for a free thread.
 2. **Claim narrowed, not fixed.** Malformed HTTP gets the JDK server's own HTML refusal, not a JSON error (see "Refused requests" above). Another HTTP parser would be needed to change this. The server goes on answering after each one; a test checks that.
 Two planted bugs were added for the fix.
+
+## D19. Measurements on the real system (M6) — rules proposed 2026-12-26, before any code or run
+**Status: proposed by Claude, waiting for the student's approval.** Nothing of M6 is coded or run yet. Once approved, these rules are frozen: results are reported as they come out, and no rule, seed or setting is changed after a result is seen. Every result says: real ESCI products and queries; simulated prices, popularity, traffic and changes.
+
+### 1. Savings: list-searches per 1,000 requests
+- **Data:** the 100,000 ESCI products and 5,000 queries of D16 (vectors of 384 dimensions), real brand filters by the rule of D16 (50% of the queries get a brand filter, 30% a price range), prices simulated with seed 402 as in D16. The index is built from the products at the start of each run.
+- **Traffic:** as D9 and D13. Popularity Zipf α ∈ {0.9, 1.2}; 1 and 10 changes per 1,000 requests; change mix BALANCED (25/25/40/10) and PRICE_HEAVY (10/10/75/5). Inserts and text changes take products set aside in D16. These are the 8 realistic cells of D9. 20,000 warm-up requests, then 200,000 measured requests.
+- **Seeds 501 to 505**, fixed now, never used before. Seed 500 is for development and timing only and is never reported as a result.
+- **Strategies:** no cache; TTL with the 16 values of D9; delete-affected; small entries only. The code of the simulator is used as it is, on the real index; only the backend is new.
+- **Budget:** the main budget of D14, 7,920,000 counted bytes, with the memory model of D14 (384 dimensions). Real entries have as many terms as the real query, so fewer or more entries fit than in D14.
+- **Epochs:** a new statistics epoch after 10,000 changes (D16). A run has at most 2,200 changes, so **no epoch ends inside a run.** The cost of epochs is therefore added by arithmetic: every cache that stores scores (delete-affected, small entries) loses every entry at each new epoch, at most 2 list-searches per stored entry. The bound added is 2 × E × r / 10,000 list-searches per 1,000 requests, with E the entries at the end of the run and r the changes per 1,000 requests (for example 9 with 4,500 entries at r = 10). TTL does not store scores and gets no addition.
+- **Stale answers:** an answer is stale if it differs from a fresh search at the same moment. A TTL setting qualifies if at most 1% of its measured answers are stale (D9). The best TTL is the qualifying one with the fewest list-searches.
+- **The fresh answer:** a full search for every read of every strategy would take days. So the fresh lists of each query are kept by an exact helper: it searches Lucene again for a list only when a change could have changed that list (the rule of delete-affected, without a memory limit). Every 100th read, the helper's lists are compared with a full Lucene search, every score bit for bit. **One difference stops the run,** and it is reported. A test compares the helper with a full search at every read on a smaller catalogue.
+- **Conditions per cell (median of the 5 seeds), as in D9 and D14,** for small entries only:
+  - **C1:** at least 30% fewer list-searches than the best qualifying TTL; if no TTL qualifies, than no cache.
+  - **C2:** at least 30% fewer list-searches than delete-affected.
+  - Both are computed with the epoch addition above. They are also reported without it.
+- **Outcome, about the README claim "savings only for 100,000 products":**
+  - C1 and C2 hold in at least 4 of the 8 cells: **the claim holds on real products and queries.**
+  - In 1 to 3 cells: **the claim is narrowed** to those cells.
+  - In no cell: **the claim is withdrawn** for real products.
+- **Reported beside it:** median and min–max of every strategy, the stale rate of every TTL value, hits, list-searches by cause (first read, evicted, changed), entries at the end, and the time of each run.
+
+### 2. Short brand lists
+- A query is **short** if its text list or its vector list (with the filter) has fewer than 100 matches when it is read.
+- For small entries only and for delete-affected, report: the share of reads that are short; the share of list-searches that are short; and of the searches caused by a change, the share that are short. Also the number of short queries at the start (D16 counted 2,555 of 3,226 filtered text lists).
+
+### 3. Speed of one search
+- The pipeline of M4 with PostgreSQL and the index **on disk** (`FSDirectory` under `NRTCachingDirectory`, as in the Rank Lab), 100,000 products, in-process (no HTTP).
+- The traffic of cell α = 0.9, no changes, seed 500. 20,000 warm-up reads, then 50,000 measured reads. Hits and misses timed apart: median, p95, p99.
+- Run twice: as the Rank Lab runs (no vector module), and with `--add-modules jdk.incubator.vector`. Both are reported; neither is chosen after the result.
+- Reported with: the computer (13th Gen Intel Core i7-1360P, 16 logical processors, 15.6 GB, SSD, Windows 11), JDK 25.0.5 (Temurin), heap `-Xmx1g`. The file cache of Windows is warm after the warm-up; a cold start is not measured.
+
+### 4. The cache lock (D17)
+- 1, 2, 4 and 8 reader threads, each running the traffic of cell α = 0.9 (seed 500), for 30 s after 20 s of warm-up. Three repeats, the median is reported.
+- Two kinds of traffic: the normal one (hits and misses), and **hits only** (the 1,000 most popular queries, all in the cache before the start). Hits only shows the lock best.
+- Each without changes, and with 10 changes per second through `ProductStore` and the relay (BALANCED mix). With changes, "hits only" cannot stay hits only; it is reported as it comes.
+- Reported: searches per second, hits per second, median and p99 time per search. The processor has performance and efficiency cores, so the scaling is not linear for that reason alone.
+
+### 5. Memory per cache entry
+- Fill the cache with small entries for the most popular queries until the main budget is full, and measure the used heap after repeated full garbage collections, before and after. Bytes per entry = difference / entries. Three repeats.
+- The same for delete-affected entries.
+- Compared with the counted bytes of the D14 model for exactly these entries. No library is downloaded for this.
+
+### 6. Reader refresh
+- The pipeline refreshes the index reader after every change (D17 note). Measure on a copy of the index on disk, with 2,000 changes (BALANCED): time per change for the index update, the refresh and the cache, with a refresh after every change.
+- For comparison only: a refresh after every 10 and every 100 changes, in measurement code outside the pipeline. **The pipeline is not changed in M6.** A refresh once per batch would let a search miss changes that are already applied, so it would need new rules first.
+
+### 7. Not in M6
+- **HNSW** or any approximate vector search: it can miss products that an exact search finds, so a cached answer could no longer be compared with a fresh one bit for bit. The exactness claim would break.
+- D10 (adaptive spare entries) and the eager refill of D6: the chosen design has no spare entries.
+- Passwords for the demo database, the TTL cache beside the Rank Lab, a live embedding model: possibly M7.
