@@ -68,7 +68,7 @@ cd hybrid-search-cache
 
 The tests take about 6 minutes on the Linux CI, longer on a laptop. The tests that need the real data are left out; they run with `./gradlew :measure:esciTest` when the data is there.
 
-**The Rank Lab with 20 hand-written products**, no data needed:
+**The Rank Lab with 24 hand-written products**, no data needed:
 
 ```
 ./gradlew :server:installDist

@@ -830,6 +830,7 @@ What this does and does not show:
 
 Stated by the student after checking the 40 runs (2026-12-26):
 - In the 4 cells with rate 1, the best TTL is the longest value tried (100,000). A longer TTL might search less; the 16 values were fixed in D9 and not extended. These cells have the smallest C1 margins (0.62 to 0.63).
+- Correction (2026-12-26, found by docs/check_numbers.py): the smallest margins against TTL are only in the two cells with alpha 0.9 and rate 1 (0.62 and 0.63). The two cells with alpha 1.2 and rate 1 are at 0.46 and 0.49. No rule, outcome or measured number changes.
 - Small entries win mostly because about twice as many entries fit in the same budget (about 4,500 against 2,300; 3,846 to 4,549 in the medians), the effect described by Bai and Junqueira (SIGIR 2012), here measured on real products and queries.
 - Compared with no cache, small entries only needs 96% to 98% fewer list-searches (96.1% to 98.5% in the medians); every answer stays exact.
 

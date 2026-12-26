@@ -126,6 +126,16 @@ We have not searched thoroughly for later work that combines two entry sizes wit
 - Continuous hybrid queries. Reuses intermediate results through incremental materialized views, chosen with a knapsack-style rule. Built on RocksDB and MySQL.
 - Whether it covers RRF, BM25 statistics or deletes is still to be confirmed by a full read.
 
+## The methods the search is built on
+
+These two are the sources of the methods that the search uses. They are cited for the methods only and were not reviewed as related work of the cache.
+
+### Cormack, Clarke and Buettcher, "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods", SIGIR 2009
+The source of RRF: each list adds 1/(k + rank) for a product, with k = 60. The search fuses its BM25 list and its vector list this way (`Rrf`), with exact fractions instead of floating point.
+
+### Robertson and Zaragoza, "The Probabilistic Relevance Framework: BM25 and Beyond", Foundations and Trends in Information Retrieval, 2009
+A description of BM25, the text score of the first list. The scores come from Lucene; this project freezes the statistics they depend on for an epoch (D16).
+
 ## Summary of differences
 
 | Work | Maintains | Fusion | Text stats drift | Vectors | Per-query filters |

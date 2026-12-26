@@ -14,7 +14,7 @@ Kinds of claims:
   rule      a value fixed in docs/DECISIONS.md before the result
   source    a year or venue of prior work, as docs/RELATED_WORK.md gives it
   label     not a quantity: an example number in a made-up story, a step number, a version of a tool
-  outside   a number that no file in the repository holds; it is printed for a person to check
+  demo      a value set by hand in the demo and shown in a screenshot; no run holds it
 
 Rounding: a number written with d decimals must equal the source rounded to d decimals. A number
 marked "about" may differ from the source by the step given in its claim.
@@ -213,6 +213,10 @@ def d14_ten_thousand_busy():
     return [r for r in D14_ROWS if r["n"] == 10000 and r["rate"] == 10]
 
 
+def margin(rate, alpha):
+    return [c["small"] / c["ttl"] for c in CELLS if c["rate"] == rate and c["alpha"] == alpha]
+
+
 def seeds_label():
     return f"seeds per cell {sorted(SEEDS_PER_CELL)}"
 
@@ -264,7 +268,7 @@ CLAIMS += [
     (R, "You need JDK 25", "setting", {"25": (JDK, None, "Java toolchain, core/build.gradle.kts")}),
     (R, "also need Python 3.", "label", {"3": (3, None, "the major version of Python")}),
     (R, "The tests take about 6 minutes on the Linux CI", "measured", {"6": (CI_MINUTES, 0.5, "BUILD SUCCESSFUL time, runs/m6/ci-linux.txt")}),
-    (R, "with 20 hand-written products", "setting", {"20": (SMALL_PRODUCTS, None, "rows of small-catalogue.tsv")}),
+    (R, "with 24 hand-written products", "setting", {"24": (SMALL_PRODUCTS, None, "rows of small-catalogue.tsv")}),
     (R, "The Rank Lab with 100,000 real products.** The data", "measured", {"100,000": ({r[0]["products"] for r in ROWS}.pop(), None, "products of the M6 runs")}),
     (R, "about 1.25 GB", "setting", {"1.25": (DATA_BYTES / 1e9, None, f"sizes of the {DATA_FILES} files in prepare_esci.py")}),
     (R, "Only the 5,000 ESCI queries can be searched", "setting", {"5,000": (QUERIES, None, "QUERIES in prepare_esci.py")}),
@@ -284,8 +288,10 @@ CLAIMS += [
     (R, '"Efficient Maintenance of Materialized Top-k Views" (ICDE 2003)', "source", {"2003": (2003 if "ICDE 2003" in RELATED else -1, None, "RELATED_WORK.md")}),
     (R, "Incremental Indices\" (SIGIR 2010)", "source", {"2010": (2010 if "SIGIR 2010" in RELATED else -1, None, "RELATED_WORK.md")}),
     (R, "Real-time Web Search\" (SIGIR 2012)", "source", {"2012": (2012 if "SIGIR 2012" in RELATED else -1, None, "RELATED_WORK.md")}),
-    (R, "Cormack, Clarke and Büttcher (SIGIR 2009)", "outside", {"2009": (2009, None, "not in a repository file")}),
-    (R, "BM25 and Beyond\" (2009)", "outside", {"2009": (2009, None, "not in a repository file")}),
+    (R, "Cormack, Clarke and Büttcher (SIGIR 2009)", "source",
+     {"2009": (2009 if 'Cormack, Clarke and Buettcher, "Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods", SIGIR 2009' in RELATED else -1, None, "RELATED_WORK.md")}),
+    (R, "BM25 and Beyond\" (2009)", "source",
+     {"2009": (2009 if 'BM25 and Beyond", Foundations and Trends in Information Retrieval, 2009' in RELATED else -1, None, "RELATED_WORK.md")}),
 
     # docs/RESULTS.md
     (S, "| Every answer keeps only its top 10.", "setting", {"10": (TOP_K, None, "Pipeline.Settings topK")}),
@@ -377,10 +383,12 @@ CLAIMS += [
      {"4": (len(short_cells(1)), None, "rate 1 cells"), "1": (1, None, "rate 1"), "1,000": (1000, None, "per 1,000 requests"),
       "100,000": (max(TTL_SWEEP) if every(short_cells(1), lambda c: c["ttl_value"] == max(TTL_SWEEP)) else -1, None, "best TTL of every rate 1 cell is the longest of the sweep"),
       "16": (len(TTL_SWEEP), None, "TTL values in savings-decision.txt")}),
-    (S, "These settings have the smallest margins against TTL: 0.62 to 0.63 of its searches, where at most 0.70 is allowed.", "measured",
-     {"0.62": (min(c["small"] / c["ttl"] for c in short_cells(1)), None, "smallest small/TTL of the rate 1 cells"),
-      "0.63": (max(c["small"] / c["ttl"] for c in short_cells(1)), None, "largest small/TTL of the rate 1 cells"),
-      "0.70": (0.70 if "0.70" in D19 else -1, None, "D19 limit")}),
+    (S, "Of these, the two with α 0.9 have the smallest margins against TTL, 0.62 and 0.63 of its searches, where at most 0.70 is allowed; the two with α 1.2 are at 0.46 and 0.49.", "measured",
+     {"0.9": (0.9, None, "α of the cells"), "1.2": (1.2, None, "α of the cells"),
+      "0.62": (min(margin(1, "0.9")), None, "small/TTL, rate 1, α 0.9"), "0.63": (max(margin(1, "0.9")), None, "small/TTL, rate 1, α 0.9"),
+      "0.46": (min(margin(1, "1.2")), None, "small/TTL, rate 1, α 1.2"), "0.49": (max(margin(1, "1.2")), None, "small/TTL, rate 1, α 1.2"),
+      "0.70": (0.70 if "0.70" in D19 and max(c["small"] / c["ttl"] for c in CELLS) == max(margin(1, "0.9")) else -1, None,
+               "D19 limit; and the α 0.9, rate 1 cells have the largest small/TTL of all 8")}),
     (S, "Of the reads, 59% (α 0.9) and 65% (α 1.2) are of queries whose filtered list has fewer than 100 matches.", "measured",
      {"59": (statistics.median(SHORT_READS[:4]), None, "short reads, α 0.9 cells"), "0.9": (0.9, None, "α of the cells"),
       "65": (statistics.median(SHORT_READS[4:]), None, "short reads, α 1.2 cells"), "1.2": (1.2, None, "α of the cells"),
@@ -438,11 +446,11 @@ CLAIMS += [
     (S, "With the lock, change 42 waits", "label", {"42": (42, None, "the example change")}),
     (S, "adds `1/(60 + rank)` from each", "setting", {"1": (1, None, "RRF numerator"), "60": (RRF_K, None, "Pipeline.Settings rrfConstant")}),
     (S, "It runs on 100,000 real ESCI products", "measured", {"100,000": (100000 if "(100,000 products)" in SYS else -1, None, "system-summary.txt")}),
-    (S, "the hand-written catalogue of 20 products", "setting", {"20": (SMALL_PRODUCTS, None, "small-catalogue.tsv")}),
+    (S, "the hand-written catalogue of 24 products", "setting", {"24": (SMALL_PRODUCTS, None, "small-catalogue.tsv")}),
     (S, "**Only the 5,000 ESCI queries can be searched.**", "setting", {"5,000": (QUERIES, None, "prepare_esci.py")}),
     (S, "The server listens on 127.0.0.1,", "setting", {"127.0": (127.0 if '"listen_addresses", "127.0.0.1"' in SERVER_MAIN else -1, None, "server Main")}),
     (S, "a TTL cache (10,000 requests)", "setting", {"10,000": (TTL, None, "TtlPanel.TTL")}),
-    (S, "whose new price, 45 dollars,", "outside", {"45": (45, None, "the price set in the demo for the screenshot docs/assets/rank-lab-ttl.png")}),
+    (S, "whose new price, 45 dollars,", "demo", {"45": (45, None, "price set by hand in the demo, shown in docs/assets/rank-lab-ttl.png")}),
 ]
 
 
@@ -487,8 +495,7 @@ def main():
             ok = near(written, actual, step)
             shown = f"{actual:.4f}".rstrip("0").rstrip(".") if isinstance(actual, float) else str(actual)
             status = "ok  " if ok else "FAIL"
-            if kind == "outside":
-                status = "SEE "
+            if kind == "demo":
                 outside.append(f"{doc}:{line}: {written} ({where})")
             print(f"{status} {kind:8} {doc}:{line}: {written:>8}  source {shown:>12}  {where}")
             if not ok:
@@ -508,7 +515,7 @@ def main():
     for u in unchecked:
         print("UNCHECKED", u)
     for o in outside:
-        print("NO FILE  ", o)
+        print("DEMO     ", o)
     for f in failures:
         print("PROBLEM  ", f)
     print("RESULT:", "all numbers match their sources" if not failures and not unchecked else f"{len(failures)} problems, {len(unchecked)} unchecked")

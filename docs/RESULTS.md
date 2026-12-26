@@ -99,7 +99,7 @@ List-searches per 1,000 requests, medians of 5 seeds. Delete affected and small 
 
 - Compared with no cache, small entries only needs 96% to 98% fewer list-searches. Every answer stays exact: it is the answer of a fresh search, checked in every run.
 - Small entries win mostly because about twice as many entries fit in the same budget (about 4,500 against 2,300). This is the effect described by Bai and Junqueira (SIGIR 2012), here measured on real products and queries.
-- In the 4 settings with 1 change per 1,000 requests, the best TTL is the longest value tried (100,000 requests). A longer TTL might search less; the 16 values were fixed before the first simulation and were not extended. These settings have the smallest margins against TTL: 0.62 to 0.63 of its searches, where at most 0.70 is allowed.
+- In the 4 settings with 1 change per 1,000 requests, the best TTL is the longest value tried (100,000 requests). A longer TTL might search less; the 16 values were fixed before the first simulation and were not extended. Of these, the two with α 0.9 have the smallest margins against TTL, 0.62 and 0.63 of its searches, where at most 0.70 is allowed; the two with α 1.2 are at 0.46 and 0.49.
 - Of the reads, 59% (α 0.9) and 65% (α 1.2) are of queries whose filtered list has fewer than 100 matches.
 
 The runs, the log and the output of the decision program are in [runs/m6](../runs/m6/); the rules and the result are in [DECISIONS.md](DECISIONS.md), D19.
@@ -165,7 +165,7 @@ It runs on 100,000 real ESCI products, the size for which the savings claim of M
 java -Xmx1g -cp "server/build/install/server/lib/*" hybridcache.server.Main --data ../data
 ```
 
-Then open http://127.0.0.1:8080/. The first start loads the products into a PostgreSQL in the folder `rank-lab-state` and takes about half a minute; later starts take a few seconds. `--small` starts it with the hand-written catalogue of 20 products, without the real data.
+Then open http://127.0.0.1:8080/. The first start loads the products into a PostgreSQL in the folder `rank-lab-state` and takes about half a minute; later starts take a few seconds. `--small` starts it with the hand-written catalogue of 24 products, without the real data.
 
 **Limits of the demo**
 - **Only the 5,000 ESCI queries can be searched.** M5 runs no embedding model, so a query needs a vector computed in M3. The box suggests queries while you type. Product texts cannot be changed either.
