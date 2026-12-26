@@ -1,0 +1,13 @@
+# python server/check_real_data.py --seed 7, against the server started after the fix of the attack (code of d957f6c), 2026-12-26.
+# Same database as runs/m5/real-data-check.txt, after the changes of that run, the attack's changes and the browser check; start: see the lines below.
+Later start: 100016 products in the index, 5000 queries, change 142
+first load 0.0 s, pipeline start (with the rebuild at a first start) 1.2 s, total 4.3 s
+on disk: database 434.6 MB, index 169.5 MB, in D:\Projects\Project-1\rank-lab-state
+heap in use after a GC: 75 MB of at most 1074 MB
+Real ESCI products and queries; prices, filters and changes are simulated. Through the HTTP API of the Rank Lab.
+seed 7: 200 searches compared with a fresh search, differences: 0; 0 searches refused with 400
+answered from the cache: 43 of 200
+changes through the API: 50 ({'update': 13, 'delete': 20, 'add': 17}); cached answers they deleted: 38
+metrics before: hits 0, misses 0, change 142; after: hits 243, misses 157, change 192, lag 0, epoch 1, cache emptied because scoring failed 0, server errors 0
+time of /api/search seen by this client (not a speed claim): median 29.0 ms, slowest 426.6 ms
+exit code 0

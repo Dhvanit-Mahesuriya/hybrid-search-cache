@@ -1,0 +1,37 @@
+# The attacker's slow-client script (copied below), against the real-data server after the fix, 2026-12-26. Before the fix it printed 'with 4 slow clients: no answer in 8 s'.
+before: answered in 0.00 s: b'HTTP/1.1 200 OK'
+with 4 slow clients: answered in 0.00 s: b'HTTP/1.1 200 OK'
+after they closed: answered in 0.00 s: b'HTTP/1.1 200 OK'
+
+# script:
+import socket, time
+
+H = b"Host: 127.0.0.1:8080\r\n"
+
+
+def one(timeout):
+    s = socket.create_connection(("127.0.0.1", 8080))
+    s.settimeout(timeout)
+    s.sendall(b"GET /api/metrics HTTP/1.1\r\n" + H + b"Connection: close\r\n\r\n")
+    t = time.time()
+    try:
+        d = s.recv(100)
+        return "answered in %.2f s: %r" % (time.time() - t, d[:15])
+    except socket.timeout:
+        return "no answer in %d s" % timeout
+    finally:
+        s.close()
+
+
+print("before:", one(5))
+slow = []
+for i in range(4):
+    s = socket.create_connection(("127.0.0.1", 8080))
+    s.sendall(b"GET /api/metrics HTTP/1.1\r\n" + H)  # headers never finished
+    slow.append(s)
+time.sleep(0.5)
+print("with 4 slow clients:", one(8))
+for s in slow:
+    s.close()
+time.sleep(0.5)
+print("after they closed:", one(5))

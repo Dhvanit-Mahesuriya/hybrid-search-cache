@@ -74,6 +74,12 @@ MUTATIONS = [
      [("""                case '"' -> out.append("\\\\\\"");""", """                case '"' -> out.append("\\"");""")]),
     ("M5: < is not escaped", "Json.java",
      [("if (c < 0x20 || c == '<' || c == '>'", "if (c < 0x20 || c == '>'")]),
+    # The fix of the attack at the end of M5 (part 7).
+    ("M5 attack: requests run on a fixed pool of 4 threads again", "ApiServer.java",
+     [('Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("http-", 1).factory())',
+       'Executors.newFixedThreadPool(4, Thread.ofPlatform().name("http-", 1).daemon().factory())')]),
+    ("M5 attack: a request has no time limit", "ApiServer.java",
+     [('        System.setProperty("sun.net.httpserver.maxReqTime", String.valueOf(MAX_REQUEST_SECONDS));\n', '')]),
     ("M5: the page is served without its content policy", "ApiServer.java",
      [("""            headers.set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");\n""", "")]),
 ]

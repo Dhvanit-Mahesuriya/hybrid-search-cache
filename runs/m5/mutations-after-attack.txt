@@ -1,0 +1,14 @@
+The two planted bugs for the fix of the attack at the end of M5 (server/mutations.py "M5 attack"), code of d957f6c plus these two bugs in mutations.py, 2026-12-26, two exported copies, offline.
+The 20 earlier M5 bugs are in mutations.txt (run before the fix).
+
+== shard 0/2 ==
+caught: M5 attack: requests run on a fixed pool of 4 threads again
+    by: AttackTest > claim6_fourGetsWithAnUnsentBodyStopTheServer(); AttackTest > claim6_fourSlowHeaderClientsStopTheServer(); AttackTest > claim6_howLongSlowClientsStopTheServer()
+
+1 of 1 planted bugs caught
+
+== shard 1/2 ==
+caught: M5 attack: a request has no time limit
+    by: StalledRequestTest > aRequestThatIsNeverFinishedIsClosedAfterTheTimeLimit()
+
+1 of 1 planted bugs caught

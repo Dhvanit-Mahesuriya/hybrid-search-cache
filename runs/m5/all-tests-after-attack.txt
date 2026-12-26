@@ -1,0 +1,23 @@
+Every test of every module after the fix of the attack, offline, 2026-12-26, code of d957f6c (only documents and server/mutations.py changed in the working tree).
+Command: ./gradlew --offline test --rerun-tasks --parallel --max-workers=2 --continue (Windows 11, JDK 25)
+
+module tests failures skipped
+core 59 0 0
+simulator 115 0 0
+search 64 0 0
+pipeline 38 0 0
+server 51 0 0
+
+    readers and changes: 3211 answers compared, all equal; Stats[appliedSeq=500, databaseSeq=500, applied=500, duplicatesIgnored=0, gapsWaited=0, scoringFailures=0, cacheEmptied=0, epoch=13, rebuilds=1, maxMicrosFromCommitToApplied=19264747, relayRetries=0]
+    kill 1 after 1145 ms: 32 changes by the child, 27 applied again after the restart, exit code 1
+    kill 2 after 1526 ms: 49 changes by the child, 33 applied again after the restart, exit code 1
+    kill 3 after 2655 ms: 102 changes by the child, 50 applied again after the restart, exit code 1
+AttackTest > claim1_filteredCacheHitsStayRightAcrossChanges() STANDARD_OUT
+    filtered explain, one change at a time: 23400 answers, 18915 from the cache
+AttackTest > claim1_filteredCacheHitsStayRightAcrossChanges() PASSED
+AttackTest > claim1_filteredAnswersStayRightWhilePricesCrossTheBounds() STANDARD_OUT
+    filtered explain: 10920 answers, 0 from the cache, 5823 changes
+AttackTest > claim1_filteredAnswersStayRightWhilePricesCrossTheBounds() PASSED
+    slow clients: first answer after 1 ms (-1: none in 150 s); after they closed: HTTP/1.1 200 OK
+    explain during changes: 3003 answers, all equal to a fresh search; 7584 changes; CacheStats[hits=0, misses=3003, listSearches=6006, refills=0]
+BUILD SUCCESSFUL in 9m 4s
