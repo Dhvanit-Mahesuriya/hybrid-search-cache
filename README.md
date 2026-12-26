@@ -135,7 +135,13 @@ Measured on one laptop (Intel Core i7-1360P, Windows 11, JDK 25, 1 GB heap) with
 | Memory per entry, measured (counted by the model of the simulation) | small entries 2,490 bytes (1,742); delete affected 6,700 bytes (3,459) |
 | Time per product change | 46 ms on average, 96% of it for opening a fresh index reader after every change |
 
-- **Limits found:** with 4 or 8 readers of normal traffic, the changes fall behind: of about 300 changes in 30 s, only about 200 were applied with 8 readers. The model of the simulation counts fewer bytes than Java uses, for both caches. Neither is changed in this milestone. Details in [D19](docs/DECISIONS.md), section 12, and [the summary](runs/m6/system-summary.txt).
+**Limits found:**
+
+- **Normal traffic does not scale with readers.** About 130 searches per second with 1, 2, 4 or 8 readers, because searches that miss the cache run one at a time.
+- **Under heavy reading the index falls behind the database.** With 8 readers of normal traffic, only about 200 of 300 changes were applied in 30 s. Answers still equal a fresh search of the index, but the index is behind the database; the lag is shown in the metrics (`GET /api/metrics`, field `lag`, and on the Rank Lab page).
+- **The memory model counts too few bytes.** Measured bytes per entry are higher than the D14 model for both caches: small entries 2,490 against 1,742, delete affected 6,700 against 3,459. The savings were measured with the counted bytes; savings with measured bytes were not measured.
+
+None of these is changed in this milestone. Details in [D19](docs/DECISIONS.md), section 12, and [the summary](runs/m6/system-summary.txt).
 - **Not done:** HNSW or any other approximate vector search. It can miss products that an exact search finds, so a cached answer could no longer be compared with a fresh one, and the claim of exact answers would break.
 
 **Limits of small entries only:**
