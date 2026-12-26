@@ -3,6 +3,9 @@ package hybridcache.sim;
 import hybridcache.search.EsciData;
 import hybridcache.search.TextAnalysis;
 import java.io.IOException;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryPoolMXBean;
+import java.lang.management.MemoryType;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -85,12 +88,23 @@ public final class M6Main {
         double seconds = (System.nanoTime() - started) / 1e9;
         String runJson = String.format(Locale.ROOT,
                 "{\"args\":\"%s\",\"commit\":\"%s\",\"java\":\"%s\",\"os\":\"%s\",\"cpus\":%d,\"maxHeapMb\":%d,\"finishedAt\":\"%s\","
-                        + "\"wallSeconds\":%.1f,%s}",
+                        + "\"wallSeconds\":%.1f,\"peakHeapMb\":%d,%s}",
                 String.join(" ", args).replace("\"", "'").replace("\\", "/"), commit, System.getProperty("java.version"),
                 System.getProperty("os.name") + " " + System.getProperty("os.arch"), Runtime.getRuntime().availableProcessors(),
-                Runtime.getRuntime().maxMemory() >> 20, Instant.now(), seconds, output.cellJson());
+                Runtime.getRuntime().maxMemory() >> 20, Instant.now(), seconds, peakHeapMb(), output.cellJson());
         RunStore.writeAtomically(runDir, output.results(), runJson);
         System.out.println(String.format(Locale.ROOT, "complete: %s in %.0f s", runDir, seconds));
+    }
+
+    /** The sum of the peaks of the heap pools: an upper bound of the heap the run needed (the peaks may differ in time). */
+    static long peakHeapMb() {
+        long bytes = 0;
+        for (MemoryPoolMXBean pool : ManagementFactory.getMemoryPoolMXBeans()) {
+            if (pool.getType() == MemoryType.HEAP && pool.getPeakUsage() != null) {
+                bytes += pool.getPeakUsage().getUsed();
+            }
+        }
+        return bytes >> 20;
     }
 
     /** Only the run's own index folder, which this program made. */
