@@ -1,0 +1,16 @@
+The README commands in a fresh clone, 2026-12-26 (M7, part 3).
+
+Clone: git clone D:/Projects/Project-1/hybrid-cache D:/Projects/Project-1/clean-clone, commit 6a476fa. The commits of M7 are not pushed yet, so the clone is made from the local repository, not from GitHub. The clone has no file outside Git (no data, no build, no local notes).
+Gradle: offline, with the existing Gradle cache on D:, because Java cannot reach services.gradle.org on this machine. The Linux CI is the run on a machine without that cache.
+
+Command                                                     Result
+./gradlew test                                              BUILD SUCCESSFUL in 16m 34s; 401 tests, 0 failures (see all-tests.txt)
+./gradlew :server:installDist                               BUILD SUCCESSFUL
+Main --small --state rank-lab-small                         started; GET / 200; /api/explain twice: a miss, then a cache hit, both equal to a fresh search; the ttl field present (TTL 10,000, a TTL miss, then a TTL hit, not stale); database-password written
+./gradlew :simulator:installDist                            BUILD SUCCESSFUL
+decide --runs runs/m2/decision --out build/report           decision.md equal to runs/m2/decision-report/decision.md (line endings aside)
+decide --plan d14 --runs runs/m2/d14 --out build/report-d14  decision.md equal to runs/m2/d14-report/decision.md (line endings aside)
+
+Not run in the clone: the Rank Lab with real data (the data is not in the repository; it was run from the repository on the existing state, see the screenshots in docs/assets).
+
+Gap found and fixed: the folder rank-lab-small, which the README's command makes, showed as untracked. It is now in .gitignore (commit bd97850).

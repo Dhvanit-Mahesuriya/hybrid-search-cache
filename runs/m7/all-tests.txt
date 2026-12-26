@@ -1,0 +1,12 @@
+Every test of every module at the end of M7, 2026-12-26, offline.
+- ./gradlew test in a fresh clone of commit 6a476fa (D:/Projects/Project-1/clean-clone, made with git clone from the local repository; the commit is not pushed yet): BUILD SUCCESSFUL in 16m 34s.
+- :measure:esciTest (needs the real data in ../data, not in the repository) in the repository at commit bd97850, which differs from 6a476fa only in .gitignore: BUILD SUCCESSFUL.
+module tests failures errors skipped
+core 59 0 0 0
+measure 57 0 0 0
+pipeline 38 0 0 0
+search 64 0 0 0
+server 68 0 0 0
+simulator 115 0 0 0
+measure (real data, esciTest) 8 0 0 0
+all 409 0 0 0
