@@ -1,0 +1,99 @@
+Planted bugs in the module measure (M6, D19). Sources: commit c76da9f, exported with git archive into two copies; run on 2026-12-26 in two halves (MUTATIONS_SHARD 0/2 and 1/2). 46 of 46 caught.
+== half 0/2
+caught: helper: a product that newly matches a list that holds every match is missed
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper: a new score of a product in the list is missed
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper: the filter is ignored when a change is checked
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper: a change does not update the kept lists
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper check: only the text list is compared
+    by: LuceneExactTest > aKeptListThatAChangeAlteredIsCaught(); LuceneExactTest > aStaleVectorListAloneIsCaught()
+caught: helper: short needs both lists short
+    by: LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: loop: every read counts as short
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: loop: an answer is stale only if its length differs
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: loop: changes of the warm-up are counted
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: traffic: the order of popularity is the same for every seed
+    by: EsciExactTest > theTrafficIsThatOfD9()
+caught: traffic: the strategies do not get the old product
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"
+caught: traffic: the read after a change is lost
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; EsciExactTest > theTrafficIsThatOfD9()
+caught: traffic: the mix is ignored
+    by: EsciExactTest > theChangeMixIsThatOfD9(String, int, int, int) > [2] "PRICE_HEAVY", "10", "10", "75"
+caught: cell: an epoch of 1,000 changes
+    by: M6CellTest > theRunsAreThoseOfD19()
+caught: cell: the warm-up is measured
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"
+caught: decision: C1 needs only 25% fewer searches
+    by: DecisionM6Test > withoutAQualifyingTtlC1ComparesWithNoCache()
+caught: decision: a stale rate of exactly 1% does not qualify
+    by: DecisionM6Test > theStaleLimitIsOnePercentOfTheMedianAndEqualityQualifies()
+caught: decision: no epoch addition
+    by: DecisionM6Test > runFoldersAreReadAsM6CellWritesThem(Path); DecisionM6Test > theEpochAdditionIsCountedAndCanDecide()
+caught: decision: the best seed decides, not the median
+    by: DecisionM6Test > theMedianOfTheFiveSeedsDecidesNotOneSeed()
+caught: decision: one stale answer of an exact strategy is accepted
+    by: DecisionM6Test > missingDuplicatedOrWrongRunsGiveNoVerdict()
+caught: decision: C1 always compares with no cache
+    by: DecisionM6Test > c1ComparesWithTheBestTtlNotWithNoCache()
+caught: decision: a run in which an epoch ended is accepted
+    by: DecisionM6Test > missingDuplicatedOrWrongRunsGiveNoVerdict()
+caught: copy: only the names of the jars are compared
+    by: FixedCopyTest > aChangedJarIsRefused()
+
+23 of 23 planted bugs caught
+== half 1/2
+caught: helper: ties at the end of a full list are ignored
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper: a product in the list that is deleted or stops matching is missed
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [1] "1", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [2] "2", "111", "100"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [3] "3", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [4] "4", "12", "10"; LuceneExactTest > keptListsEqualAFullSearchAfterEveryChange(long, int, int) > [5] "5", "3", "2"
+caught: helper: a new epoch keeps the old lists
+    by: EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"
+caught: helper check: scores compared as float, not bit for bit
+    by: LuceneExactTest > sameNeedsEqualIdsAndEqualBits()
+caught: helper check: a shorter list passes
+    by: LuceneExactTest > sameNeedsEqualIdsAndEqualBits()
+caught: loop: the first 2,000 measured reads are checked only every 100th
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; M6SimulationTest > theCheckRunsAtEveryOneOfTheFirstReadsAndThenAtEveryHundredth()
+caught: loop: searches caused by a change are counted from the start of the run
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: loop: searches by cause include the warm-up
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: loop: a read with one search counts as a hit
+    by: M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [1] "0.9", "10", "BALANCED", "11"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [2] "1.2", "50", "PRICE_HEAVY", "12"; M6SimulationTest > countsEqualThoseOfTheSimulator(double, int, ChangeMix, long) > [3] "0.9", "200", "BALANCED", "13"
+caught: traffic: the rate is per 10,000 requests
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; EsciExactTest > theHelperStaysExactAcrossEpochs(double, int, String, long) > [1] "0.9", "200", "BALANCED", "604"; EsciExactTest > theTrafficIsThatOfD9()
+caught: traffic: alpha is ignored
+    by: EsciExactTest > theTrafficIsThatOfD9()
+caught: traffic: another catalogue seed than D16's
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"
+caught: cell: the budget of 500 entries, not the main one
+    by: M6CellTest > theLineUpIsThatOfD19(); M6CellTest > theRunsAreThoseOfD19()
+caught: cell: only the first 200 reads checked
+    by: M6CellTest > theRunsAreThoseOfD19()
+caught: cell: small entries only is left out
+    by: EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [1] "0.9", "50", "BALANCED", "601"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [2] "1.2", "50", "PRICE_HEAVY", "602"; EsciExactTest > theHelperEqualsAFullSearchAtEveryRead(double, int, String, long) > [3] "0.9", "200", "PRICE_HEAVY", "603"; M6CellTest > theLineUpIsThatOfD19()
+caught: decision: C2 equality does not meet the limit
+    by: DecisionM6Test > equalityMeetsTheLimitAndOneMoreSearchDoesNot()
+caught: decision: a tie goes to the larger TTL
+    by: DecisionM6Test > aTieGoesToTheSmallerTtl()
+caught: decision: the epoch addition ignores the rate
+    by: DecisionM6Test > theEpochAdditionIsCountedAndCanDecide()
+caught: decision: the claim holds only with 5 cells
+    by: DecisionM6Test > theOutcomeFollowsTheNumberOfWinningCells()
+caught: decision: runs of two commits are accepted
+    by: DecisionM6Test > missingDuplicatedOrWrongRunsGiveNoVerdict()
+caught: decision: the numbers without the epoch addition decide
+    by: DecisionM6Test > theEpochAdditionIsCountedAndCanDecide()
+caught: copy: the commit is not compared
+    by: FixedCopyTest > anotherCommitIsRefused()
+caught: copy: an uncommitted build is accepted
+    by: FixedCopyTest > anUncommittedBuildIsRefused()
+
+23 of 23 planted bugs caught
