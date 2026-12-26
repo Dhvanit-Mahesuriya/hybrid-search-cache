@@ -901,3 +901,46 @@ The attack found that the decision program did not enforce all of section 8's re
 - the manifest of the fixed copy may not list a file twice.
 
 The 40 runs were checked against each finding: none of them has any of these faults. The fixed program, run on them, gives the same output byte for byte (runs/m6/savings-decision-after-attack.txt). The result of section 10 stands unchanged.
+
+## D20. The finished repository (M7) — approved 2026-12-26, before any code
+**Status: approved by the student on 2026-12-26**, with the optional TTL panel. Written and committed before any code of M7.
+
+### 1. A password for the Rank Lab database (the open item of D18)
+- **What zonky does:** embedded-postgres 2.2.3 runs `initdb -A trust` only when the data folder has no `postgresql.conf` yet, or when it is told to clean the folder. The Rank Lab never cleans it. So `pg_hba.conf` is written once, at the first start, and never again. This was checked in the bytecode of `EmbeddedPostgres` (the call to `initdb` depends on `cleanDataDirectory` and on `postgresql.conf` existing).
+- **First start:**
+  1. PostgreSQL starts with `trust`, as now.
+  2. Before anything else (before the first load, before the HTTP port opens), the server makes a password: 32 bytes of `SecureRandom`, written as 64 hex characters.
+  3. It writes the password to `rank-lab-state/database-password`, sets it for the user `postgres` (`ALTER ROLE ... PASSWORD`, stored as SCRAM), changes the method of every rule in `pg_hba.conf` from `trust` to `scram-sha-256`, and reloads the configuration (`pg_reload_conf()`).
+- **Every start:**
+  - The server connects with the password from the file.
+  - It checks that a connection without a password is refused. If it is not refused, the start stops with an error.
+  - All connections of the pipeline and the store use the password.
+- **A database made by M5** (its `pg_hba.conf` still says `trust`, and there is no password file) gets the same change at its next start. Its products and changes stay as they are, and it needs no new first load.
+- **A database with `scram-sha-256` but no password file, or an empty one:** the start stops with a message that says which file is missing. A new password is never made silently: it could not be set without the old one.
+- **What it protects:** other programs and other users of the computer that cannot read the file can no longer change products directly and skip the outbox.
+- **What it does not protect:**
+  - A program that runs as the same user can read the file.
+  - At the very first start, between PostgreSQL starting and the reload, a local program could connect without a password. This takes milliseconds, before any product is loaded.
+  - The server still listens on 127.0.0.1 only, and "run the demo only on your own computer" stays.
+- **The tests of the pipeline** keep the library's default (`trust`, fsync off; D18): they start and stop their own databases.
+
+### 2. The TTL panel in the Rank Lab
+- **What it shows:** beside the exact cache, the Rank Lab shows what a simple TTL cache would answer for the same search, and whether that answer is stale, meaning it differs from a fresh search made at the same moment.
+- **TTL: 10,000 requests**, a value of D9's sweep. It is fixed in the code and cannot be changed from the page. The clock is the panel's own count of answers: each call of `/api/explain` counts 1. With a person clicking, 10,000 is rarely reached, so after a change the TTL cache keeps showing the old answer. That is what the panel is for.
+- **How it works:**
+  - The TTL cache lives in the server module (`TtlPanel`). It never reads or writes the pipeline's cache, and it never answers `/api/search`.
+  - It makes no search of its own: on a miss it stores the fresh answer that `explain` has already made under the read lock.
+  - It holds at most one entry per query; only the 5,000 ESCI queries can be searched.
+  - It starts empty at every start.
+- **The page shows:**
+  - the TTL answer and its age in requests;
+  - a "stale" mark when it differs from the fresh answer;
+  - since the start: how many TTL answers there were and how many were stale.
+- **Never counted as a saving.** The savings of TTL caches are those of D9, D14 and D19, measured with stale rates; this panel only shows the effect.
+
+### 3. The repository
+- `CLAUDE.md` (local working notes) is removed from the repository with `git rm --cached`, kept on the computer, and added to `.gitignore`. The history is not rewritten.
+- **Reviews:** the reviews that tried to break the code are called "an independent review" or "an attack on the code".
+- **Wording only:** phrases naming who proposed a rule are shortened in D9, D14, D16 and D19, and the reason given for removing jqwik (D2) is cut to the fact of its removal. No rule, number or date changes. Hand-written note lines in two run files (runs/m5/m4-mutations-on-m5-code.txt and runs/m6/attack-brief.md) lose the name of the local notes file; no measured value changes.
+- **The README** starts with one sentence on what this is, then the headline table, a screenshot of the Rank Lab, and two diagrams. The long result sections move unchanged to `docs/RESULTS.md`, and the design decisions and their trade-offs are written for an engineer in `docs/DESIGN.md`.
+- **The chosen design is called "small entries only" (D14)** everywhere it is named as the result. "Shrink" is the design that was tested with it, and was not chosen.
