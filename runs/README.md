@@ -37,6 +37,8 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m6/mutations.txt`](m6/mutations.txt) | M6: planted bugs in the exact helper, the loop, the traffic, the run settings, the decision program and the fixed copy (D19, check a) |
 | [`m6/all-tests.txt`](m6/all-tests.txt) | M6: every test of every module, and the test on 10,000 ESCI products, before the fixed copy |
 | [`m6/checks-before-runs.txt`](m6/checks-before-runs.txt) | M6: the fixed copy, the timing run and the parallel check on seed 500, free disk and memory, before the 40 runs |
+| [`m6/savings/`](m6/savings/), [`m6/savings-decision.txt`](m6/savings-decision.txt), [`m6/savings-log.txt`](m6/savings-log.txt) | M6: the 40 savings runs on 100,000 ESCI products (D19), the outcome of the decision program (HOLDS) and the run log |
+| [`m6/checks/`](m6/checks/) | M6: the seed-500 runs of checks c and d (timing only, never results) |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

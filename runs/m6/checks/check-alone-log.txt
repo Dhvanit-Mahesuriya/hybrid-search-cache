@@ -1,0 +1,5 @@
+2026-12-26 09:44:39 free 3822 MB: driver of commit 3090c8a: 1 runs, 0 complete, 1 to do, up to 1 at a time, heap 1500m
+2026-12-26 09:44:39 free 3822 MB: START p100000-a0.9-r10-BALANCED-s500
+2026-12-26 09:49:39 free 2705 MB: running: p100000-a0.9-r10-BALANCED-s500; 0 waiting
+2026-12-26 09:52:29 free 3895 MB: END p100000-a0.9-r10-BALANCED-s500: complete, 7.8 min
+2026-12-26 09:52:34 free 3929 MB: driver ends: 1 of 1 runs complete

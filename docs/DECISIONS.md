@@ -803,3 +803,27 @@ Implementation choices, as D15 is for D14. They change no rule, seed or setting 
 - **The fixed copy and the driver:** `measure/make_fixed_copy.py` builds the program from a clean commit into `D:/Projects/Project-1/m6-program/<commit>/` with a manifest of the commit and the SHA-256 of every jar, and makes the files read-only. `run_m6.py` runs from there with `-Xmx1500m` per run. Results go to `D:/Projects/Project-1/m6-runs/`.
 - **The decision program** (`DecisionM6`) works in whole numbers: list-searches times 10,000,000, so the epoch addition 2 × E × r / 10,000 per 1,000 requests becomes 2 × E × r × 200,000 exactly. The median of 5 values is the third. It was tested on made-up results before any real result existed.
 - **Test seeds** are 600 and up; they are never results.
+
+### 10. Result of section 1 — 2026-12-26: HOLDS
+The 40 runs (seeds 501 to 505, 8 cells) ran from the fixed copy of commit 3090c8a from 10:06 to 12:33. All 40 are complete, all of one commit; the helper never differed from a full search; the exact strategies gave no stale answer; no epoch ended in a run. The decision program of section 9 then gave, unchanged: **C1 and C2 hold in 8 of the 8 cells, with the epoch addition and without it. The claim "savings only for 100,000 products" holds on real products and queries.** Real ESCI products and queries; simulated prices, popularity, traffic and changes. Files: runs/m6/savings, runs/m6/savings-decision.txt, runs/m6/savings-log.txt.
+
+List-searches per 1,000 requests, medians of 5 seeds (small entries only and delete-affected with the epoch addition):
+
+| Cell | No cache | Best TTL (≤ 1% stale) | Delete-affected | Small entries only | Small / best TTL | Small / delete-affected |
+|---|---|---|---|---|---|---|
+| α 0.9, 1 change, BALANCED | 2,000 | 76.0 (TTL 100,000) | 356.8 | 48.0 | 0.63 | 0.13 |
+| α 0.9, 1 change, PRICE_HEAVY | 2,000 | 76.0 (TTL 100,000) | 356.7 | 47.2 | 0.62 | 0.13 |
+| α 0.9, 10 changes, BALANCED | 2,000 | 299.3 (TTL 20,000) | 363.8 | 77.4 | 0.26 | 0.21 |
+| α 0.9, 10 changes, PRICE_HEAVY | 2,000 | 148.8 (TTL 50,000) | 362.4 | 64.6 | 0.43 | 0.18 |
+| α 1.2, 1 change, BALANCED | 2,000 | 65.3 (TTL 100,000) | 98.7 | 31.9 | 0.49 | 0.32 |
+| α 1.2, 1 change, PRICE_HEAVY | 2,000 | 65.3 (TTL 100,000) | 98.5 | 30.1 | 0.46 | 0.31 |
+| α 1.2, 10 changes, BALANCED | 2,000 | 175.1 (TTL 20,000) | 106.9 | 66.0 | 0.38 | 0.62 |
+| α 1.2, 10 changes, PRICE_HEAVY | 2,000 | 104.2 (TTL 50,000) | 104.6 | 53.1 | 0.51 | 0.51 |
+
+What this does and does not show:
+- **Why small entries win over delete-affected: size, not changes.** With the same counted budget, delete-affected keeps about 2,300 entries and small entries only about 3,850 to 4,550 (median at the end). Most of delete-affected's searches are caused by evictions (about 68,000 per run at α 0.9 and 14,000 at α 1.2), few by changes (76 to 1,715). Small entries are dropped by changes more often (406 to 10,468 searches per run) but evicted far less (0 to 5,952). This is the effect of small entries known from Bai and Junqueira (SIGIR 2012), measured here on real data; it is not a new idea.
+- **TTL at the end of the sweep:** in the four cells with 1 change per 1,000 requests, the best TTL is the largest value of the sweep, 100,000 (stale 0.06% to 0.31% of reads). A longer TTL might search less; the 16 values were fixed in D9 and are not extended after the result. In these cells small entries only is at 0.62 to 0.63 of the best TTL (α 0.9) and 0.46 to 0.49 (α 1.2): the smallest margins of C1.
+- **The smallest margin of C2** is α 1.2, 10 changes, BALANCED: 0.62 (limit 0.70).
+- **Short lists (section 2):** 58.6% (α 0.9) and 65.0% (α 1.2) of the reads are of short queries; 2,706 of the 5,000 queries are short at the start, and 2,555 of the 3,226 filtered text lists (as D16). Of the list-searches of small entries only, 24.8% to 52.8% are made at short reads; of delete-affected, 50.6% to 54.0%. Of the searches caused by a change, 14.7% to 17.4% (small entries) and 14.8% to 19.7% (delete-affected) are at short reads.
+- **Run times are not comparable before and after 10:35:25** (see the note in runs/m6/savings-log.txt): a process not of this work used about one CPU core until then. The seed-501 runs and the checks on seed 500 ran while it was running. No counted number depends on it.
+- 100,000 products, 5,000 queries, one traffic model. Nothing here says anything about other catalogues, other budgets or real users.

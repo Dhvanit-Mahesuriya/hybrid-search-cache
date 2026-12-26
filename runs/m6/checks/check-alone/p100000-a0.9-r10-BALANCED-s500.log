@@ -1,0 +1,3 @@
+Dec 26, 2026 9:44:40 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: Java vector incubator module is not readable. For optimal vector performance, pass '--add-modules jdk.incubator.vector' to enable Vector API.
+complete: D:\Projects\Project-1\m6-runs\check-alone\p100000-a0.9-r10-BALANCED-s500 in 467 s
