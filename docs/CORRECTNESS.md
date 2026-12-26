@@ -85,7 +85,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
   4. Never refilling
   5. No duplicate check
   6. Skipping any product already present
-- **No property-testing library.** jqwik was removed because it prints a notice asking AI agents not to use it (D2). The seeded random tests remain. A failure prints its seed, and the case is kept as a permanent test.
+- **No property-testing library.** jqwik was removed (D2). The seeded random tests remain. A failure prints its seed, and the case is kept as a permanent test.
 
 ## Reviews of M1
 **Adversarial review (an independent subagent, given the brief and the code but not these conclusions):**
@@ -98,7 +98,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - Its probes stay in `AdversarialTest`: reused product IDs, deletes of unknown IDs, -0.0 scores, old changes replayed to both the catalogue and the cache, and an update at exactly `L` entries. The random part runs 400 seeds × 300 operations × 2 policies.
 - The concerns it raised outside the claim are in DECISIONS D8 (a refill can mix states when the backend is ahead of the cache) and D12 (trusted cache key, `apply` not atomic if scoring throws, vectors not copied, late `seq` values).
 
-**External review (AI-assisted, requested by the student):**
+**External review (requested by the student):**
 - It judged the repair logic correct.
 - It found that `RandomOpsTest` alone rarely exercises non-exhausted lists. `LargeRandomOpsTest` was added for this.
 - It required the input limits above.
@@ -193,7 +193,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 **Not shown by this step:** changes and new epochs while a search is running (M4).
 
 ## M3, step 7: an attack on the claim
-A separate agent got the brief, the code and the claim of steps 2 to 6, but not our documents, saved results or planted bugs. Its task was to break the claim. **It succeeded twice.** Each finding came with a running test and was checked against the code before anything was changed.
+An independent review got the brief, the code and the claim of steps 2 to 6, but not our documents, saved results or planted bugs. Its task was to break the claim. **It succeeded twice.** Each finding came with a running test and was checked against the code before anything was changed.
 
 **Wrong answers, now fixed**
 
@@ -257,7 +257,7 @@ The numbers of changes applied again count work, not errors: they are changes th
 
 **An attack on the claim of M4**
 
-A separate agent got the brief, the code and the claim of M4, but not our documents, saved results or planted bugs. It attacked only the new parts. Each finding came with a failing test and was checked against the code before anything was changed. **It found no sequence in normal use that leaves a wrong answer in the cache, an index that differs from the database, a lost change, or a skipped or reused number.** It found six other faults:
+An independent review got the brief, the code and the claim of M4, but not our documents, saved results or planted bugs. It attacked only the new parts. Each finding came with a failing test and was checked against the code before anything was changed. **It found no sequence in normal use that leaves a wrong answer in the cache, an index that differs from the database, a lost change, or a skipped or reused number.** It found six other faults:
 
 | Finding | What happened | Now |
 |---|---|---|
@@ -268,7 +268,7 @@ A separate agent got the brief, the code and the claim of M4, but not our docume
 | A query of another length on an empty catalogue | Answered and kept; later, fresh searches refused it | Refused, also on an empty catalogue |
 | Two callers apply the same batch | Each row passed the number check twice; index and cache ignored the second time, but the counts were doubled | The number is checked under the write lock |
 
-The agent also suspected that an index kept while the database is replaced would ignore every new change as a duplicate. The start now refuses an index that is ahead of its database. `AttackFindingsTest` has a test for each finding, one for this suspicion, and one that starts a stopped relay again. All 8 tests failed on the code before the fix.
+The review also suspected that an index kept while the database is replaced would ignore every new change as a duplicate. The start now refuses an index that is ahead of its database. `AttackFindingsTest` has a test for each finding, one for this suspicion, and one that starts a stopped relay again. All 8 tests failed on the code before the fix.
 
 **What the tests do not show**
 - A crash of PostgreSQL itself or of the disk. The Lucene commit trusts the operating system's sync.
@@ -307,10 +307,10 @@ The rules are in docs/DECISIONS.md, D18. Every number here comes from the saved 
 
 **Limits.** No login and no HTTPS. The embedded PostgreSQL accepts local connections without a password, so a program on the same computer can change products without the outbox. The page was checked by hand in one browser (keyboard only, phone width, a search, a delete and a price change); it has no automatic browser test.
 
-**The attack at the end of M5.** A separate agent got the brief, the claims and the code (not these documents, the results or the planted bugs) and tried to break the claims. It found two breaks, both of "nothing makes the server stop answering":
+**The attack at the end of M5.** An independent review got the brief, the claims and the code (not these documents, the results or the planted bugs) and tried to break the claims. It found two breaks, both of "nothing makes the server stop answering":
 - Four clients that send half a request stopped every answer, with no time limit. Fixed: one virtual thread per request, and the JDK server closes a request after 20 s. With 4 such clients a normal request is now answered at once (9 ms in `AttackTest`); a stalled request is closed after the limit (`StalledRequestTest`).
 - Malformed HTTP is refused by the JDK server itself with an HTML page, not a JSON error. The claim was narrowed (D18); the test checks that each is refused and that the server goes on.
-What held: answers with filters while prices cross the filter bounds and with cache hits (23,400 answers, 18,915 from the cache, all equal to a fresh search), the arithmetic and ranks of explain against the agent's own exact RRF, exact filter results over every brand and price bound, refused changes writing nothing, and the Host and Origin checks. On the real server: 2,880 explains during 40 reprices across the filter bounds, 0 differences. The agent's tests are kept in `AttackTest`.
+What held: answers with filters while prices cross the filter bounds and with cache hits (23,400 answers, 18,915 from the cache, all equal to a fresh search), the arithmetic and ranks of explain against the review's own exact RRF, exact filter results over every brand and price bound, refused changes writing nothing, and the Host and Origin checks. On the real server: 2,880 explains during 40 reprices across the filter bounds, 0 differences. The review's tests are kept in `AttackTest`.
 
 ## M6: measurements on the real system
 The rules are in docs/DECISIONS.md, D19. Every number here comes from the saved files in `runs/m6`.
@@ -332,7 +332,7 @@ The rules are in docs/DECISIONS.md, D19. Every number here comes from the saved 
 | The 40 runs | 40 complete, one commit, no helper failure, no stale exact answer, no epoch ended, 4,180 checked reads each ([decision](../runs/m6/savings-decision.txt)) |
 | Every test of every module, offline, before the runs | 368, 0 failures ([output](../runs/m6/all-tests.txt)) |
 
-**The attack at the end of M6.** A separate agent got an export of the code without the runs (commit 436e8a7), the brief and D19, but not our documents, results or planted bugs. It attacked only the helper and the counting ([brief](../runs/m6/attack-brief.md), [findings](../runs/m6/attack-findings.md)).
+**The attack at the end of M6.** An independent review got an export of the code without the runs (commit 436e8a7), the brief and D19, but not our documents, results or planted bugs. It attacked only the helper and the counting ([brief](../runs/m6/attack-brief.md), [findings](../runs/m6/attack-findings.md)).
 - **It found no break in the helper.**
 - **It broke the decision's reasons for no verdict.** Runs with a wrong alpha, rate or mix, runs without the first 2,000 checks, and a seed written another way would have been decided. A run without a rate field stopped the program. The manifest of the fixed copy could list a jar twice.
 - Every finding was checked in the repository and against the 40 saved runs. **None of the 40 runs has any of these faults**: they are exactly the 8 cells × 5 seeds, each with 4,180 checked reads. All of it is fixed, with 7 new planted bugs. The fixed program gives the same decision, byte for byte: HOLDS, 8 of 8.

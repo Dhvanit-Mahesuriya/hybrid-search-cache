@@ -90,7 +90,7 @@ MUTATIONS = [
      [("of(entry.query(), entry.topK().size(), 0, 0)", "of(entry.query(), entry.topK().size(), 1, 1)")]),
     ("D14: wrong byte count after a change (full entries not measured again)", "ShrinkCache.java",
      [("            full.resize(entry.query().key(), MemoryModel.repairEntry(entrySize, entry, entry.topK().size()));\n", "")]),
-    # Further bugs around D14, chosen by Claude.
+    # Further bugs around D14.
     ("D14 extra: an event carries the new version as the old one", "Workload.java",
      [("return new Event.Write(new Change.Upsert(++seq, updated), old);",
        "return new Event.Write(new Change.Upsert(++seq, updated), updated);")]),

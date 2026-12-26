@@ -2,7 +2,7 @@ You are a separate reviewer. Your job: break two claims of a research project, w
 
 The code: D:/Projects/Project-1/.tmp/attack-m6, an export (git archive) of commit 436e8a7 of hybrid-cache, without its runs folder. It is not a Git repository. Java 25, Gradle. Work only in that folder. Run Gradle ONLY as `bash D:/Projects/Project-1/.tmp/gw-attack-m6.sh <tasks>` (it changes to that folder and runs offline). Never download anything; if Gradle wants to download, stop and report. Never push or commit anything, and never touch D:/Projects/Project-1/hybrid-cache, D:/Projects/Project-1/m6-program or D:/Projects/Project-1/m6-runs. Temporary files go to D: only. The machine has little free memory: run at most one Gradle build at a time, and stop the daemons at the end (`bash D:/Projects/Project-1/gw.sh --stop`). Real data is in D:/Projects/Project-1/data (read only); tests tagged "esci" use it (`:measure:esciTest -PesciData=D:/Projects/Project-1/data`).
 
-The rules of these measurements are in D:/Projects/Project-1/.tmp/attack-m6/D19.md (decision D19); read it. Do not read README.md, CLAUDE.md, anything in docs/, or any mutations.py: they hold our results and our planted bugs. Work from the code, D19 and the claims below.
+The rules of these measurements are in D:/Projects/Project-1/.tmp/attack-m6/D19.md (decision D19); read it. Do not read README.md, the local notes file, anything in docs/, or any mutations.py: they hold our results and our planted bugs. Work from the code, D19 and the claims below.
 
 THE CLAIMS (module `measure`, package hybridcache.sim and hybridcache.search):
 

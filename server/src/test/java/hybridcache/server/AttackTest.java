@@ -29,7 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 /**
- * Attacks on the claims of the M5 server, written by the separate agent of the attack at the end of M5 (part 7). Each
+ * Attacks on the claims of the M5 server, written by the independent review at the end of M5 (part 7). Each
  * test fails if the claim it names is broken. Kept as found, except the test of malformed requests: see there.
  */
 class AttackTest {

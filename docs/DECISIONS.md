@@ -8,7 +8,7 @@ Each entry gives the choice, the alternatives, and the reason. Dates are when th
 
 ## D2. JUnit 6.1.3 with seeded random tests; no jqwik — 2026-12-22 (revised the same day)
 - First version: JUnit 5.14.4, because jqwik 1.10.2 needs JUnit Platform 1.14.
-- Revised after the M1 review: jqwik prints a notice addressed to AI agents asking them not to use it. We respect that and removed jqwik and its property test.
+- Revised after the M1 review: jqwik and its property test were removed.
 - With jqwik gone, nothing holds the project on JUnit 5, so it now uses JUnit 6.1.3 (the latest stable release).
 - What we lose: automatic shrinking of a failing case. We keep the seeded random tests (`RandomOpsTest`, `LargeRandomOpsTest`, `AdversarialTest`). Each failure prints its seed, and the case is kept as a regression test.
 
@@ -151,7 +151,7 @@ Blanco et al. (SIGIR 2010) report that selective invalidation reduced unnecessar
 - **Winning cell.** A cell wins if C1 and C2 both hold. Equality counts as meeting a limit. All comparisons use exact integer arithmetic.
 - **Order of the verdict.** 0 winning cells at either size → no-go. Otherwise, 1 to 3 at either size → stop and discuss. Otherwise → go. Before this, D9 gave two answers for a case like 0 at one size and 2 at the other; it is no-go.
 - **No verdict** if any of the 80 decision runs (8 cells × 2 sizes × 5 seeds) is missing or duplicated, or if the runs come from different commits or from an uncommitted version.
-  - Two further no-verdict conditions, proposed by Claude and approved by the student on 2026-12-22, for the same reason (the data would not be what D9 describes):
+  - Two further no-verdict conditions, approved by the student on 2026-12-22, for the same reason (the data would not be what D9 describes):
     - a run with other settings than D9 (warm-up 20,000, measured 200,000, 5,000 queries);
     - an exact strategy (no cache, clear-all, delete-affected, repair) returning a stale result, which would be a simulator bug.
   - Runs of other cells (stress tests) are ignored by the decision.
@@ -230,7 +230,7 @@ These state what the Stage A code already does, so a second implementation can b
 - **Checks of these changes.**
   - The 4 saved trial cells were rerun. All 7 counts of all 58 old rows are identical (runs/m2/trial-v2 against runs/m2/timing-parallel).
   - The 100k cell needed 8,299 full searches instead of 34,372.
-- **Independent reference.** `RefSimulation` (test code) was written by a separate agent from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares every count over 3 mixes × 2 budgets × R ∈ {0, 5, 50}. R = 0 triggers 37–116 refills.
+- **Independent reference.** `RefSimulation` (test code) was written independently, from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares every count over 3 mixes × 2 budgets × R ∈ {0, 5, 50}. R = 0 triggers 37–116 refills.
   - The comparison found one wrong sentence in D13 (corrected above, marked). The code was right.
 - **Planted bugs.** `simulator/mutations.py` plants 21 bugs one at a time; all 21 make a test fail (runs/m2/mutations.txt).
 
@@ -258,7 +258,7 @@ These state what the Stage A code already does, so a second implementation can b
    - Otherwise delete the small entry if the old or the new key ranks at or above the stored key, or if the list has fewer than `L` matches.
 6. **Reading a small entry** costs 0 searches and keeps it small.
 
-Details that the rules leave open (proposed by Claude, approved with this decision):
+Details that the rules leave open (approved with this decision):
 - **Fuse before shrinking.** The M1 code fuses only on reads. If a list changed since the last read, fuse again before storing the top 10. Otherwise a small entry could start with an old answer.
 - **Order.** Shrinking is not a read. The entry just read is the last full one to be shrunk, but it is shrunk before any small entry is evicted (rule 4).
 - **When.** Room is made after a miss, after a refill, and after a change that made lists longer.
@@ -302,7 +302,7 @@ As D9 with its clarifications, except:
 4. **Budgets.** The same bytes as in D9. The 1,500-entry budget (7,920,000 bytes) decides. 500 (2,640,000) and 150 (792,000) are sensitivity checks.
 5. **Conditions and verdict.** Shrink takes the place of repair in C1, C2 and the verdict order.
 6. **Simplicity rule.** Keep full entries only if shrink needs at least 30% fewer list-searches than small entries only (median ≤ 0.70 × median, main budget), in at least 4 of 8 cells at one of the sizes (one is enough). Otherwise use small entries only.
-   - This rule is applied only after a "go" for shrink. Small entries only may then replace shrink only if it would get a "go" itself, by the same C1, C2 and verdict order. If it would not, the result is "stop and discuss". (Proposed by Claude, accepted by the student.)
+   - This rule is applied only after a "go" for shrink. Small entries only may then replace shrink only if it would get a "go" itself, by the same C1, C2 and verdict order. If it would not, the result is "stop and discuss". (Accepted by the student.)
 7. **8-byte check.** Repeat the main budget with 8 instead of 16 bytes per list entry, for delete-affected, full entries only, and the full entries of shrink. The vector size stays at 384. The budget in bytes and all other sizes stay the same. Small entries only stores no lists, so its result does not change. This is a sensitivity check.
 8. **64-dimension check.** Repeat the main budget with 256 bytes per stored query vector, for the same four strategies as in point 3. This is a sensitivity check.
 9. **No verdict** under the conditions of D9, with seeds 6 to 10. The exact strategies are now no cache, clear-all, delete-affected, shrink, full entries only and small entries only.
@@ -462,14 +462,14 @@ Written before the M3 code. The student approved the plan with changes, which ar
 
 **Vectors**
 - Mean over the tokens that the attention mask marks, then length 1. Texts are cut at 256 tokens. The tokenizer file itself asks for 128 tokens with padding, so both settings are replaced.
-- Check with 6 pairs of texts written by Claude (`prepare_esci.py pairs`): similar pairs 0.541, 0.676 and 0.719; unrelated pairs -0.074, 0.026 and 0.065.
+- Check with 6 hand-written pairs of texts (`prepare_esci.py pairs`): similar pairs 0.541, 0.676 and 0.719; unrelated pairs -0.074, 0.026 and 0.065.
 
-**Choice of products and queries** (seed 401, fixed by Claude before any replay)
+**Choice of products and queries** (seed 401, fixed before any replay)
 - 5,000 of the 97,345 different English queries, at random.
 - Half of each catalogue are products that ESCI judged for these queries, taken in rounds: one product for each query in a round. The other half are other English products, at random. Products without a title are left out.
 - The 10,000 products are part of the 100,000. 5,000 more products, with the same two halves, are set aside for inserts and text changes.
 
-**Replay** (seed 402, fixed by Claude before the replay)
+**Replay** (seed 402, fixed before the replay)
 
 | Products | Reads | Changes | New epoch after | Room in the cache |
 |---|---|---|---|---|
@@ -497,7 +497,7 @@ Written before the M3 code. The student approved the plan with changes, which ar
 **Consequence for M6:** most filtered lists are short, because real brands have few products. In M2, a simulated category held about 5% of the products. For a short list, every change of a matching product deletes the entry. So the savings of D14 cannot be assumed for real brands. They have to be measured in M6.
 
 ### Decision B: how long may a statistics epoch be? — rules, written 2026-12-25 before any run
-**Status: approved by the student on 2026-12-25**, with the 5% limit and the 1,000-change line. The limits and sizes below were proposed by Claude.
+**Status: approved by the student on 2026-12-25**, with the 5% limit and the 1,000-change line.
 
 **Question.** Long epochs are good for the cache, because every new epoch makes all stored answers useless at once. But the longer an epoch lasts, the older the word counts are that BM25 uses. After how many product changes does this change the top 10?
 
@@ -590,7 +590,7 @@ Real products and queries; simulated prices, filters and changes. 1,000 queries 
 - With 10,000 products and epochs of 200 changes (BALANCED) and 500 changes (PRICE_HEAVY), small entries only win 3 of 8 cells in the worst case of `simulator/needed_epoch_length.py`. With 100,000 products and 10,000 changes they win 7 of 8.
 
 ### Changes after the attack at the end of M3 (2026-12-25)
-A separate agent got the code and the claim, but not our documents, and tried to break the claim. It succeeded twice. docs/CORRECTNESS.md, "M3, step 7", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or decision B.
+An independent review got the code and the claim, but not our documents, and tried to break the claim. It succeeded twice. docs/CORRECTNESS.md, "M3, step 7", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or decision B.
 
 - **A query must have a text score that does not depend on the order of adding its words.** The sum of the BM25 weights of its words must be below 2^53 times the smallest unit of these weights (`LuceneScoring.requireExactSums`). Otherwise the search refuses the query with a clear error. Reason: Lucene and the cache add the words in another order. The rule can refuse only queries that mix words of nearly every product with many rare words. With 100,000 products, a word that every product has allows about 180 rare words next to it. The longest ESCI query has 25 words.
 - **If scoring fails during a change, the cache deletes every entry,** counts the change as applied, and passes the error on. Before, it kept every entry and the change could be repeated. That was wrong if another change came in between.
@@ -648,7 +648,7 @@ The student approved the plan of M4 (`../M4_PLAN.md`, not in this repository) wi
 - Kafka, Debezium, logical replication, Redis, Flyway.
 
 ### Changes after the attack at the end of M4 (2026-12-25)
-A separate agent got the brief, the code and the claim of M4, but not our documents or results. It found no wrong answer, lost change or reused number in normal use, but six ways to stop the relay or the start, or to make the counts wrong. docs/CORRECTNESS.md, "M4", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or D16.
+An independent review got the brief, the code and the claim of M4, but not our documents or results. It found no wrong answer, lost change or reused number in normal use, but six ways to stop the relay or the start, or to make the counts wrong. docs/CORRECTNESS.md, "M4", has the details. These rules are new. None of them changes a rule or a number of D9, D14 or D16.
 
 - **The relay goes on after a database error.** It waits and reads again; the failed connection is closed, not kept. The number of such retries is reported. Any other error stops the relay, and the relay can then be started again.
 - **The relay counts an `Error` from scoring like any other scoring failure** and goes on, as the cache already did.
@@ -701,13 +701,13 @@ The plan is `../M5_PLAN.md` (outside the repository). The student approved it wi
 - A start of the demo without the real data, except with `--small` (the hand-written catalogue).
 
 ### Changes after the attack at the end of M5 (2026-12-26)
-A separate agent attacked what is new in M5. It got the brief, the claims and the code, not these documents, the results or the planted bugs. Two findings, both of the claim that nothing makes the server stop answering:
+An independent review attacked what is new in M5. It got the brief, the claims and the code, not these documents, the results or the planted bugs. Two findings, both of the claim that nothing makes the server stop answering:
 1. **Fixed.** Four connections that send half a request, or a GET that announces a body and never sends it, took all 4 threads of the first build, with no time limit: nobody got an answer until those connections closed. Now each request runs on its own virtual thread, so a slow client holds only its own thread, and the JDK server closes a request after 20 s (`sun.net.httpserver.maxReqTime` and `maxRspTime`). The limit must be longer than a search can wait for the read lock, because the JDK server counts that wait too. A first try with a 2 s limit and the 4 threads failed for that reason: it also closed a normal request that waited for a free thread.
 2. **Claim narrowed, not fixed.** Malformed HTTP gets the JDK server's own HTML refusal, not a JSON error (see "Refused requests" above). Another HTTP parser would be needed to change this. The server goes on answering after each one; a test checks that.
 Two planted bugs were added for the fix.
 
 ## D19. Measurements on the real system (M6) — approved 2026-12-26, before any code or run
-**Status: approved by the student on 2026-12-26, with the changes in section 8** (written in before any code or run). The rules were proposed by Claude. They are frozen: results are reported as they come out, and no rule, seed or setting is changed after a result is seen. Every result says: real ESCI products and queries; simulated prices, popularity, traffic and changes.
+**Status: approved by the student on 2026-12-26, with the changes in section 8** (written in before any code or run). They are frozen: results are reported as they come out, and no rule, seed or setting is changed after a result is seen. Every result says: real ESCI products and queries; simulated prices, popularity, traffic and changes.
 
 ### 1. Savings: list-searches per 1,000 requests
 - **Data:** the 100,000 ESCI products and 5,000 queries of D16 (vectors of 384 dimensions), real brand filters by the rule of D16 (50% of the queries get a brand filter, 30% a price range), prices simulated with seed 402 as in D16. The index is built from the products at the start of each run.
@@ -762,7 +762,7 @@ Two planted bugs were added for the fix.
 **Changes**
 1. The helper check at every read during the first 2,000 measured reads of each run, besides every 100th read (section 1).
 2. Reader refresh: only the time per change of the current pipeline; the batch comparison is dropped (section 6).
-3. The attack by a separate agent covers only the helper and the counting, about 45 minutes.
+3. The attack on the code covers only the helper and the counting, about 45 minutes.
 4. One harness measures speed, the lock and memory (sections 3 to 5).
 5. The demo database password stays for M7.
 

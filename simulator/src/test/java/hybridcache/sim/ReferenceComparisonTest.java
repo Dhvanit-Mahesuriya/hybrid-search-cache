@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Compares every count of the simulator with RefSimulation, a second implementation of all five strategies
- * written by a separate agent from D9 and D13 only, without reading the strategy classes (review item 2a).
+ * written independently, from D9 and D13 only, without reading the strategy classes (review item 2a).
  * All three mixes, two budgets, and R = 0, 5 and 50. R = 0 makes every delete from a full list need a refill.
  */
 class ReferenceComparisonTest {

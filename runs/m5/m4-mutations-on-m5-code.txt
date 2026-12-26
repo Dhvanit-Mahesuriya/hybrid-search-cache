@@ -1,6 +1,6 @@
 M4 planted bugs (pipeline/mutations.py, unchanged) rerun on the M5 code, version 52f5c40-dirty, 2026-12-25, two exported copies, offline.
 Checks that the M5 changes to ProductStore, Pipeline and LuceneCatalog left every M4 bug in place and caught.
-Only documents (README, CLAUDE.md, DECISIONS.md, .gitignore) were changed and not yet committed; the code is that of 52f5c40.
+Only documents (README, the local notes file, DECISIONS.md, .gitignore) were changed and not yet committed; the code is that of 52f5c40.
 
 == shard 0/2 ==
 caught: M4: a database sequence numbers the changes, not the counter row

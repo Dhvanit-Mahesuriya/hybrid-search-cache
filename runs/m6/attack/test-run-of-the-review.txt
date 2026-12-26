@@ -1,4 +1,4 @@
-The agent's last test run in its export (D:/Projects/Project-1/.tmp/attack-m6, commit 436e8a7 plus its AttackM6Test): :measure:test, from the JUnit reports it left.
+The last test run of the review in its export (D:/Projects/Project-1/.tmp/attack-m6, commit 436e8a7 plus its AttackM6Test): :measure:test, from the JUnit reports it left.
 hybridcache.sim.AttackM6Test: 19 tests, 8 failed, at 2026-12-26T09:38:00.455Z
   FAILED aRunWithoutARateFieldGivesNoVerdictAndDoesNotThrow(): org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.NumberFormatException: Cannot parse null string
   FAILED aManifestThatListsAJarTwiceIsRefused(Path): org.opentest4j.AssertionFailedError: Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.

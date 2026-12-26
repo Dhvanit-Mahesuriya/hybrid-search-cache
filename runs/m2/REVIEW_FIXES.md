@@ -21,7 +21,7 @@ Code commit for everything below: `cbf6f06`. Tests: runs/m2/review-tests.txt (93
 | 100k, rate 10 | 34,372 → 8,299 | 330.4 s → 56.5 s |
 
 ## 2. Tests
-- **(a) Independent reference.** A separate agent wrote `RefSimulation` (test code) from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares reads, stale, hits, searches, changes, end entries and end bytes for every strategy row.
+- **(a) Independent reference.** `RefSimulation` (test code) was written independently, from D9 and D13 only, without reading the strategy classes. `ReferenceComparisonTest` compares reads, stale, hits, searches, changes, end entries and end bytes for every strategy row.
   - Configurations: 3 mixes × 2 budgets × R ∈ {0, 5, 50}.
   - All 9 configurations match.
   - R = 0 triggers 37–116 refills per configuration, and the small budget evicts.

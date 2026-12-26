@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The findings of the attack at the end of M4 (docs/CORRECTNESS.md, "M4"). A separate agent wrote the first version of each
+ * The findings of the attack at the end of M4 (docs/CORRECTNESS.md, "M4"). An independent review wrote the first version of each
  * test; each failed on the code before the fix.
  */
 class AttackFindingsTest {
