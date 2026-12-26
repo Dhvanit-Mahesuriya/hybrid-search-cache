@@ -78,8 +78,9 @@ final class M6Cell {
         List<Simulation.Entrant> out = new ArrayList<>();
         out.add(new Simulation.Entrant(new NoCache(params, exact), 0));
         for (long ttl : Strategies.TTL_SWEEP) {
-            // stopOnEviction: a TTL entry holds only the top K, so all 5,000 queries fit; an eviction would stop the run.
-            out.add(new Simulation.Entrant(new TtlCache(params, ttl, exact, budget, true), budget));
+            // As in D14: stopOnEviction, and marked independent of the budget. A TTL entry holds only the top K, so all
+            // 5,000 queries fit; an eviction would stop the run.
+            out.add(new Simulation.Entrant(new TtlCache(params, ttl, exact, budget, true), budget, true));
         }
         out.add(new Simulation.Entrant(new DeleteAffectedCache(params, scoring, exact, budget, size), budget));
         out.add(new Simulation.Entrant(new SmallOnlyCache(params, scoring, exact, budget, size), budget));

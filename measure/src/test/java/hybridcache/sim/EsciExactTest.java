@@ -53,6 +53,9 @@ class EsciExactTest {
             assertEquals(String.valueOf(measured), rows.get(exact).get("reads"));
         }
         assertEquals(DecisionM6.expectedStrategies().size(), rows.size());
+        // The catalogue and filters of D16 (seed 402): the counts of ../data/facts-10000.txt, saved in M3.
+        assertEquals("3207", any.get("filteredQueries"));
+        assertEquals("2885", any.get("shortFilteredTextAtStart"));
         // Short lists exist among the real queries with filters, so the count of D19, section 2 is not empty.
         assertTrue(Long.parseLong(any.get("shortReads")) > 0, "no short query was read");
         System.out.println("ESCI check, " + c.runName() + ": " + any.get("checkedReads") + " reads checked, " + any.get("changesInRun")
@@ -85,6 +88,68 @@ class EsciExactTest {
             assertEquals(5_000, exact.checkedReads());
             assertTrue(catalog.epoch() > epochAtStart + 1, "fewer than two epochs ended: " + events.changes() + " changes");
         }
+    }
+
+    /** The counted numbers of a run, without the measured times. */
+    static List<String> counted(List<String> lines) {
+        return lines.stream().map(l -> l.replaceAll("\"(read|change)(NanosMean|P50|P95|P99)\":[0-9.]+,?", "")).toList();
+    }
+
+    @org.junit.jupiter.api.Test
+    void theSameSeedGivesTheSameCountsAndAnotherSeedOthers() throws IOException {
+        M6Cell.Config c = new M6Cell.Config(10_000, 0.9, 50, "BALANCED", 605, 500, 3_000, 10_000, 100);
+        List<String> first = counted(M6Cell.run(data, c, new ByteBuffersDirectory()).results());
+        List<String> again = counted(M6Cell.run(data, c, new ByteBuffersDirectory()).results());
+        assertEquals(first, again);
+        M6Cell.Config other = new M6Cell.Config(10_000, 0.9, 50, "BALANCED", 606, 500, 3_000, 10_000, 100);
+        List<String> second = counted(M6Cell.run(data, other, new ByteBuffersDirectory()).results());
+        assertTrue(!first.getLast().equals(second.getLast()), "seed 606 gave the counts of seed 605");
+    }
+
+    /** The traffic of D9: a change before a request with probability rate / 1,000; Zipf popularity, its order per seed. */
+    @org.junit.jupiter.api.Test
+    void theTrafficIsThatOfD9() {
+        TextAnalysis analysis = new TextAnalysis();
+        Map<Long, Map<String, Integer>> readsBySeed = new HashMap<>();
+        for (long seed : new long[] {607, 608}) {
+            for (double alpha : new double[] {0.9, 1.2}) {
+                EsciTraffic traffic = EsciTraffic.open(data, 10_000, "BALANCED", M6Traffic.changeSeed(seed));
+                try (LuceneCatalog catalog = new LuceneCatalog(new ByteBuffersDirectory(), analysis, 10_000)) {
+                    long seq = 0;
+                    for (ShopProduct p : traffic.startingProducts()) {
+                        catalog.upsert(++seq, p);
+                    }
+                    catalog.startEpoch();
+                    LuceneExact exact = new LuceneExact(catalog, analysis, 111, 100);
+                    M6Traffic events = new M6Traffic(traffic, exact, analysis, alpha, 50, seed, 20_000);
+                    Map<String, Integer> reads = new HashMap<>();
+                    int requests = 0;
+                    while (events.hasNext()) {
+                        if (events.next() instanceof Event.Read r) {
+                            reads.merge(r.query().key(), 1, Integer::sum);
+                            requests++;
+                        }
+                    }
+                    assertEquals(20_000, requests);
+                    // Binomial(20,000, 0.05): mean 1,000, standard deviation 31.
+                    assertTrue(events.changes() > 850 && events.changes() < 1_150, events.changes() + " changes");
+                    assertEquals(events.changes(), catalog.seq() - traffic.startingProducts().size());
+                    int top = reads.values().stream().mapToInt(Integer::intValue).max().orElseThrow();
+                    // Zipf over 5,000 queries: the most popular query has about 1 / H(5,000, alpha) of the reads.
+                    double expected = alpha == 0.9 ? 20_000 / 14.0 : 20_000 / 4.68;
+                    assertTrue(top > expected * 0.8 && top < expected * 1.2, "alpha " + alpha + ": top query read " + top + " times");
+                    if (alpha == 0.9) {
+                        readsBySeed.put(seed, reads);
+                    }
+                }
+            }
+        }
+        String top607 = top(readsBySeed.get(607L));
+        assertTrue(!top607.equals(top(readsBySeed.get(608L))), "the order of popularity does not depend on the seed");
+    }
+
+    static String top(Map<String, Integer> reads) {
+        return reads.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
     }
 
     static Map<String, Map<String, String>> rows(List<String> lines) {

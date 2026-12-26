@@ -95,11 +95,23 @@ class M6SimulationTest {
         Workload w2 = new Workload(config);
         Bm25Scoring s2 = new Bm25Scoring(w2.startingCatalogue());
         SimBackend b2 = new SimBackend(s2, w2.startingCatalogue(), D14.PARAMS.capacityD() + 1);
-        List<M6Simulation.Result> actual = M6Simulation.run(new SimFresh(b2, D14.PARAMS.depthL()), D14.PARAMS, lineUp(s2, b2, budget),
+        List<Boolean> shortness = new ArrayList<>();
+        Fresh fresh = new SimFresh(b2, D14.PARAMS.depthL()) {
+            @Override
+            public boolean isShort(Query query) {
+                boolean s = super.isShort(query);
+                shortness.add(s);
+                return s;
+            }
+        };
+        List<M6Simulation.Result> actual = M6Simulation.run(fresh, D14.PARAMS, lineUp(s2, b2, budget),
                 applying(w2.events(warmup + measured), b2), warmup, 2_000, 100);
+        // One call per read; the measured reads are the last ones.
+        assertEquals(warmup + measured, shortness.size());
+        long expectedShort = shortness.subList(warmup, warmup + measured).stream().filter(x -> x).count();
+        assertTrue(expectedShort > 0 && expectedShort < measured, expectedShort + " short reads: the test would not test the count");
 
         assertEquals(expected.size(), actual.size());
-        long shortReads = 0;
         for (int i = 0; i < expected.size(); i++) {
             StrategyResult e = expected.get(i);
             StrategyResult a = actual.get(i).base();
@@ -115,10 +127,7 @@ class M6SimulationTest {
             assertEquals(e.endBytes(), a.endBytes(), e.strategy());
             M6Simulation.Result r = actual.get(i);
             assertTrue(r.shortSearches() <= a.listSearches() && r.shortInvalidated() <= r.shortSearches(), e.strategy());
-            if (i == 0) {
-                shortReads = r.shortReads();
-            }
-            assertEquals(shortReads, r.shortReads(), "every strategy sees the same reads");
+            assertEquals(expectedShort, r.shortReads(), e.strategy());
         }
         // The exact strategies are never stale; no cache searches both lists at every read.
         assertEquals(0, actual.getFirst().base().staleReads());

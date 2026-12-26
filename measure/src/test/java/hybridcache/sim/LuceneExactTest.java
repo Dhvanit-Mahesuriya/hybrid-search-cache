@@ -184,6 +184,31 @@ class LuceneExactTest {
         }
     }
 
+    /** A stale vector list alone must be caught: the check compares both lists. */
+    @Test
+    void aStaleVectorListAloneIsCaught() {
+        TextAnalysis analysis = new TextAnalysis();
+        Shop shop = new Shop(8, 300, 60);
+        try (LuceneCatalog catalog = filled(shop, analysis)) {
+            LuceneExact exact = new LuceneExact(catalog, analysis, 111, 100);
+            for (Query q : shop.queries) {
+                List<ScoredId> text = exact.search(q, ListKind.TEXT, 111); // the whole kept lists
+                List<ScoredId> vector = exact.search(q, ListKind.VECTOR, 111);
+                var onlyInVector = vector.stream().map(ScoredId::productId)
+                        .filter(id -> text.stream().noneMatch(t -> t.productId() == id)).findFirst();
+                if (onlyInVector.isEmpty()) {
+                    continue;
+                }
+                long id = onlyInVector.get();
+                exact.applyLeavingMemoStaleForTest(new EsciTraffic.Write(id, shop.live.get(id), null));
+                assertTrue(LuceneExact.same(catalog.search(q, ListKind.TEXT, 111), text), "the text list must be unchanged");
+                assertThrows(HelperDifference.class, () -> exact.checkAgainstFullSearch(q));
+                return;
+            }
+            throw new AssertionError("no query had a product only in its vector list");
+        }
+    }
+
     @Test
     void sameNeedsEqualIdsAndEqualBits() {
         List<ScoredId> a = List.of(new ScoredId(1, 0.5), new ScoredId(2, 0.25));

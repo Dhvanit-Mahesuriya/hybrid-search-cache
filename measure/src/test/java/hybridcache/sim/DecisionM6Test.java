@@ -217,6 +217,17 @@ class DecisionM6Test {
     }
 
     @Test
+    void c1ComparesWithTheBestTtlNotWithNoCache() {
+        // ttl-10 needs 120,000 searches; small-only 100,000 is not 30% fewer, although it is far below no cache.
+        DecisionM6.Verdict v = decide(all(f -> f.set("ttl-10", 2, 120_000).set("small-only", 3, 0)));
+        assertEquals("ttl-10", v.cells().getFirst().bestTtl());
+        assertFalse(v.cells().getFirst().c1());
+        assertEquals(0, v.winning());
+        DecisionM6.Verdict ok = decide(all(f -> f.set("ttl-10", 2, 150_000).set("small-only", 2, 105_000).set("small-only", 3, 0)));
+        assertTrue(ok.cells().getFirst().c1());
+    }
+
+    @Test
     void withoutAQualifyingTtlC1ComparesWithNoCache() {
         // Every TTL is stale in 5% of reads; no cache does 400,000 searches; small-only must be at most 280,000.
         Consumer<Fake> stale = f -> {
