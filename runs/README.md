@@ -40,6 +40,8 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m6/savings/`](m6/savings/), [`m6/savings-decision.txt`](m6/savings-decision.txt), [`m6/savings-log.txt`](m6/savings-log.txt) | M6: the 40 savings runs on 100,000 ESCI products (D19), the outcome of the decision program (HOLDS) and the run log |
 | [`m6/checks/`](m6/checks/) | M6: the seed-500 runs of checks c and d (timing only, never results) |
 | [`m6/system/`](m6/system/), [`m6/system-summary.txt`](m6/system-summary.txt) | M6: speed, the cache lock, memory per entry and the reader refresh on the real pipeline (D19 sections 3 to 6, commit ae7ed31), and their summary made by `measure/summarize_system.py` |
+| [`m6/attack-brief.md`](m6/attack-brief.md), [`m6/attack-findings.md`](m6/attack-findings.md) | M6: the brief of the attack, as the agent got it, and its findings with how each was checked |
+| [`m6/savings-decision-after-attack.txt`](m6/savings-decision-after-attack.txt), [`m6/mutations-after-attack.txt`](m6/mutations-after-attack.txt), [`m6/all-tests-after-attack.txt`](m6/all-tests-after-attack.txt) | M6: the fixed decision program on the 40 runs (equal to the first), the planted bugs of the fixes, and every test after the fixes |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 
 ## Which version made which run

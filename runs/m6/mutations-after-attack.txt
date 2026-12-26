@@ -1,0 +1,17 @@
+Planted bugs for the fixes after the attack at the end of M6 (measure/mutations.py "after attack"). Sources: commit bfce9bb, exported with git archive into D:/Projects/Project-1/.tmp/mut-after; run on 2026-12-26, offline.
+caught: after attack: any alpha is accepted
+    by: AttackM6Test > runsWithAWrongAlphaGiveNoVerdict()
+caught: after attack: any rate is accepted
+    by: AttackM6Test > runsWithAWrongRateGiveNoVerdict()
+caught: after attack: any mix is accepted
+    by: AttackM6Test > runsWithAWrongMixGiveNoVerdict()
+caught: after attack: a duplicate is found by how the seed is written
+    by: AttackM6Test > aDoubledRunWithAnotherSpellingOfTheSeedGivesNoVerdict()
+caught: after attack: fewer checks than D19 are accepted
+    by: AttackM6Test > aRunWithoutTheFirst2000ChecksGivesNoVerdict(); DecisionM6Test > missingDuplicatedOrWrongRunsGiveNoVerdict()
+caught: after attack: a helper failure file is ignored
+    by: DecisionM6Test > aHelperFailureFileInTheFolderIsNoVerdict(Path)
+caught: after attack: a file listed twice is accepted
+    by: AttackM6Test > aManifestThatListsAJarTwiceIsRefused(Path)
+
+7 of 7 planted bugs caught

@@ -1,0 +1,10 @@
+Every test of every module after the fixes of the attack at the end of M6: commit bfce9bb (code; documents changed but not yet committed), 2026-12-26, offline: ../gw.sh --offline test :measure:esciTest --rerun-tasks
+module tests failures errors skipped
+core 59 0 0 0
+measure 65 0 0 0
+pipeline 38 0 0 0
+search 64 0 0 0
+server 51 0 0 0
+simulator 115 0 0 0
+all 392 0 0 0
+BUILD SUCCESSFUL in 23m 10s

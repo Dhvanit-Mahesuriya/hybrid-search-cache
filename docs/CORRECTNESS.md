@@ -311,3 +311,31 @@ The rules are in docs/DECISIONS.md, D18. Every number here comes from the saved 
 - Four clients that send half a request stopped every answer, with no time limit. Fixed: one virtual thread per request, and the JDK server closes a request after 20 s. With 4 such clients a normal request is now answered at once (9 ms in `AttackTest`); a stalled request is closed after the limit (`StalledRequestTest`).
 - Malformed HTTP is refused by the JDK server itself with an HTML page, not a JSON error. The claim was narrowed (D18); the test checks that each is refused and that the server goes on.
 What held: answers with filters while prices cross the filter bounds and with cache hits (23,400 answers, 18,915 from the cache, all equal to a fresh search), the arithmetic and ranks of explain against the agent's own exact RRF, exact filter results over every brand and price bound, refused changes writing nothing, and the Host and Origin checks. On the real server: 2,880 explains during 40 reprices across the filter bounds, 0 differences. The agent's tests are kept in `AttackTest`.
+
+## M6: measurements on the real system
+The rules are in docs/DECISIONS.md, D19. Every number here comes from the saved files in `runs/m6`.
+
+**Why the savings counts are of exact answers**
+- The helper `LuceneExact` keeps the 111 best products of both lists of every query read, and updates them on every change without searching again unless the change can alter them. The simulator's strategies get their lists from it.
+- During the first 2,000 measured reads of every run, and at every 100th read, the helper's lists are compared bit for bit with a full Lucene search. One difference stops the run and leaves a HELPER-FAILURE file.
+- The three exact strategies (no cache, delete-affected, small entries only) must give the fresh answer at every read; a stale answer of one of them gives no verdict.
+- The 40 runs used only a fixed copy of the program (commit 3090c8a, read-only, with the hashes of its jars). Every run checked the copy before it started.
+
+**Evidence**
+
+| Test | Result |
+|---|---|
+| Helper against a full search at every read, in 3 cells on 10,000 ESCI products, across epochs, with the D9 traffic and with the change mix (`EsciExactTest`) | Equal at every read |
+| 46 planted bugs in the helper, the loop, the traffic, the cell, the decision and the fixed copy | 46 of 46 caught ([output](../runs/m6/mutations.txt)) |
+| The decision program on made-up results, before any real result (`DecisionM6Test`) | Every rule and every reason for no verdict |
+| The same run alone and beside a second run (seed 500) | Every counted number equal ([check](../runs/m6/checks-before-runs.txt)) |
+| The 40 runs | 40 complete, one commit, no helper failure, no stale exact answer, no epoch ended, 4,180 checked reads each ([decision](../runs/m6/savings-decision.txt)) |
+| Every test of every module, offline, before the runs | 368, 0 failures ([output](../runs/m6/all-tests.txt)) |
+
+**The attack at the end of M6.** A separate agent got an export of the code without the runs (commit 436e8a7), the brief and D19, but not our documents, results or planted bugs. It attacked only the helper and the counting ([brief](../runs/m6/attack-brief.md), [findings](../runs/m6/attack-findings.md)).
+- **It found no break in the helper.**
+- **It broke the decision's reasons for no verdict.** Runs with a wrong alpha, rate or mix, runs without the first 2,000 checks, and a seed written another way would have been decided. A run without a rate field stopped the program. The manifest of the fixed copy could list a jar twice.
+- Every finding was checked in the repository and against the 40 saved runs. **None of the 40 runs has any of these faults**: they are exactly the 8 cells × 5 seeds, each with 4,180 checked reads. All of it is fixed, with 7 new planted bugs. The fixed program gives the same decision, byte for byte: HOLDS, 8 of 8.
+- The change before the first measured read is counted as warm-up in the reported number of changes, as in the frozen simulator of D9 and D14. This is kept; it changes that number by at most 1 per run and decides nothing.
+
+**Not shown:** savings with real traffic or real changes; other catalogues, budgets or traffic models; a budget in measured bytes (the counted bytes are too low for both caches, D19 section 12); approximate vector search (not in M6).

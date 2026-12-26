@@ -892,3 +892,12 @@ Measured from 13:23 to 14:44 on commit ae7ed31, one mode at a time (log: runs/m6
 
 - The refresh is 96% of the time per change. At about 46 ms per change, the pipeline applies at most about 20 changes per second on this computer, and searches wait for each one (section 4).
 - A comparison with a refresh after every 10 or 100 changes was dropped by the student to save time (section 6); the pipeline is not changed.
+
+### Changes after the attack at the end of M6 (2026-12-26)
+The attack found that the decision program did not enforce all of section 8's reasons for no verdict (runs/m6/attack-findings.md). The rules of D19 are not changed; the program now enforces them as written:
+- the cell (alpha, rate, mix) and the seed of every run must be values of D19, and duplicates are found by the values;
+- the checked reads must be exactly those of the schedule of section 8 (4,180 per run), not only at least 2,000;
+- a missing field gives no verdict instead of an error, and so does a HELPER-FAILURE file in the runs folder;
+- the manifest of the fixed copy may not list a file twice.
+
+The 40 runs were checked against each finding: none of them has any of these faults. The fixed program, run on them, gives the same output byte for byte (runs/m6/savings-decision-after-attack.txt). The result of section 10 stands unchanged.

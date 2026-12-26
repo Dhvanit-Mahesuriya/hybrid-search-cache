@@ -1,0 +1,245 @@
+M6 savings (D19, section 1). Real ESCI products and queries; simulated prices, popularity, traffic and changes.
+Outcome: HOLDS
+Winning cells: 8 of 8 with the epoch addition (decides); 8 of 8 without it.
+List-searches per 1,000 requests, medians of 5 seeds; small-only and delete-affected with the epoch addition, without it in brackets.
+alpha 0.9, rate 1, BALANCED: no cache 2000.000; best TTL ttl-100000 76.000 (median stale reads 614); delete-affected 356.792 (356.340); small-only 48.049 (47.140); C1 true (true), C2 true (true)
+alpha 0.9, rate 1, PRICE_HEAVY: no cache 2000.000; best TTL ttl-100000 76.000 (median stale reads 245); delete-affected 356.717 (356.265); small-only 47.199 (46.290); C1 true (true), C2 true (true)
+alpha 0.9, rate 10, BALANCED: no cache 2000.000; best TTL ttl-20000 299.290 (median stale reads 1400); delete-affected 363.796 (359.240); small-only 77.382 (68.280); C1 true (true), C2 true (true)
+alpha 0.9, rate 10, PRICE_HEAVY: no cache 2000.000; best TTL ttl-50000 148.750 (median stale reads 1569); delete-affected 362.431 (357.885); small-only 64.560 (55.460); C1 true (true), C2 true (true)
+alpha 1.2, rate 1, BALANCED: no cache 2000.000; best TTL ttl-100000 65.280 (median stale reads 381); delete-affected 98.700 (98.245); small-only 31.859 (30.950); C1 true (true), C2 true (true)
+alpha 1.2, rate 1, PRICE_HEAVY: no cache 2000.000; best TTL ttl-100000 65.280 (median stale reads 127); delete-affected 98.525 (98.070); small-only 30.110 (29.200); C1 true (true), C2 true (true)
+alpha 1.2, rate 10, BALANCED: no cache 2000.000; best TTL ttl-20000 175.080 (median stale reads 1432); delete-affected 106.948 (102.270); small-only 65.978 (58.180); C1 true (true), C2 true (true)
+alpha 1.2, rate 10, PRICE_HEAVY: no cache 2000.000; best TTL ttl-50000 104.210 (median stale reads 985); delete-affected 104.625 (100.035); small-only 53.146 (44.710); C1 true (true), C2 true (true)
+
+Reported beside it (decides nothing):
+alpha 0.9, rate 1, BALANCED (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 2656 evicted 0 expired 397344 invalidated 0; 5000
+  ttl-2: 1981.610 [1981.080-1982.040]; 0.0000%; 9.2; first 2656 evicted 0 expired 393622 invalidated 0; 5000
+  ttl-5: 1935.320 [1934.710-1935.540]; 0.0000%; 32.3; first 2656 evicted 0 expired 384392 invalidated 0; 5000
+  ttl-10: 1876.470 [1875.520-1877.480]; 0.0000%; 61.8; first 2656 evicted 0 expired 372788 invalidated 0; 5000
+  ttl-20: 1794.780 [1792.090-1796.020]; 0.0000%; 102.6; first 2656 evicted 0 expired 356248 invalidated 0; 5000
+  ttl-50: 1653.860 [1650.980-1654.910]; 0.0000%; 173.1; first 2656 evicted 0 expired 328064 invalidated 0; 5000
+  ttl-100: 1528.610 [1524.590-1529.110]; 0.0000%; 235.7; first 2656 evicted 0 expired 303014 invalidated 0; 5000
+  ttl-200: 1388.620 [1384.740-1388.960]; 0.0000%; 305.7; first 2656 evicted 0 expired 275016 invalidated 0; 5000
+  ttl-500: 1184.420 [1180.940-1185.850]; 0.0005%; 407.8; first 2656 evicted 0 expired 234326 invalidated 0; 5000
+  ttl-1000: 1018.090 [1015.760-1020.740]; 0.0010%; 491.0; first 2656 evicted 0 expired 201126 invalidated 0; 5000
+  ttl-2000: 843.990 [842.430-846.120]; 0.0020%; 578.0; first 2656 evicted 0 expired 166142 invalidated 0; 5000
+  ttl-5000: 611.450 [609.260-612.990]; 0.0100%; 694.3; first 2656 evicted 0 expired 119634 invalidated 0; 5000
+  ttl-10000: 443.810 [441.970-446.370]; 0.0225%; 778.1; first 2656 evicted 0 expired 86270 invalidated 0; 5000
+  ttl-20000: 299.290 [298.840-300.630]; 0.0490%; 850.4; first 2656 evicted 0 expired 57366 invalidated 0; 5000
+  ttl-50000: 148.750 [147.920-149.420]; 0.1290%; 925.6; first 2656 evicted 0 expired 27094 invalidated 0; 5000
+  ttl-100000: 76.000 [75.410-76.350]; 0.3070%; 962.0; first 2656 evicted 0 expired 12590 invalidated 0; 5000
+  delete-affected: 356.340 [354.215-362.765]; 0.0000%; 821.6; first 2656 evicted 68462 expired 0 invalidated 150; 2283
+  small-only: 47.140 [46.270-47.820]; 0.0000%; 976.4; first 2656 evicted 5612 expired 0 invalidated 1178; 4548
+  delete-affected, short queries (median share): reads 58.6%, list-searches 54.0%, searches caused by a change 15.8%
+  small-only, short queries (median share): reads 58.6%, list-searches 50.5%, searches caused by a change 15.7%
+  seed 501: 534.0 s, 231 changes
+  seed 502: 335.8 s, 214 changes
+  seed 503: 322.6 s, 216 changes
+  seed 504: 241.2 s, 239 changes
+  seed 505: 260.0 s, 187 changes
+
+alpha 0.9, rate 1, PRICE_HEAVY (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 2656 evicted 0 expired 397344 invalidated 0; 5000
+  ttl-2: 1981.610 [1981.080-1982.040]; 0.0000%; 9.2; first 2656 evicted 0 expired 393622 invalidated 0; 5000
+  ttl-5: 1935.320 [1934.710-1935.540]; 0.0000%; 32.3; first 2656 evicted 0 expired 384392 invalidated 0; 5000
+  ttl-10: 1876.470 [1875.520-1877.480]; 0.0000%; 61.8; first 2656 evicted 0 expired 372788 invalidated 0; 5000
+  ttl-20: 1794.780 [1792.090-1796.020]; 0.0000%; 102.6; first 2656 evicted 0 expired 356248 invalidated 0; 5000
+  ttl-50: 1653.860 [1650.980-1654.910]; 0.0000%; 173.1; first 2656 evicted 0 expired 328064 invalidated 0; 5000
+  ttl-100: 1528.610 [1524.590-1529.110]; 0.0000%; 235.7; first 2656 evicted 0 expired 303014 invalidated 0; 5000
+  ttl-200: 1388.620 [1384.740-1388.960]; 0.0000%; 305.7; first 2656 evicted 0 expired 275016 invalidated 0; 5000
+  ttl-500: 1184.420 [1180.940-1185.850]; 0.0000%; 407.8; first 2656 evicted 0 expired 234326 invalidated 0; 5000
+  ttl-1000: 1018.090 [1015.760-1020.740]; 0.0000%; 491.0; first 2656 evicted 0 expired 201126 invalidated 0; 5000
+  ttl-2000: 843.990 [842.430-846.120]; 0.0015%; 578.0; first 2656 evicted 0 expired 166142 invalidated 0; 5000
+  ttl-5000: 611.450 [609.260-612.990]; 0.0060%; 694.3; first 2656 evicted 0 expired 119634 invalidated 0; 5000
+  ttl-10000: 443.810 [441.970-446.370]; 0.0095%; 778.1; first 2656 evicted 0 expired 86270 invalidated 0; 5000
+  ttl-20000: 299.290 [298.840-300.630]; 0.0195%; 850.4; first 2656 evicted 0 expired 57366 invalidated 0; 5000
+  ttl-50000: 148.750 [147.920-149.420]; 0.0610%; 925.6; first 2656 evicted 0 expired 27094 invalidated 0; 5000
+  ttl-100000: 76.000 [75.410-76.350]; 0.1225%; 962.0; first 2656 evicted 0 expired 12590 invalidated 0; 5000
+  delete-affected: 356.265 [354.140-362.585]; 0.0000%; 821.7; first 2656 evicted 68526 expired 0 invalidated 76; 2280
+  small-only: 46.290 [45.320-46.840]; 0.0000%; 976.9; first 2656 evicted 5952 expired 0 invalidated 602; 4548
+  delete-affected, short queries (median share): reads 58.6%, list-searches 54.0%, searches caused by a change 15.5%
+  small-only, short queries (median share): reads 58.6%, list-searches 52.8%, searches caused by a change 16.9%
+  seed 501: 506.7 s, 231 changes
+  seed 502: 316.3 s, 214 changes
+  seed 503: 311.1 s, 216 changes
+  seed 504: 233.6 s, 239 changes
+  seed 505: 254.7 s, 187 changes
+
+alpha 0.9, rate 10, BALANCED (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 2656 evicted 0 expired 397344 invalidated 0; 5000
+  ttl-2: 1981.610 [1981.080-1982.040]; 0.0000%; 9.2; first 2656 evicted 0 expired 393622 invalidated 0; 5000
+  ttl-5: 1935.320 [1934.710-1935.540]; 0.0000%; 32.3; first 2656 evicted 0 expired 384392 invalidated 0; 5000
+  ttl-10: 1876.470 [1875.520-1877.480]; 0.0000%; 61.8; first 2656 evicted 0 expired 372788 invalidated 0; 5000
+  ttl-20: 1794.780 [1792.090-1796.020]; 0.0005%; 102.6; first 2656 evicted 0 expired 356248 invalidated 0; 5000
+  ttl-50: 1653.860 [1650.980-1654.910]; 0.0005%; 173.1; first 2656 evicted 0 expired 328064 invalidated 0; 5000
+  ttl-100: 1528.610 [1524.590-1529.110]; 0.0005%; 235.7; first 2656 evicted 0 expired 303014 invalidated 0; 5000
+  ttl-200: 1388.620 [1384.740-1388.960]; 0.0030%; 305.7; first 2656 evicted 0 expired 275016 invalidated 0; 5000
+  ttl-500: 1184.420 [1180.940-1185.850]; 0.0060%; 407.8; first 2656 evicted 0 expired 234326 invalidated 0; 5000
+  ttl-1000: 1018.090 [1015.760-1020.740]; 0.0190%; 491.0; first 2656 evicted 0 expired 201126 invalidated 0; 5000
+  ttl-2000: 843.990 [842.430-846.120]; 0.0330%; 578.0; first 2656 evicted 0 expired 166142 invalidated 0; 5000
+  ttl-5000: 611.450 [609.260-612.990]; 0.1315%; 694.3; first 2656 evicted 0 expired 119634 invalidated 0; 5000
+  ttl-10000: 443.810 [441.970-446.370]; 0.2925%; 778.1; first 2656 evicted 0 expired 86270 invalidated 0; 5000
+  ttl-20000: 299.290 [298.840-300.630]; 0.7000%; 850.4; first 2656 evicted 0 expired 57366 invalidated 0; 5000
+  ttl-50000: 148.750 [147.920-149.420]; 1.8030%; 925.6; first 2656 evicted 0 expired 27094 invalidated 0; 5000
+  ttl-100000: 76.000 [75.410-76.350]; 3.6035%; 962.0; first 2656 evicted 0 expired 12590 invalidated 0; 5000
+  delete-affected: 359.240 [357.345-365.885]; 0.0000%; 817.8; first 2656 evicted 67584 expired 0 invalidated 1541; 2297
+  small-only: 68.280 [66.330-71.590]; 0.0000%; 965.9; first 2656 evicted 458 expired 0 invalidated 10468; 4533
+  delete-affected, short queries (median share): reads 58.6%, list-searches 53.2%, searches caused by a change 14.8%
+  small-only, short queries (median share): reads 58.6%, list-searches 24.8%, searches caused by a change 15.4%
+  seed 501: 1225.7 s, 2162 changes
+  seed 502: 687.9 s, 2251 changes
+  seed 503: 709.5 s, 2267 changes
+  seed 504: 457.1 s, 2272 changes
+  seed 505: 608.5 s, 2092 changes
+
+alpha 0.9, rate 10, PRICE_HEAVY (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 2656 evicted 0 expired 397344 invalidated 0; 5000
+  ttl-2: 1981.610 [1981.080-1982.040]; 0.0000%; 9.2; first 2656 evicted 0 expired 393622 invalidated 0; 5000
+  ttl-5: 1935.320 [1934.710-1935.540]; 0.0000%; 32.3; first 2656 evicted 0 expired 384392 invalidated 0; 5000
+  ttl-10: 1876.470 [1875.520-1877.480]; 0.0000%; 61.8; first 2656 evicted 0 expired 372788 invalidated 0; 5000
+  ttl-20: 1794.780 [1792.090-1796.020]; 0.0000%; 102.6; first 2656 evicted 0 expired 356248 invalidated 0; 5000
+  ttl-50: 1653.860 [1650.980-1654.910]; 0.0000%; 173.1; first 2656 evicted 0 expired 328064 invalidated 0; 5000
+  ttl-100: 1528.610 [1524.590-1529.110]; 0.0000%; 235.7; first 2656 evicted 0 expired 303014 invalidated 0; 5000
+  ttl-200: 1388.620 [1384.740-1388.960]; 0.0005%; 305.7; first 2656 evicted 0 expired 275016 invalidated 0; 5000
+  ttl-500: 1184.420 [1180.940-1185.850]; 0.0030%; 407.8; first 2656 evicted 0 expired 234326 invalidated 0; 5000
+  ttl-1000: 1018.090 [1015.760-1020.740]; 0.0080%; 491.0; first 2656 evicted 0 expired 201126 invalidated 0; 5000
+  ttl-2000: 843.990 [842.430-846.120]; 0.0165%; 578.0; first 2656 evicted 0 expired 166142 invalidated 0; 5000
+  ttl-5000: 611.450 [609.260-612.990]; 0.0550%; 694.3; first 2656 evicted 0 expired 119634 invalidated 0; 5000
+  ttl-10000: 443.810 [441.970-446.370]; 0.1380%; 778.1; first 2656 evicted 0 expired 86270 invalidated 0; 5000
+  ttl-20000: 299.290 [298.840-300.630]; 0.2580%; 850.4; first 2656 evicted 0 expired 57366 invalidated 0; 5000
+  ttl-50000: 148.750 [147.920-149.420]; 0.7845%; 925.6; first 2656 evicted 0 expired 27094 invalidated 0; 5000
+  ttl-100000: 76.000 [75.410-76.350]; 1.6460%; 962.0; first 2656 evicted 0 expired 12590 invalidated 0; 5000
+  delete-affected: 357.885 [355.705-364.250]; 0.0000%; 819.6; first 2656 evicted 68036 expired 0 invalidated 793; 2288
+  small-only: 55.460 [54.740-56.050]; 0.0000%; 972.3; first 2656 evicted 2832 expired 0 invalidated 5526; 4549
+  delete-affected, short queries (median share): reads 58.6%, list-searches 53.6%, searches caused by a change 16.7%
+  small-only, short queries (median share): reads 58.6%, list-searches 36.6%, searches caused by a change 15.4%
+  seed 501: 1053.3 s, 2162 changes
+  seed 502: 574.5 s, 2251 changes
+  seed 503: 623.5 s, 2267 changes
+  seed 504: 398.0 s, 2272 changes
+  seed 505: 510.7 s, 2092 changes
+
+alpha 1.2, rate 1, BALANCED (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 5386 evicted 0 expired 394614 invalidated 0; 4749
+  ttl-2: 1891.890 [1889.180-1892.630]; 0.0000%; 54.1; first 5386 evicted 0 expired 372988 invalidated 0; 4749
+  ttl-5: 1690.500 [1687.010-1692.690]; 0.0000%; 154.8; first 5386 evicted 0 expired 332672 invalidated 0; 4749
+  ttl-10: 1513.380 [1507.700-1515.550]; 0.0000%; 243.3; first 5386 evicted 0 expired 297238 invalidated 0; 4749
+  ttl-20: 1331.770 [1326.990-1334.570]; 0.0000%; 334.1; first 5386 evicted 0 expired 260886 invalidated 0; 4749
+  ttl-50: 1104.730 [1099.860-1106.580]; 0.0000%; 447.6; first 5386 evicted 0 expired 215478 invalidated 0; 4749
+  ttl-100: 947.020 [943.970-948.400]; 0.0000%; 526.5; first 5386 evicted 0 expired 184070 invalidated 0; 4749
+  ttl-200: 803.270 [801.470-805.570]; 0.0000%; 598.4; first 5386 evicted 0 expired 155320 invalidated 0; 4749
+  ttl-500: 637.030 [634.670-638.360]; 0.0000%; 681.5; first 5386 evicted 0 expired 122072 invalidated 0; 4749
+  ttl-1000: 526.090 [523.840-527.400]; 0.0000%; 737.0; first 5386 evicted 0 expired 99750 invalidated 0; 4749
+  ttl-2000: 426.290 [424.550-428.100]; 0.0005%; 786.9; first 5386 evicted 0 expired 79924 invalidated 0; 4749
+  ttl-5000: 312.230 [311.590-314.300]; 0.0030%; 843.9; first 5386 evicted 0 expired 57038 invalidated 0; 4749
+  ttl-10000: 238.600 [237.430-240.690]; 0.0085%; 880.7; first 5386 evicted 0 expired 42260 invalidated 0; 4749
+  ttl-20000: 175.080 [173.970-177.000]; 0.0285%; 912.5; first 5386 evicted 0 expired 29548 invalidated 0; 4749
+  ttl-50000: 104.210 [103.070-104.540]; 0.0480%; 947.9; first 5386 evicted 0 expired 15374 invalidated 0; 4749
+  ttl-100000: 65.280 [64.320-65.530]; 0.1905%; 967.4; first 5386 evicted 0 expired 7588 invalidated 0; 4749
+  delete-affected: 98.245 [95.400-99.260]; 0.0000%; 950.6; first 5386 evicted 14100 expired 0 invalidated 169; 2278
+  small-only: 30.950 [30.510-31.090]; 0.0000%; 984.5; first 5386 evicted 32 expired 0 invalidated 796; 4547
+  delete-affected, short queries (median share): reads 65.0%, list-searches 53.6%, searches caused by a change 15.5%
+  small-only, short queries (median share): reads 65.0%, list-searches 48.5%, searches caused by a change 14.7%
+  seed 501: 391.5 s, 231 changes
+  seed 502: 330.1 s, 214 changes
+  seed 503: 341.6 s, 216 changes
+  seed 504: 218.9 s, 239 changes
+  seed 505: 321.5 s, 187 changes
+
+alpha 1.2, rate 1, PRICE_HEAVY (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 5386 evicted 0 expired 394614 invalidated 0; 4749
+  ttl-2: 1891.890 [1889.180-1892.630]; 0.0000%; 54.1; first 5386 evicted 0 expired 372988 invalidated 0; 4749
+  ttl-5: 1690.500 [1687.010-1692.690]; 0.0000%; 154.8; first 5386 evicted 0 expired 332672 invalidated 0; 4749
+  ttl-10: 1513.380 [1507.700-1515.550]; 0.0000%; 243.3; first 5386 evicted 0 expired 297238 invalidated 0; 4749
+  ttl-20: 1331.770 [1326.990-1334.570]; 0.0000%; 334.1; first 5386 evicted 0 expired 260886 invalidated 0; 4749
+  ttl-50: 1104.730 [1099.860-1106.580]; 0.0000%; 447.6; first 5386 evicted 0 expired 215478 invalidated 0; 4749
+  ttl-100: 947.020 [943.970-948.400]; 0.0000%; 526.5; first 5386 evicted 0 expired 184070 invalidated 0; 4749
+  ttl-200: 803.270 [801.470-805.570]; 0.0000%; 598.4; first 5386 evicted 0 expired 155320 invalidated 0; 4749
+  ttl-500: 637.030 [634.670-638.360]; 0.0000%; 681.5; first 5386 evicted 0 expired 122072 invalidated 0; 4749
+  ttl-1000: 526.090 [523.840-527.400]; 0.0000%; 737.0; first 5386 evicted 0 expired 99750 invalidated 0; 4749
+  ttl-2000: 426.290 [424.550-428.100]; 0.0000%; 786.9; first 5386 evicted 0 expired 79924 invalidated 0; 4749
+  ttl-5000: 312.230 [311.590-314.300]; 0.0005%; 843.9; first 5386 evicted 0 expired 57038 invalidated 0; 4749
+  ttl-10000: 238.600 [237.430-240.690]; 0.0065%; 880.7; first 5386 evicted 0 expired 42260 invalidated 0; 4749
+  ttl-20000: 175.080 [173.970-177.000]; 0.0065%; 912.5; first 5386 evicted 0 expired 29548 invalidated 0; 4749
+  ttl-50000: 104.210 [103.070-104.540]; 0.0305%; 947.9; first 5386 evicted 0 expired 15374 invalidated 0; 4749
+  ttl-100000: 65.280 [64.320-65.530]; 0.0635%; 967.4; first 5386 evicted 0 expired 7588 invalidated 0; 4749
+  delete-affected: 98.070 [95.190-98.880]; 0.0000%; 950.9; first 5386 evicted 14142 expired 0 invalidated 86; 2277
+  small-only: 29.200 [29.110-29.720]; 0.0000%; 985.4; first 5386 evicted 70 expired 0 invalidated 406; 4547
+  delete-affected, short queries (median share): reads 65.0%, list-searches 53.9%, searches caused by a change 19.7%
+  small-only, short queries (median share): reads 65.0%, list-searches 50.8%, searches caused by a change 17.4%
+  seed 501: 333.8 s, 231 changes
+  seed 502: 326.3 s, 214 changes
+  seed 503: 317.1 s, 216 changes
+  seed 504: 212.6 s, 239 changes
+  seed 505: 277.4 s, 187 changes
+
+alpha 1.2, rate 10, BALANCED (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 5386 evicted 0 expired 394614 invalidated 0; 4749
+  ttl-2: 1891.890 [1889.180-1892.630]; 0.0000%; 54.1; first 5386 evicted 0 expired 372988 invalidated 0; 4749
+  ttl-5: 1690.500 [1687.010-1692.690]; 0.0000%; 154.8; first 5386 evicted 0 expired 332672 invalidated 0; 4749
+  ttl-10: 1513.380 [1507.700-1515.550]; 0.0000%; 243.3; first 5386 evicted 0 expired 297238 invalidated 0; 4749
+  ttl-20: 1331.770 [1326.990-1334.570]; 0.0000%; 334.1; first 5386 evicted 0 expired 260886 invalidated 0; 4749
+  ttl-50: 1104.730 [1099.860-1106.580]; 0.0000%; 447.6; first 5386 evicted 0 expired 215478 invalidated 0; 4749
+  ttl-100: 947.020 [943.970-948.400]; 0.0005%; 526.5; first 5386 evicted 0 expired 184070 invalidated 0; 4749
+  ttl-200: 803.270 [801.470-805.570]; 0.0020%; 598.4; first 5386 evicted 0 expired 155320 invalidated 0; 4749
+  ttl-500: 637.030 [634.670-638.360]; 0.0140%; 681.5; first 5386 evicted 0 expired 122072 invalidated 0; 4749
+  ttl-1000: 526.090 [523.840-527.400]; 0.0195%; 737.0; first 5386 evicted 0 expired 99750 invalidated 0; 4749
+  ttl-2000: 426.290 [424.550-428.100]; 0.0505%; 786.9; first 5386 evicted 0 expired 79924 invalidated 0; 4749
+  ttl-5000: 312.230 [311.590-314.300]; 0.1170%; 843.9; first 5386 evicted 0 expired 57038 invalidated 0; 4749
+  ttl-10000: 238.600 [237.430-240.690]; 0.2515%; 880.7; first 5386 evicted 0 expired 42260 invalidated 0; 4749
+  ttl-20000: 175.080 [173.970-177.000]; 0.7160%; 912.5; first 5386 evicted 0 expired 29548 invalidated 0; 4749
+  ttl-50000: 104.210 [103.070-104.540]; 1.3880%; 947.9; first 5386 evicted 0 expired 15374 invalidated 0; 4749
+  ttl-100000: 65.280 [64.320-65.530]; 2.9100%; 967.4; first 5386 evicted 0 expired 7588 invalidated 0; 4749
+  delete-affected: 102.270 [99.935-104.115]; 0.0000%; 946.3; first 5386 evicted 13386 expired 0 invalidated 1715; 2348
+  small-only: 58.180 [56.710-61.020]; 0.0000%; 970.9; first 5386 evicted 0 expired 0 invalidated 6250; 3846
+  delete-affected, short queries (median share): reads 64.9%, list-searches 50.6%, searches caused by a change 14.9%
+  small-only, short queries (median share): reads 64.9%, list-searches 33.7%, searches caused by a change 15.6%
+  seed 501: 428.9 s, 2162 changes
+  seed 502: 572.8 s, 2251 changes
+  seed 503: 440.0 s, 2267 changes
+  seed 504: 385.0 s, 2272 changes
+  seed 505: 382.8 s, 2092 changes
+
+alpha 1.2, rate 10, PRICE_HEAVY (5 seeds; short queries at the start: 2706; filtered queries with a short text list: 2555 of 3226)
+  strategy: list-searches per 1,000 requests median [min-max]; stale % median; hits per 1,000 median; searches by cause (median); entries at the end (median)
+  no-cache: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 0 evicted 0 expired 0 invalidated 0; 0
+  ttl-1: 2000.000 [2000.000-2000.000]; 0.0000%; 0.0; first 5386 evicted 0 expired 394614 invalidated 0; 4749
+  ttl-2: 1891.890 [1889.180-1892.630]; 0.0000%; 54.1; first 5386 evicted 0 expired 372988 invalidated 0; 4749
+  ttl-5: 1690.500 [1687.010-1692.690]; 0.0000%; 154.8; first 5386 evicted 0 expired 332672 invalidated 0; 4749
+  ttl-10: 1513.380 [1507.700-1515.550]; 0.0000%; 243.3; first 5386 evicted 0 expired 297238 invalidated 0; 4749
+  ttl-20: 1331.770 [1326.990-1334.570]; 0.0000%; 334.1; first 5386 evicted 0 expired 260886 invalidated 0; 4749
+  ttl-50: 1104.730 [1099.860-1106.580]; 0.0000%; 447.6; first 5386 evicted 0 expired 215478 invalidated 0; 4749
+  ttl-100: 947.020 [943.970-948.400]; 0.0000%; 526.5; first 5386 evicted 0 expired 184070 invalidated 0; 4749
+  ttl-200: 803.270 [801.470-805.570]; 0.0005%; 598.4; first 5386 evicted 0 expired 155320 invalidated 0; 4749
+  ttl-500: 637.030 [634.670-638.360]; 0.0020%; 681.5; first 5386 evicted 0 expired 122072 invalidated 0; 4749
+  ttl-1000: 526.090 [523.840-527.400]; 0.0050%; 737.0; first 5386 evicted 0 expired 99750 invalidated 0; 4749
+  ttl-2000: 426.290 [424.550-428.100]; 0.0145%; 786.9; first 5386 evicted 0 expired 79924 invalidated 0; 4749
+  ttl-5000: 312.230 [311.590-314.300]; 0.0400%; 843.9; first 5386 evicted 0 expired 57038 invalidated 0; 4749
+  ttl-10000: 238.600 [237.430-240.690]; 0.0900%; 880.7; first 5386 evicted 0 expired 42260 invalidated 0; 4749
+  ttl-20000: 175.080 [173.970-177.000]; 0.1820%; 912.5; first 5386 evicted 0 expired 29548 invalidated 0; 4749
+  ttl-50000: 104.210 [103.070-104.540]; 0.4925%; 947.9; first 5386 evicted 0 expired 15374 invalidated 0; 4749
+  ttl-100000: 65.280 [64.320-65.530]; 1.0265%; 967.4; first 5386 evicted 0 expired 7588 invalidated 0; 4749
+  delete-affected: 100.035 [97.635-101.120]; 0.0000%; 948.6; first 5386 evicted 13790 expired 0 invalidated 902; 2310
+  small-only: 44.710 [44.140-45.650]; 0.0000%; 977.6; first 5386 evicted 0 expired 0 invalidated 3556; 4192
+  delete-affected, short queries (median share): reads 65.0%, list-searches 52.2%, searches caused by a change 15.6%
+  small-only, short queries (median share): reads 65.0%, list-searches 38.2%, searches caused by a change 15.6%
+  seed 501: 377.4 s, 2162 changes
+  seed 502: 496.7 s, 2251 changes
+  seed 503: 408.2 s, 2267 changes
+  seed 504: 351.2 s, 2272 changes
+  seed 505: 348.1 s, 2092 changes

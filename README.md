@@ -198,7 +198,10 @@ The rules are in [docs/DECISIONS.md](docs/DECISIONS.md), D18.
 | Bugs planted on purpose, one at a time ([simulator](simulator/mutations.py), [search and cache](search/mutations.py), [pipeline](pipeline/mutations.py)) | The tests catch 149 of 149 |
 | A separate reviewer tried to break the cache | Found 2 ways to get a wrong answer. Both are fixed ([details](docs/CORRECTNESS.md#m3-step-7-an-attack-on-the-claim)) |
 | A separate reviewer tried to break the database and change pipeline | Found no wrong answer and no lost change in normal use. Found 6 faults (the relay could stop for good, some inputs were not refused, counts were doubled). All are fixed ([details](docs/CORRECTNESS.md#m4-the-database-and-the-change-pipeline)) |
-| Automated tests | 276 ([output](runs/m4/all-tests-after-attack.txt)). They run on every push; the pipeline tests have not yet run on the Linux CI |
+| The helper of the 40 savings runs on real products, compared bit for bit with a full Lucene search | 167,200 checks (every read of the first 2,000 measured reads and every 100th read of each run), 0 different ([decision](runs/m6/savings-decision.txt)) |
+| Bugs planted on purpose in the measurements ([measure](measure/mutations.py)) | The tests catch 53 of 53 (46 before the attack, 7 for its fixes) |
+| A separate reviewer tried to break the helper and the counting of the savings runs | No break in the helper. The decision program would have decided runs with wrong settings; none of the 40 runs had wrong settings. Fixed; the decision is the same, byte for byte ([details](runs/m6/attack-findings.md)) |
+| Automated tests | 392, 0 failures ([output](runs/m6/all-tests-after-attack.txt)). They run on every push on Linux, except the tests that need the real ESCI data, which is not in the repository |
 
 ## Quick start
 
