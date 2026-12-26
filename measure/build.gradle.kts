@@ -55,7 +55,8 @@ val esciTest by tasks.registering(Test::class) {
         includeTags("esci")
     }
     maxHeapSize = "2g"
-    systemProperty("esci.data", rootProject.file("../data").absolutePath)
+    // -PesciData=<folder> for a copy of the repository that is not beside ../data (the planted-bug runs).
+    systemProperty("esci.data", providers.gradleProperty("esciData").getOrElse(rootProject.file("../data").absolutePath))
     jvmArgs("-Djava.io.tmpdir=" + layout.buildDirectory.dir("test-tmp").get().asFile.absolutePath)
     testLogging {
         events("passed", "failed", "skipped")

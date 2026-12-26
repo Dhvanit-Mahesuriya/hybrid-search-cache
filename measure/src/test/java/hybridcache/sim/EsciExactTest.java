@@ -148,6 +148,28 @@ class EsciExactTest {
         assertTrue(!top607.equals(top(readsBySeed.get(608L))), "the order of popularity does not depend on the seed");
     }
 
+    /** The change mix of D9: inserts, deletes, price changes in percent; the rest are text changes. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @CsvSource({"BALANCED, 25, 25, 40", "PRICE_HEAVY, 10, 10, 75"})
+    void theChangeMixIsThatOfD9(String mix, int insert, int delete, int price) {
+        EsciTraffic traffic = EsciTraffic.open(data, 10_000, mix, M6Traffic.changeSeed(609));
+        int n = 8_000;
+        int[] counts = new int[4];
+        for (int i = 0; i < n; i++) {
+            EsciTraffic.Write w = traffic.nextChange();
+            int kind = w.before() == null ? 0 : w.after() == null ? 1 : w.before().text().equals(w.after().text()) ? 2 : 3;
+            if (kind == 2) {
+                assertTrue(w.before().priceCents() != w.after().priceCents() || w.before().category() == w.after().category());
+            }
+            counts[kind]++;
+        }
+        int[] expected = {insert, delete, price, 100 - insert - delete - price};
+        for (int k = 0; k < 4; k++) {
+            double share = 100.0 * counts[k] / n;
+            assertTrue(Math.abs(share - expected[k]) < 2.5, mix + ": kind " + k + " has " + share + "%, not " + expected[k] + "%");
+        }
+    }
+
     static String top(Map<String, Integer> reads) {
         return reads.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
     }
