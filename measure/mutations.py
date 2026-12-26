@@ -24,6 +24,7 @@ CELL = [":measure:test", "--tests", "*M6CellTest*", "--rerun", ":measure:esciTes
         "--rerun"]
 DECISION = [":measure:test", "--tests", "*DecisionM6Test*", "--rerun"]
 COPY = [":measure:test", "--tests", "*FixedCopyTest*", "--rerun"]
+AFTER = [":measure:test", "--tests", "*DecisionM6Test*", "--tests", "*AttackM6Test*", "--tests", "*FixedCopyTest*", "--rerun"]
 
 ALTER = "        return m.top().size() < m.depth() || !SimBackend.ranksAfter(fresh.score(), id, m.top().getLast());"
 CHECK_LOOP = "        for (ListKind kind : ListKind.values()) {\n            Memo m = memo.get(kind).get(query.key());"
@@ -133,6 +134,21 @@ MUTATIONS = [
      [("if (!found.equals(listed)) {", "if (!found.keySet().equals(listed.keySet())) {")], COPY),
     ("copy: an uncommitted build is accepted", "sim/FixedCopy.java",
      [('if (commit.endsWith("-dirty") || commit.isEmpty()) {', "if (commit.isEmpty()) {")], COPY),
+    # After the attack at the end of M6: the fixes of its findings
+    ("after attack: any alpha is accepted", "sim/DecisionM6.java",
+     [("boolean ok = Arrays.stream(M6Cell.ALPHAS).anyMatch(a -> a == alpha) &&", "boolean ok = alpha == alpha &&")], AFTER),
+    ("after attack: any rate is accepted", "sim/DecisionM6.java",
+     [("Arrays.stream(M6Cell.RATES).anyMatch(x -> x == rate)", "rate == rate")], AFTER),
+    ("after attack: any mix is accepted", "sim/DecisionM6.java",
+     [("&& Arrays.asList(M6Cell.MIXES).contains(mix) &&", "&& mix != null &&")], AFTER),
+    ("after attack: a duplicate is found by how the seed is written", "sim/DecisionM6.java",
+     [("if (!seen.add(key)) {", 'if (!seen.add(r.cellKey() + ", seed " + r.cell().get("seed"))) {')], AFTER),
+    ("after attack: fewer checks than D19 are accepted", "sim/DecisionM6.java",
+     [('if (parse(c.get("checkedReads")) != expectedChecks) {', 'if (parse(c.get("checkedReads")) < M6Cell.CHECK_ALL_FIRST) {')], AFTER),
+    ("after attack: a helper failure file is ignored", "sim/DecisionM6.java",
+     [('if (f.getFileName().toString().startsWith("HELPER-FAILURE")) {', "if (false) {")], AFTER),
+    ("after attack: a file listed twice is accepted", "sim/FixedCopy.java",
+     [("if (listed.put(parts[2], parts[1]) != null) {", "if (listed.put(parts[2], parts[1]) == null && false) {")], AFTER),
 ]
 
 

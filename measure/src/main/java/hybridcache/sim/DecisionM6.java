@@ -100,7 +100,13 @@ final class DecisionM6 {
     }
 
     static Verdict decide(List<Run> runs) {
-        List<String> problems = check(runs);
+        return decide(runs, List.of());
+    }
+
+    /** {@code folderProblems}: see {@link #folderProblems}; any of them is a reason for "no verdict". */
+    static Verdict decide(List<Run> runs, List<String> folderProblems) {
+        List<String> problems = new ArrayList<>(folderProblems);
+        problems.addAll(check(runs));
         if (!problems.isEmpty()) {
             return new Verdict(Outcome.NO_VERDICT, problems, List.of(), 0, 0);
         }
@@ -127,13 +133,20 @@ final class DecisionM6 {
         Set<String> seen = new HashSet<>();
         Set<String> cells = new HashSet<>();
         Set<String> commits = new HashSet<>();
-        Set<Long> seeds = new HashSet<>();
-        Arrays.stream(M6Cell.SEEDS).forEach(seeds::add);
+        long expectedChecks = expectedCheckedReads();
         for (Run r : runs) {
             commits.add(r.commit());
             cells.add(r.cellKey());
-            if (!seen.add(r.cellKey() + ", seed " + r.cell().get("seed"))) {
-                problems.add("duplicate run: " + r.cellKey() + ", seed " + r.cell().get("seed"));
+            // After the attack at the end of M6: the cell's alpha, rate and mix must be those of D19, and a duplicate is
+            // found by the values, not by how they are written.
+            String key = d19Key(r);
+            if (key == null) {
+                problems.add(r.source() + ": alpha " + r.cell().get("alpha") + ", rate " + r.cell().get("rate") + ", mix "
+                        + r.cell().get("mix") + ", seed " + r.cell().get("seed") + " is not a cell and result seed of D19");
+                continue;
+            }
+            if (!seen.add(key)) {
+                problems.add("duplicate run: " + key);
             }
             if (r.commit() == null || r.commit().endsWith("-dirty") || r.commit().startsWith("unknown")) {
                 problems.add(r.source() + ": not from a committed version (" + r.commit() + ")");
@@ -144,14 +157,13 @@ final class DecisionM6 {
             requireField(problems, r, "warmup", M6Cell.WARMUP);
             requireField(problems, r, "measured", M6Cell.MEASURED);
             requireField(problems, r, "epochChanges", M6Cell.EPOCH_CHANGES);
-            if (!seeds.contains(r.seed())) {
-                problems.add(r.source() + ": seed " + r.seed() + " is not a result seed");
-            }
             if (!String.valueOf(c.get("epochAtStart")).equals(c.get("epochAtEnd"))) {
                 problems.add(r.source() + ": an epoch ended inside the run");
             }
-            if (parse(c.get("checkedReads")) < M6Cell.CHECK_ALL_FIRST) {
-                problems.add(r.source() + ": the helper was checked at only " + c.get("checkedReads") + " reads");
+            // After the attack: exactly the checks of D19 (every read of the first 2,000 measured reads and every 100th
+            // read), so a run without the first 2,000 checks (2,200 checks) cannot pass.
+            if (parse(c.get("checkedReads")) != expectedChecks) {
+                problems.add(r.source() + ": the helper was checked at " + c.get("checkedReads") + " reads, not " + expectedChecks);
             }
             if (!r.rows().keySet().equals(new HashSet<>(expectedStrategies())) || r.rows().size() != expectedStrategies().size()) {
                 problems.add(r.source() + ": strategies " + r.rows().keySet() + " are not those of D19");
@@ -182,6 +194,47 @@ final class DecisionM6 {
             }
         }
         return problems;
+    }
+
+    /** The run's cell and seed as values, or null if one is missing, not a number, or not of D19. */
+    static String d19Key(Run r) {
+        Map<String, String> c = r.cell();
+        try {
+            double alpha = Double.parseDouble(c.get("alpha"));
+            int rate = Integer.parseInt(c.get("rate"));
+            String mix = c.get("mix");
+            long seed = Long.parseLong(c.get("seed"));
+            boolean ok = Arrays.stream(M6Cell.ALPHAS).anyMatch(a -> a == alpha) && Arrays.stream(M6Cell.RATES).anyMatch(x -> x == rate)
+                    && Arrays.asList(M6Cell.MIXES).contains(mix) && Arrays.stream(M6Cell.SEEDS).anyMatch(x -> x == seed);
+            return ok ? "alpha " + alpha + ", rate " + rate + ", " + mix + ", seed " + seed : null;
+        } catch (NumberFormatException | NullPointerException e) {
+            return null;
+        }
+    }
+
+    /** The reads the helper is checked at in a run of D19, counted read by read as M6Simulation checks them. */
+    static long expectedCheckedReads() {
+        long n = 0;
+        for (long read = 0; read < M6Cell.WARMUP + M6Cell.MEASURED; read++) {
+            boolean measuring = read >= M6Cell.WARMUP;
+            if ((measuring && read - M6Cell.WARMUP < M6Cell.CHECK_ALL_FIRST) || (read + 1) % M6Cell.CHECK_EVERY == 0) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** A helper failure leaves a file in the runs folder (M6Main); with one, no verdict, even if its run is missing. */
+    static List<String> folderProblems(Path root) throws IOException {
+        List<String> out = new ArrayList<>();
+        try (Stream<Path> files = Files.list(root)) {
+            for (Path f : files.sorted().toList()) {
+                if (f.getFileName().toString().startsWith("HELPER-FAILURE")) {
+                    out.add("helper failure: " + f.getFileName());
+                }
+            }
+        }
+        return out;
     }
 
     private static void requireField(List<String> problems, Run r, String name, long expected) {

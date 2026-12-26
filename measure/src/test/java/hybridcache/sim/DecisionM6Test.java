@@ -41,7 +41,7 @@ class DecisionM6Test {
             cell.put("epochChanges", "10000");
             cell.put("epochAtStart", "1");
             cell.put("epochAtEnd", "1");
-            cell.put("checkedReads", "3980");
+            cell.put("checkedReads", "4180"); // the checks of D19: 2,000 + 2,200 - 20 counted twice
             rows.put("no-cache", new long[] {M, 0, 2 * M, 0});
             int i = 0;
             for (long ttl : Strategies.TTL_SWEEP) {
@@ -259,8 +259,9 @@ class DecisionM6Test {
         assertNoVerdict(all(f -> f.cell.put("products", "10000")), "products");
         assertNoVerdict(all(f -> f.cell.put("epochChanges", "1000")), "epochChanges");
         assertNoVerdict(all(f -> f.cell.put("epochAtEnd", "2")), "epoch ended");
-        assertNoVerdict(all(f -> f.cell.put("checkedReads", "1999")), "checked at only");
-        assertNoVerdict(all(f -> f.cell.put("seed", f.cell.get("seed").equals("505") ? "500" : f.cell.get("seed"))), "not a result seed");
+        assertNoVerdict(all(f -> f.cell.put("checkedReads", "1999")), "checked at 1999 reads, not 4180");
+        assertNoVerdict(all(f -> f.cell.put("checkedReads", "4181")), "not 4180");
+        assertNoVerdict(all(f -> f.cell.put("seed", f.cell.get("seed").equals("505") ? "500" : f.cell.get("seed"))), "is not a cell and result seed of D19");
         assertNoVerdict(all(f -> f.set("small-only", 1, 1)), "stale answers");
         assertNoVerdict(all(f -> f.set("delete-affected", 1, 3)), "stale answers");
         assertNoVerdict(all(f -> f.set("no-cache", 1, 1)), "stale answers");
@@ -295,6 +296,24 @@ class DecisionM6Test {
         String details = DecisionM6.details(runs);
         assertTrue(details.contains("  small-only: 500.000 [500.000-500.000]; 0.0000%"), details);
         assertTrue(details.contains("  ttl-10: 1350.000 [1350.000-1350.000]; 0.9500%"), details);
+    }
+
+    @Test
+    void theChecksOfD19AreCountedReadByRead() {
+        assertEquals(4_180, DecisionM6.expectedCheckedReads());
+    }
+
+    @Test
+    void aHelperFailureFileInTheFolderIsNoVerdict(@TempDir Path root) throws IOException {
+        List<Fake> fakes = all(f -> { });
+        for (Fake f : fakes) {
+            RunStore.writeAtomically(root.resolve(f.run().source()), f.lines(), "{\"commit\":\"" + f.commit + "\"}");
+        }
+        assertEquals(List.of(), DecisionM6.folderProblems(root));
+        Files.writeString(root.resolve("HELPER-FAILURE-p100000-a0.9-r1-BALANCED-s501.txt"), "a difference");
+        DecisionM6.Verdict v = DecisionM6.decide(DecisionM6.load(root), DecisionM6.folderProblems(root));
+        assertEquals(DecisionM6.Outcome.NO_VERDICT, v.outcome());
+        assertTrue(v.problems().getFirst().startsWith("helper failure"), v.problems().toString());
     }
 
     @Test

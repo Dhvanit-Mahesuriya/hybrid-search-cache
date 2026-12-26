@@ -67,7 +67,9 @@ final class FixedCopy {
             if (parts.length != 3 || !parts[0].equals("sha256")) {
                 throw new IllegalStateException("bad line in " + MANIFEST + ": " + line);
             }
-            listed.put(parts[2], parts[1]);
+            if (listed.put(parts[2], parts[1]) != null) { // after the attack at the end of M6: a file listed twice
+                throw new IllegalStateException(MANIFEST + " lists " + parts[2] + " twice");
+            }
         }
         Map<String, String> found = new TreeMap<>();
         try (Stream<Path> jars = Files.list(home.resolve("lib"))) {

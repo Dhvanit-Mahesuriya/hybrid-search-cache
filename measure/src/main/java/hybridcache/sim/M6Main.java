@@ -45,7 +45,7 @@ public final class M6Main {
             }
             case "decide" -> {
                 List<DecisionM6.Run> runs = DecisionM6.load(Path.of(required(o, "runs")));
-                DecisionM6.Verdict v = DecisionM6.decide(runs);
+                DecisionM6.Verdict v = DecisionM6.decide(runs, DecisionM6.folderProblems(Path.of(required(o, "runs"))));
                 String report = DecisionM6.report(v) + (v.outcome() == DecisionM6.Outcome.NO_VERDICT ? "" : "\nReported beside it (decides nothing):"
                         + DecisionM6.details(runs));
                 Files.writeString(Path.of(required(o, "out")), report);
