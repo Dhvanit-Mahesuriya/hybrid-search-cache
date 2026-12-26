@@ -85,6 +85,7 @@ public final class ApiServer implements AutoCloseable {
     private final List<Route> routes = new ArrayList<>();
     private final AtomicLong refused = new AtomicLong();
     private final AtomicLong serverErrors = new AtomicLong();
+    private final TtlPanel ttlPanel = new TtlPanel(); // empty at every start (D20)
 
     private ApiServer(Pipeline pipeline, Shop shop, int port) throws IOException {
         this.pipeline = pipeline;
@@ -387,6 +388,7 @@ public final class ApiServer implements AutoCloseable {
             fused.add(p);
         }
         out.put("fused", fused);
+        out.put("ttl", ttlAnswer(query, e));
         return Response.json(out);
     }
 
@@ -416,6 +418,38 @@ public final class ApiServer implements AutoCloseable {
         for (int i = 0; i < list.size(); i++) {
             out.put(list.get(i).productId(), i + 1);
         }
+        return out;
+    }
+
+    /**
+     * The TTL panel (D20, section 2): what a TTL cache would answer now, for showing only. It gets the fresh answer that
+     * explain has made; it never answers a search and never touches the pipeline's cache.
+     */
+    private Map<String, Object> ttlAnswer(Query query, Pipeline.Explained e) {
+        TtlPanel.Shown shown = ttlPanel.answer(query.key(), e.fresh());
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("ttlRequests", ttlPanel.ttl());
+        out.put("fromTtlCache", shown.fromTtlCache());
+        out.put("age", shown.age());
+        out.put("stale", shown.stale());
+        List<Object> results = new ArrayList<>();
+        for (int i = 0; i < shown.ids().size(); i++) {
+            long id = shown.ids().get(i);
+            Map<String, Object> p = new LinkedHashMap<>();
+            p.put("rank", i + 1);
+            p.put("id", id);
+            ShopProduct now = e.products().get(id);
+            if (now == null) { // not in the lists of this answer: it may have left the price band, or be deleted
+                now = engine(() -> pipeline.store().product(id));
+            }
+            p.put("title", now == null ? null : now.text()); // null: deleted
+            p.put("priceCents", now == null ? null : now.priceCents());
+            p.put("inFresh", e.fresh().contains(id));
+            results.add(p);
+        }
+        out.put("results", results);
+        out.put("answers", ttlPanel.answers());
+        out.put("staleAnswers", ttlPanel.staleAnswers());
         return out;
     }
 

@@ -928,7 +928,9 @@ The 40 runs were checked against each finding: none of them has any of these fau
   - Only a refused login counts as "refused" (SQL states 28P01, 28000, and 08004 from pgjdbc). A server that is down does not pass the check.
   - Right after the change, every other session that was opened while the database was open is ended.
   - A login role that the Rank Lab did not make stops the start, at every start (not only the first), so a role made in the open window is found later too.
-  - The owner-only rights are set when the file is made, not after. The file's owner must be the user that runs the Rank Lab (found from a file it has just made), checked before the password is read. On POSIX the state folder is `rwx------`; on Windows it keeps the rights of the folder it is in.
+  - The owner-only rights are set when the file is made, not after. The file's owner must be the user that runs the Rank Lab (found from a file it has just made), checked before the password is read. On POSIX the state folder is made `rwx------` before the database starts.
+  - At every start, other client sessions are ended, and any role other than `postgres` and the built-in `pg_` roles stops the start, with or without LOGIN. These queries fix `search_path` to `pg_catalog`.
+  - **Limit:** on Windows the state folder keeps the rights of the folder it is in; another user who can write there could change the database's files. Keep the state folder where only you can write.
 
 ### 2. The TTL panel in the Rank Lab
 - **What it shows:** beside the exact cache, the Rank Lab shows what a simple TTL cache would answer for the same search, and whether that answer is stale, meaning it differs from a fresh search made at the same moment.
@@ -938,6 +940,7 @@ The 40 runs were checked against each finding: none of them has any of these fau
   - It makes no search of its own: on a miss it stores the fresh answer that `explain` has already made under the read lock.
   - It holds at most one entry per query; only the 5,000 ESCI queries can be searched.
   - It starts empty at every start.
+- **Added while coding:** the key includes the filter, so price bands could make keys without end. The panel keeps at most 10,000 entries; the oldest kept goes first. The TTL value is unchanged.
 - **The page shows:**
   - the TTL answer and its age in requests;
   - a "stale" mark when it differs from the fresh answer;

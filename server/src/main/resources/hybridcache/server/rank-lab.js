@@ -149,6 +149,7 @@ async function draw() {
   drawList("text", d.text, "text rank", "BM25");
   drawList("vector", d.vector, "vector rank", "cosine");
   drawFused(d);
+  drawTtl(d.ttl);
   drawPicked();
   await refreshSetAside();
 }
@@ -203,6 +204,27 @@ function drawFused(d) {
   });
   $("fused").replaceChildren(...rows);
   if (rows.length === 0) $("fused").replaceChildren(el("li", { class: "hint", text: "No product passes the filter." }));
+}
+
+// D20: the TTL cache's answer, for comparison only. It never replaces the exact answer above.
+function drawTtl(t) {
+  const verdict = $("ttl-verdict");
+  const age = t.fromTtlCache ? `kept ${t.age} request${t.age === 1 ? "" : "s"} ago` : "kept now, from the fresh search";
+  if (t.stale) {
+    verdict.textContent = `Stale: this answer was ${age} and differs from a fresh search now.`;
+    verdict.className = "ttl-verdict stale";
+  } else {
+    verdict.textContent = `Equal to a fresh search now; ${age}.`;
+    verdict.className = "ttl-verdict";
+  }
+  $("ttl-list").replaceChildren(...t.results.map((p) => {
+    const title = p.title === null ? `product ${p.id} (deleted)` : p.title;
+    const price = p.priceCents === null ? "" : " " + dollars(p.priceCents);
+    return el("li", { class: p.inFresh ? "" : "gone", text: title + price });
+  }));
+  if (t.results.length === 0) $("ttl-list").replaceChildren(el("li", { text: "No product." }));
+  $("ttl-counts").replaceChildren(...[["TTL answers since the start", t.answers], ["stale", t.staleAnswers]]
+    .map(([k, v]) => el("div", null, el("dt", { text: k }), el("dd", { text: String(v) }))));
 }
 
 function find(id) {

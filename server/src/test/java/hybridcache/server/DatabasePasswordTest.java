@@ -137,15 +137,16 @@ class DatabasePasswordTest {
     }
 
     @Test
-    void aLoginRoleMadeWhileTheDatabaseWasOpenStopsEveryLaterStart(@TempDir Path state) throws Exception {
+    void aRoleMadeWhileTheDatabaseWasOpenStopsEveryLaterStart(@TempDir Path state) throws Exception {
         try (EmbeddedPostgres pg = start(state); Connection c = pg.getPostgresDatabase().getConnection();
              Statement s = c.createStatement()) { // open, as M5 left it
             s.execute("CREATE ROLE intruder LOGIN PASSWORD 'known'");
+            s.execute("CREATE ROLE quiet NOLOGIN SUPERUSER"); // could be given LOGIN later
         }
         for (int i = 0; i < 2; i++) {
             try (EmbeddedPostgres pg = start(state)) {
                 IllegalStateException e = assertThrows(IllegalStateException.class, () -> DatabasePassword.secure(pg, state));
-                assertTrue(e.getMessage().contains("intruder"), e.getMessage());
+                assertTrue(e.getMessage().contains("intruder") && e.getMessage().contains("quiet"), e.getMessage());
             }
         }
     }

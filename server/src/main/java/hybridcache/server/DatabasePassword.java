@@ -85,9 +85,6 @@ final class DatabasePassword {
             Path hbaFile = state.resolve("database").resolve("pg_hba.conf");
             Path passwordFile = state.resolve(FILE);
             UserPrincipal owner = processOwner(state);
-            if (isPosix()) { // so that no other user can put files into the state folder
-                Files.setPosixFilePermissions(state, PosixFilePermissions.fromString("rwx------"));
-            }
             if (Files.exists(passwordFile)) {
                 requireOwnedByThisUser(passwordFile, owner); // before its content is used
             }
@@ -110,10 +107,7 @@ final class DatabasePassword {
                     s.execute("ALTER ROLE " + USER + " PASSWORD '" + password + "'"); // 64 hex characters: no quoting needed
                     Files.writeString(hbaFile, closed(hba));
                     s.execute("SELECT pg_reload_conf()");
-                    // After the security review of M7: a session opened while the database was open is ended.
                     requireRefusedWithoutPassword(postgres.getPort());
-                    s.execute("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid <> pg_backend_pid()"
-                            + " AND backend_type = 'client backend'");
                 }
             } else if (password.isEmpty()) {
                 throw new IllegalStateException("the database asks for a password, but " + passwordFile
@@ -122,6 +116,7 @@ final class DatabasePassword {
             }
             requireOwnerOnly(passwordFile, owner);
             DataSource withPassword = dataSource(postgres.getPort(), password);
+            endOtherSessions(withPassword); // a session opened while the database was open (security review of M7)
             requireNoOtherLoginRole(withPassword); // at every start, so a role made in the open window is found later too
             requireRefusedWithoutPassword(postgres.getPort());
             return withPassword;
@@ -216,15 +211,27 @@ final class DatabasePassword {
         Files.writeString(file, text);
     }
 
+    private static void endOtherSessions(DataSource ds) throws SQLException {
+        try (Connection c = ds.getConnection(); Statement s = c.createStatement()) {
+            s.execute("SET search_path = pg_catalog, pg_temp");
+            s.execute("SELECT pg_catalog.pg_terminate_backend(pid) FROM pg_catalog.pg_stat_activity"
+                    + " WHERE pid <> pg_catalog.pg_backend_pid() AND backend_type = 'client backend'");
+        }
+    }
+
+    /** Any role other than postgres and the built-in pg_ roles, with or without LOGIN, stops the start. */
     private static void requireNoOtherLoginRole(DataSource ds) throws SQLException {
-        try (Connection c = ds.getConnection(); Statement s = c.createStatement();
-             ResultSet r = s.executeQuery("SELECT rolname FROM pg_roles WHERE rolcanlogin AND rolname <> '" + USER + "'")) {
-            List<String> others = new ArrayList<>();
-            while (r.next()) {
-                others.add(r.getString(1));
-            }
-            if (!others.isEmpty()) {
-                throw new IllegalStateException("the database has login roles the Rank Lab did not make: " + others);
+        try (Connection c = ds.getConnection(); Statement s = c.createStatement()) {
+            s.execute("SET search_path = pg_catalog, pg_temp"); // so no stored setting can replace pg_roles
+            try (ResultSet r = s.executeQuery("SELECT rolname FROM pg_catalog.pg_roles WHERE rolname <> '" + USER
+                    + "' AND rolname NOT LIKE 'pg\\_%'")) {
+                List<String> others = new ArrayList<>();
+                while (r.next()) {
+                    others.add(r.getString(1));
+                }
+                if (!others.isEmpty()) {
+                    throw new IllegalStateException("the database has roles the Rank Lab did not make: " + others);
+                }
             }
         }
     }

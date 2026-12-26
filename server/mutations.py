@@ -91,8 +91,13 @@ MUTATIONS = [
      [("            requireRefusedWithoutPassword(postgres.getPort());\n", "")]),
     ("M7 security review: any error counts as a refused login", "DatabasePassword.java",
      [('        return "28P01".equals(state) || "28000".equals(state) || "08004".equals(state);', '        return true;')]),
-    ("M7 security review: no check of other login roles", "DatabasePassword.java",
+    ("M7 security review: no check of other roles", "DatabasePassword.java",
      [("            requireNoOtherLoginRole(withPassword); // at every start, so a role made in the open window is found later too\n", "")]),
+    # M7, D20 section 2: the TTL panel
+    ("M7: the TTL panel never marks an answer stale", "TtlPanel.java",
+     [("        boolean stale = !e.ids().equals(fresh);", "        boolean stale = false;")]),
+    ("M7: the TTL panel answers with the fresh list", "TtlPanel.java",
+     [("        return new Shown(e.ids(), t - e.keptAt(), hit, stale);", "        return new Shown(List.copyOf(fresh), t - e.keptAt(), hit, stale);")]),
 ]
 
 if __name__ == "__main__":

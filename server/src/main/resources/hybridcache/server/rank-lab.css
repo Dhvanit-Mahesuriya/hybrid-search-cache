@@ -125,6 +125,14 @@ button:disabled { opacity: 0.5; cursor: default; }
 .total { font: 600 0.85rem var(--serif); font-variant-numeric: tabular-nums; }
 .missing { font-size: 0.75rem; color: var(--muted); }
 
+.ttl-panel { margin-top: 14px; background: #fff; border: 1px dashed var(--muted); border-radius: 6px; padding: 12px; }
+.ttl-verdict { margin: 0 0 8px; }
+.ttl-verdict.stale { color: var(--warn); font-weight: 600; }
+.ttl-list { margin: 0 0 8px; padding-left: 2.4em; font-size: 0.9rem; columns: 2 22em; column-gap: 24px; }
+.ttl-list li { break-inside: avoid; padding: 2px 0; }
+.ttl-list .gone { color: var(--warn); }
+.ttl-list .gone::after { content: " (not in the exact answer now)"; font-size: 0.8rem; }
+
 .more { margin-top: 8px; font-size: 0.85rem; min-height: 32px; padding: 4px 10px; }
 
 .bench { margin: 22px 0 40px; background: #fff; border: 1px solid var(--rule); border-radius: 6px; padding: 14px; }

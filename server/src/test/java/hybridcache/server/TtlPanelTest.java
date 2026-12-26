@@ -59,6 +59,21 @@ class TtlPanelTest {
     }
 
     @Test
+    void atMostMaxEntriesAreKeptAndTheOldestGoesFirst() {
+        TtlPanel p = new TtlPanel(1_000_000);
+        p.answer("first", List.of(1L));
+        p.answer("second", List.of(2L));
+        p.answer("first", List.of(1L)); // a hit does not make it younger
+        for (int i = 0; i < TtlPanel.MAX_ENTRIES - 1; i++) {
+            p.answer("q" + i, List.of(3L));
+        }
+        assertEquals(TtlPanel.MAX_ENTRIES, p.size());
+        assertFalse(p.answer("first", List.of(1L)).fromTtlCache()); // the oldest was removed
+        assertTrue(p.answer("q0", List.of(3L)).fromTtlCache());
+        assertEquals(TtlPanel.MAX_ENTRIES, p.size());
+    }
+
+    @Test
     void theTtlOfD20() {
         assertEquals(10_000, new TtlPanel().ttl());
         assertThrows(IllegalArgumentException.class, () -> new TtlPanel(0));

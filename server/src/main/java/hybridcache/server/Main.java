@@ -37,6 +37,9 @@ public final class Main {
     /** PostgreSQL with its data in {@code state/database}, kept between starts; {@code binaries}: where it is unpacked. */
     static EmbeddedPostgres startDatabase(Path state, java.io.File binaries) throws IOException {
         Files.createDirectories(state);
+        if (state.getFileSystem().supportedFileAttributeViews().contains("posix")) { // before anything in it is used (D20)
+            Files.setPosixFilePermissions(state, java.nio.file.attribute.PosixFilePermissions.fromString("rwx------"));
+        }
         EmbeddedPostgres.Builder builder = EmbeddedPostgres.builder();
         String password = DatabasePassword.forStart(state); // stops here if the password file is lost (D20)
         if (!password.isEmpty()) {

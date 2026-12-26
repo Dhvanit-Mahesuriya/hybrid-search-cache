@@ -1,6 +1,6 @@
 package hybridcache.server;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +22,15 @@ final class TtlPanel {
     }
 
     private final long ttl;
-    private final Map<String, Entry> entries = new HashMap<>(); // at most one per query: only the known queries are searched
+    /** The key includes the filter, so price bands could make keys without end: the oldest entry goes first. */
+    static final int MAX_ENTRIES = 10_000;
+
+    private final Map<String, Entry> entries = new LinkedHashMap<>(16, 0.75f, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Entry> eldest) {
+            return size() > MAX_ENTRIES;
+        }
+    };
     private long now;
     private long answers;
     private long staleAnswers;
@@ -44,6 +52,7 @@ final class TtlPanel {
         boolean hit = e != null && t - e.keptAt() < ttl;
         if (!hit) {
             e = new Entry(List.copyOf(fresh), t);
+            entries.remove(key); // so the order of the map is the order in which entries were kept
             entries.put(key, e);
         }
         boolean stale = !e.ids().equals(fresh);
@@ -60,6 +69,10 @@ final class TtlPanel {
 
     synchronized long staleAnswers() {
         return staleAnswers;
+    }
+
+    synchronized int size() {
+        return entries.size();
     }
 
     long ttl() {
