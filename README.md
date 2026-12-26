@@ -120,7 +120,23 @@ List-searches per 1,000 requests, medians of 5 seeds. Delete affected and small 
 - In the 4 settings with 1 change per 1,000 requests, the best TTL is the longest value tried (100,000 requests). A longer TTL might search less; the 16 values were fixed before the first simulation and were not extended. These settings have the smallest margins against TTL: 0.62 to 0.63 of its searches, where at most 0.70 is allowed.
 - Of the reads, 59% (α 0.9) and 65% (α 1.2) are of queries whose filtered list has fewer than 100 matches.
 
-The runs, the log and the output of the decision program are in [runs/m6](runs/m6/); the rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), D19.
+The runs, the log and the output of the decision program are in [runs/m6](runs/m6/); the rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), D19.
+
+### On the real pipeline: speed, lock and memory
+
+Measured on one laptop (Intel Core i7-1360P, Windows 11, JDK 25, 1 GB heap) with the pipeline of the Rank Lab: PostgreSQL, the outbox, the index on disk, 100,000 products. The times hold only for this computer.
+
+| What | Result |
+|---|---|
+| An answer from the cache | median 0.28 ms, p99 1.0 ms (with the vector module: 0.36 ms, 0.87 ms) |
+| An answer that searches | median 8.3 ms, p99 146 ms (with the vector module: 8.4 ms, 70 ms) |
+| Answers per second, cache hits only, 1 and 8 readers | 4,504 and 24,363 without changes; 939 and 13,030 with 10 changes per second |
+| Answers per second, normal traffic from an empty cache, 1 to 8 readers | 123 to 138: searches that miss run one at a time |
+| Memory per entry, measured (counted by the model of the simulation) | small entries 2,490 bytes (1,742); delete affected 6,700 bytes (3,459) |
+| Time per product change | 46 ms on average, 96% of it for opening a fresh index reader after every change |
+
+- **Limits found:** with 4 or 8 readers of normal traffic, the changes fall behind: of about 300 changes in 30 s, only about 200 were applied with 8 readers. The model of the simulation counts fewer bytes than Java uses, for both caches. Neither is changed in this milestone. Details in [D19](docs/DECISIONS.md), section 12, and [the summary](runs/m6/system-summary.txt).
+- **Not done:** HNSW or any other approximate vector search. It can miss products that an exact search finds, so a cached answer could no longer be compared with a fresh one, and the claim of exact answers would break.
 
 **Limits of small entries only:**
 

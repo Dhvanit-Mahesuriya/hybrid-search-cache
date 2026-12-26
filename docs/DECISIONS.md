@@ -841,3 +841,54 @@ Stated by the student after checking the 40 runs (2026-12-26):
 - **Memory:** the index is built with `LuceneCatalog` on `FSDirectory`. The caches are the strategies of the savings runs, with the main budget and the counting model (384, 16), so the counted bytes are those of section 1. The cache gets a new copy of each query, in order of popularity, made after the first measurement; what it keeps of a query, its vector too, is counted for it. Used heap = the smallest of 6 readings, each after `System.gc()`. One round of both caches before the 3 repeats warms up the index and the JVM and is not reported.
 - **Refresh:** the steps of `Pipeline.applyOne`, in the same order, timed one by one in the harness: the index update, `refresh()` and the cache. The pipeline's code is not changed and not called for this (section 6). The catalogue is opened as the pipeline opens it (`openForPipeline`, the same `NRTCachingDirectory`), the cache is `SmallEntryCache` with `Settings.defaults()` and is filled by 20,000 reads of seed 500 first. A commit after every 100 changes, as the pipeline's batch, is timed apart. The lock and the database are not in these steps.
 - Short smoke runs with fewer reads, changes or seconds (in D:/Projects/Project-1/m6-runs/system-smoke) test the program only and are never reported. They found three faults, fixed before any timed run: the readers ran in lockstep; the cache was carried from one lock run to the next; and the memory copies were made before the first measurement, so copies the cache dropped made its bytes look smaller.
+
+### 12. Results of sections 3 to 6 — 2026-12-26
+Measured from 13:23 to 14:44 on commit ae7ed31, one mode at a time (log: runs/m6/system/log.txt; CPU load 0% to 29% at the starts). Summary: runs/m6/system-summary.txt, made from the saved files by `measure/summarize_system.py`. 13th Gen Intel Core i7-1360P, 16 logical processors, 15.6 GB, SSD, Windows 11, JDK 25.0.5 (Temurin), `-Xmx1g`, G1. Real ESCI products and queries; simulated prices, popularity, traffic and changes. The times are of this one computer; they say nothing about another.
+
+**Speed of one answer (section 3),** 50,000 answers after 20,000 of warm-up, in microseconds:
+
+| | Hits: median | p95 | p99 | Misses: median | p95 | p99 |
+|---|---|---|---|---|---|---|
+| Without the vector module (as the Rank Lab) | 280 | 707 | 1,027 | 8,296 | 120,108 | 145,961 |
+| With `jdk.incubator.vector` | 356 | 653 | 870 | 8,432 | 66,234 | 69,626 |
+
+- 48,848 of the 50,000 answers were hits and 1,152 misses: the pipeline's cache has room for 10,000 entries (`Settings.defaults()`), so after the warm-up almost every query of this traffic is in it. The miss times rest on 1,152 values.
+- A hit includes loading the 10 products of the answer from the index. A miss searches both lists of 111 and stores the answer.
+- With the vector module the slow misses take about half as long (p95 66 ms instead of 120 ms); hits and the median miss are about the same. Both are reported; neither is chosen.
+
+**The cache lock (section 4),** medians of 3 runs of 30 s after 20 s of warm-up; every run starts with an empty cache:
+
+| Changes | Traffic | 1 reader | 2 | 4 | 8 readers |
+|---|---|---|---|---|---|
+| none | hits only | 4,504 /s | 12,850 /s | 19,139 /s | 24,363 /s |
+| none | normal | 123 /s | 123 /s | 138 /s | 133 /s |
+| 10 per second | hits only | 939 /s | 4,817 /s | 8,656 /s | 13,030 /s |
+| 10 per second | normal | 43 /s | 37 /s | 38 /s | 53 /s |
+
+- **Hits scale with readers:** 5.4 times as many with 8 readers as with 1 (the processor has performance and efficiency cores).
+- **Normal traffic does not scale:** misses take the cache's own lock one at a time (D17), and in a 50-second run from an empty cache most of the time goes to misses. Median times per answer grow with the readers: 0.4 ms with 1, 42 ms with 8; p99 84 ms with 1, 259 ms with 8.
+- **With changes, one reader of hits gets fewer answers** (939 instead of 4,504 per second, p99 38 ms): the lock is fair, so a reader waits while a change holds the write lock, and a change takes about 46 ms (section 6).
+- **With changes and normal traffic, the changes fall behind:** about 300 changes were written in each 30 s. With 4 readers 266 to 297 were applied, and 40 to 75 were waiting at the end; with 8 readers 197 to 210 were applied and 162 to 198 were waiting. A change needs the write lock and waits while misses hold read locks. With 1 and 2 readers, and with hits only, every change was applied. This is a limit of the design of D17; M6 does not change the pipeline.
+
+**Memory per entry (section 5),** 3 repeats with the main budget (7,920,000 counted bytes):
+
+| | Entries | Counted (D14 model) | Measured | Measured / counted |
+|---|---|---|---|---|
+| Small entries only | 4,547 | 1,741.6 bytes | 2,486.8 to 2,504.2 bytes | 1.43 to 1.44 |
+| Delete-affected | 2,289 | 3,459.2 bytes | 6,699.7 to 6,700.7 bytes | 1.94 |
+
+- The D14 model counts too few bytes for both: it counts the vector and the list entries, not the Java objects around them. For delete-affected it is further off (1.94 against 1.43).
+- Measured, a delete-affected entry is 2.7 times a small entry; counted, 2.0 times. The savings runs used the counted bytes, as D19 fixed, and their result stands as it is. How the searches would change with a budget in measured bytes was not measured.
+
+**Reader refresh (section 6),** 2,000 changes (BALANCED) with a refresh after every change, in milliseconds:
+
+| Step | Median | p95 | p99 | Mean |
+|---|---|---|---|---|
+| Index update | 0.86 | 1.39 | 1.92 | 0.72 |
+| Reader refresh | 54.0 | 69.8 | 78.3 | 44.1 |
+| Cache | 0.90 | 2.51 | 3.32 | 1.12 |
+| All three | 56.0 | 71.9 | 80.3 | 45.9 |
+| Commit, once per 100 changes | 37.5 | 70.7 | 111.3 | 42.3 |
+
+- The refresh is 96% of the time per change. At about 46 ms per change, the pipeline applies at most about 20 changes per second on this computer, and searches wait for each one (section 4).
+- A comparison with a refresh after every 10 or 100 changes was dropped by the student to save time (section 6); the pipeline is not changed.
