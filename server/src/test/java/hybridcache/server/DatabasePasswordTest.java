@@ -174,7 +174,7 @@ class DatabasePasswordTest {
     @Test
     void aTrustRuleThatIsNotChangedStopsTheStart(@TempDir Path state) throws Exception {
         try (EmbeddedPostgres pg = start(state)) {
-            pg.getPostgresDatabase().getConnection().close();
+            DatabasePassword.secure(pg, state); // closed, so the next start takes the path of a later start
         }
         Path hba = state.resolve("database").resolve("pg_hba.conf");
         // First matching rule wins. A trust rule with a comment after it is not rewritten, so it stays open.

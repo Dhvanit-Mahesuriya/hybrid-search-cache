@@ -44,6 +44,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m6/attack/`](m6/attack/) | M6: the review's test file as it was written (in the repository one test was changed after checking, see the findings, row 5) and its last test run (55 tests, 8 failed) |
 | [`m6/system-smoke/`](m6/system-smoke/) | M6: the last smoke run of each mode of the harness, tests of the program only, never results |
 | [`m6/ci-linux.txt`](m6/ci-linux.txt) | M6: the Linux CI of the push of M6 (commit 9ec437b): 384 tests passed |
+| [`m7/mutations.txt`](m7/mutations.txt) | M7: the planted bugs of the database password and the TTL panel (D20), and the test fixed after one was missed |
 | [`m6/savings-decision-after-attack.txt`](m6/savings-decision-after-attack.txt), [`m6/mutations-after-attack.txt`](m6/mutations-after-attack.txt), [`m6/all-tests-after-attack.txt`](m6/all-tests-after-attack.txt) | M6: the fixed decision program on the 40 runs (equal to the first), the planted bugs of the fixes, and every test after the fixes |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 

@@ -1,0 +1,30 @@
+Bugs planted for M7 (D20), one at a time, in an exported copy of commit e08fda4 (git archive, without runs).
+Commands in the copy: MUTATIONS_MODULE=server python server/mutations.py "M7: the TTL" "*TtlPanel*", then the same with "M7" "*DatabasePasswordTest*".
+In the second command the two TTL bugs run with the password tests only, so they show as NOT CAUGHT there; the first command is the one for them.
+
+caught: M7: the TTL panel never marks an answer stale
+    by: TtlPanelEndpointTest > afterAPriceChangeTheTtlAnswerIsMarkedStaleAndTheExactOneIsFresh(); TtlPanelTest > anAnswerIsKeptForTtlAnswersAndMarkedStaleWhenTheFreshOneDiffers()
+caught: M7: the TTL panel answers with the fresh list
+    by: TtlPanelEndpointTest > afterAPriceChangeTheTtlAnswerIsMarkedStaleAndTheExactOneIsFresh(); TtlPanelTest > anAnswerIsKeptForTtlAnswersAndMarkedStaleWhenTheFreshOneDiffers()
+
+2 of 2 planted bugs caught
+caught: M7: pg_hba.conf is not changed
+    by: DatabasePasswordTest > aBuiltInRoleThatCanLogInStopsTheStart(Path); DatabasePasswordTest > aDatabaseOfM5GetsThePasswordAndKeepsItsRows(Path); DatabasePasswordTest > aMissingOrEmptyPasswordFileStopsTheStart(Path); DatabasePasswordTest > aNewDatabaseGetsAPasswordAndRefusesConnectionsWithoutIt(Path); DatabasePasswordTest > aPasswordFileWrittenBeforeACrashIsUsedAgain(Path); DatabasePasswordTest > aRoleMadeWhileTheDatabaseWasOpenStopsEveryLaterStart(Path); DatabasePasswordTest > aSecondStartReadsTheSamePassword(Path); DatabasePasswordTest > thePasswordFileCanBeReadOnlyByItsOwner(Path)
+caught: M7: a password written before a crash is replaced
+    by: DatabasePasswordTest > aPasswordFileWrittenBeforeACrashIsUsedAgain(Path)
+NOT CAUGHT: M7: no check that a connection without the password is refused
+caught: M7 security review: any error counts as a refused login
+    by: DatabasePasswordTest > onlyARefusedLoginCountsAsRefused()
+caught: M7 security review: no check of other roles
+    by: DatabasePasswordTest > aBuiltInRoleThatCanLogInStopsTheStart(Path); DatabasePasswordTest > aRoleMadeWhileTheDatabaseWasOpenStopsEveryLaterStart(Path)
+NOT CAUGHT: M7: the TTL panel never marks an answer stale
+NOT CAUGHT: M7: the TTL panel answers with the fresh list
+
+4 of 7 planted bugs caught
+
+Afterwards: the refusal check was not caught. Its test (aTrustRuleThatIsNotChangedStopsTheStart) never reached the check at the end of the start: its first start left the database open, so the check of a first start stopped it before. The test now secures the database first. The same bug planted again in the copy with the fixed test:
+caught: M7: no check that a connection without the password is refused
+    by: DatabasePasswordTest > aTrustRuleThatIsNotChangedStopsTheStart(Path)
+1 of 1 planted bugs caught
+
+Result: every M7 bug is caught: 2 of 2 for the TTL panel, 5 of 5 for the password.
