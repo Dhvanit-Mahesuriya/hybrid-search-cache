@@ -41,6 +41,8 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m6/checks/`](m6/checks/) | M6: the seed-500 runs of checks c and d (timing only, never results) |
 | [`m6/system/`](m6/system/), [`m6/system-summary.txt`](m6/system-summary.txt) | M6: speed, the cache lock, memory per entry and the reader refresh on the real pipeline (D19 sections 3 to 6, commit ae7ed31), and their summary made by `measure/summarize_system.py` |
 | [`m6/attack-brief.md`](m6/attack-brief.md), [`m6/attack-findings.md`](m6/attack-findings.md) | M6: the brief of the attack, as the agent got it, and its findings with how each was checked |
+| [`m6/attack/`](m6/attack/) | M6: the agent's test file as it wrote it (in the repository one test was changed after checking, see the findings, row 5) and its last test run (55 tests, 8 failed) |
+| [`m6/system-smoke/`](m6/system-smoke/) | M6: the last smoke run of each mode of the harness, tests of the program only, never results |
 | [`m6/savings-decision-after-attack.txt`](m6/savings-decision-after-attack.txt), [`m6/mutations-after-attack.txt`](m6/mutations-after-attack.txt), [`m6/all-tests-after-attack.txt`](m6/all-tests-after-attack.txt) | M6: the fixed decision program on the 40 runs (equal to the first), the planted bugs of the fixes, and every test after the fixes |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 

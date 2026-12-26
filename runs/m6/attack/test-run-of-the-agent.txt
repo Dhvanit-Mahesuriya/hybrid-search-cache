@@ -1,0 +1,17 @@
+The agent's last test run in its export (D:/Projects/Project-1/.tmp/attack-m6, commit 436e8a7 plus its AttackM6Test): :measure:test, from the JUnit reports it left.
+hybridcache.sim.AttackM6Test: 19 tests, 8 failed, at 2026-12-26T09:38:00.455Z
+  FAILED aRunWithoutARateFieldGivesNoVerdictAndDoesNotThrow(): org.opentest4j.AssertionFailedError: Unexpected exception thrown: java.lang.NumberFormatException: Cannot parse null string
+  FAILED aManifestThatListsAJarTwiceIsRefused(Path): org.opentest4j.AssertionFailedError: Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+  FAILED runsWithAWrongMixGiveNoVerdict(): org.opentest4j.AssertionFailedError: decided HOLDS on runs with mix INSERT_HEAVY ==> expected: <NO_VERDICT> but was: <HOLDS>
+  FAILED aDoubledRunWithAnotherSpellingOfTheSeedGivesNoVerdict(): org.opentest4j.AssertionFailedError: decided HOLDS with seed 501 twice and 505 missing ==> expected: <NO_VERDICT> but was: <HOLDS>
+  FAILED theChangeOfTheFirstMeasuredRequestIsCounted(): org.opentest4j.AssertionFailedError: the change of measured request 1 was counted as warm-up ==> expected: <1> but was: <0>
+  FAILED aRunWithoutTheFirst2000ChecksGivesNoVerdict(): org.opentest4j.AssertionFailedError: decided HOLDS on runs checked only at every 100th read ==> expected: <NO_VERDICT> but was: <HOLDS>
+  FAILED runsWithAWrongRateGiveNoVerdict(): org.opentest4j.AssertionFailedError: decided HOLDS on runs with rate 2 ==> expected: <NO_VERDICT> but was: <HOLDS>
+  FAILED runsWithAWrongAlphaGiveNoVerdict(): org.opentest4j.AssertionFailedError: decided HOLDS on runs with alpha 0.5 ==> expected: <NO_VERDICT> but was: <HOLDS>
+hybridcache.sim.DecisionM6Test: 12 tests, 0 failed, at 2026-12-26T09:38:01.675Z
+hybridcache.sim.FixedCopyTest: 6 tests, 0 failed, at 2026-12-26T09:38:02.715Z
+hybridcache.sim.LuceneExactTest: 8 tests, 0 failed, at 2026-12-26T09:38:02.810Z
+hybridcache.sim.M6CellTest: 2 tests, 0 failed, at 2026-12-26T09:42:02.253Z
+hybridcache.sim.M6SimulationTest: 5 tests, 0 failed, at 2026-12-26T09:42:02.292Z
+hybridcache.sim.M6SystemTest: 3 tests, 0 failed, at 2026-12-26T09:42:37.823Z
+all: 55 tests, 8 failed

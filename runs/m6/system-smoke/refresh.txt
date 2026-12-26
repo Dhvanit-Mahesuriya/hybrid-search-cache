@@ -1,0 +1,8 @@
+# M6, D19 section 6. Real ESCI products and queries; simulated prices, popularity, traffic and changes.
+# {"args":"refresh --changes 200 --data D:/Projects/Project-1/data --work D:/Projects/Project-1/m6-runs/system-smoke --out D:/Projects/Project-1/m6-runs/system-smoke/refresh.txt","commit":"unknown","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1024,"finishedAt":"2026-12-26T07:16:48.806195Z","wallSeconds":103.3} vectorModule=false gc=G1 Young Generation
+{"part":"refresh","products":100000,"changes":200,"mix":"BALANCED","cachedAtStart":3711,"cachedAtEnd":3309,"epochAtEnd":1}
+{"part":"refresh","step":"index update","count":200,"meanMicros":1017.7,"p50Micros":954.0,"p95Micros":2198.3,"p99Micros":2960.1}
+{"part":"refresh","step":"reader refresh","count":200,"meanMicros":51939.8,"p50Micros":56521.2,"p95Micros":79577.6,"p99Micros":227704.8}
+{"part":"refresh","step":"cache","count":200,"meanMicros":2467.8,"p50Micros":2050.8,"p95Micros":4810.2,"p99Micros":7686.7}
+{"part":"refresh","step":"all three","count":200,"meanMicros":55425.3,"p50Micros":59661.4,"p95Micros":82936.4,"p99Micros":231404.5}
+{"part":"refresh","step":"commit, once per 100 changes","count":2,"meanMicros":76283.0,"p50Micros":33883.6,"p95Micros":118682.4,"p99Micros":118682.4}

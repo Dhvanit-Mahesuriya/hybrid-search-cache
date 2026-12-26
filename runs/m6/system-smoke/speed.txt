@@ -1,0 +1,5 @@
+# M6, D19 section 3. Real ESCI products and queries; simulated prices, popularity, traffic and changes.
+# {"args":"speed --warmup 500 --measured 2000 --data D:/Projects/Project-1/data --work D:/Projects/Project-1/m6-runs/system-smoke --out D:/Projects/Project-1/m6-runs/system-smoke/speed.txt","commit":"unknown","java":"25.0.5.1","os":"Windows 11 amd64","cpus":16,"maxHeapMb":1024,"finishedAt":"2026-12-26T07:17:44.467154400Z","wallSeconds":55.4} vectorModule=false gc=G1 Young Generation
+{"part":"setup","products":100000,"firstLoadSeconds":2.9,"pipelineStartSeconds":7.8,"warmupReads":500,"measuredReads":2000}
+{"part":"speed","kind":"hit","count":1218,"meanMicros":342.4,"p50Micros":282.1,"p95Micros":722.4,"p99Micros":914.8}
+{"part":"speed","kind":"miss","count":782,"meanMicros":26023.3,"p50Micros":11054.4,"p95Micros":79364.8,"p99Micros":88471.3}
