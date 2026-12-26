@@ -939,7 +939,7 @@ The 40 runs were checked against each finding: none of them has any of these fau
 - **Never counted as a saving.** The savings of TTL caches are those of D9, D14 and D19, measured with stale rates; this panel only shows the effect.
 
 ### 3. The repository
-- `CLAUDE.md` (local working notes) is removed from the repository with `git rm --cached`, kept on the computer, and added to `.gitignore`. The history is not rewritten.
+- The file of local working notes at the root is removed from the repository with `git rm --cached`, kept on the computer, and added to `.gitignore`. The history is not rewritten.
 - **Reviews:** the reviews that tried to break the code are called "an independent review" or "an attack on the code".
 - **Wording only:** phrases naming who proposed a rule are shortened in D9, D14, D16 and D19, and the reason given for removing jqwik (D2) is cut to the fact of its removal. No rule, number or date changes. Hand-written note lines in two run files (runs/m5/m4-mutations-on-m5-code.txt and runs/m6/attack-brief.md) lose the name of the local notes file; no measured value changes.
 - **The README** starts with one sentence on what this is, then the headline table, a screenshot of the Rank Lab, and two diagrams. The long result sections move unchanged to `docs/RESULTS.md`, and the design decisions and their trade-offs are written for an engineer in `docs/DESIGN.md`.
