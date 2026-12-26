@@ -1,6 +1,6 @@
 # Related work
 
-This project applies known top-k view maintenance to cached hybrid search results and measures whether it pays off. The cached results are fused with Reciprocal Rank Fusion (RRF) and carry per-query filters. BM25 statistics that drift are planned for M3 and not built yet. It is not a new algorithm.
+This project applies known ideas for keeping cached top-k results exact to hybrid search results, and measures whether they pay off. The cached results are fused with Reciprocal Rank Fusion (RRF) and carry per-query filters; BM25 statistics are frozen per epoch (M3). It tested repair (top-k view maintenance, D9: no-go) and chose small entries only (D14), which keeps only the answer and deletes it by comparing scores. It is not a new algorithm.
 
 We did not find an existing system that repairs cached RRF results. Our search was limited, so this is not proof that none exists.
 
@@ -138,4 +138,4 @@ We have not searched thoroughly for later work that combines two entry sizes wit
 | Altingovde et al. 2011; Ozcan et al. 2013 | Large and small cached text results; no index changes | No | Not covered | No | No |
 | Aker 2026 | Approximate vector cache | No | No | Yes | No |
 | ARCADE 2026 | Materialized views for continuous hybrid queries | To confirm | To confirm | Yes | To confirm |
-| This project | Repairs cached RRF results (M1); shrinks them when memory is full (D14) | RRF | Frozen per epoch | Yes (exact first) | Yes |
+| This project | Small entries only (D14): keeps the RRF top 10 and deletes it by comparing scores; repair (D9) was tested and lost | RRF | Frozen per epoch | Yes (exact first) | Yes |
