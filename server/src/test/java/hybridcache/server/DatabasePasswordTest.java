@@ -152,6 +152,18 @@ class DatabasePasswordTest {
     }
 
     @Test
+    void aBuiltInRoleThatCanLogInStopsTheStart(@TempDir Path state) throws Exception {
+        try (EmbeddedPostgres pg = start(state); Connection c = pg.getPostgresDatabase().getConnection();
+             Statement s = c.createStatement()) {
+            s.execute("UPDATE pg_authid SET rolcanlogin = true WHERE rolname = 'pg_monitor'");
+        }
+        try (EmbeddedPostgres pg = start(state)) {
+            IllegalStateException e = assertThrows(IllegalStateException.class, () -> DatabasePassword.secure(pg, state));
+            assertTrue(e.getMessage().contains("pg_monitor"), e.getMessage());
+        }
+    }
+
+    @Test
     void onlyARefusedLoginCountsAsRefused() {
         assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "28P01")));
         assertTrue(DatabasePassword.isLoginRefused(new SQLException("x", "08004")));

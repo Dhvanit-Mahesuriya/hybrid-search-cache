@@ -219,12 +219,16 @@ final class DatabasePassword {
         }
     }
 
-    /** Any role other than postgres and the built-in pg_ roles, with or without LOGIN, stops the start. */
+    /**
+     * Any role other than postgres stops the start if it was made after initdb (OID 16384 and up) or if it can log in
+     * or has a raised right. Built-in roles are known by their OID, not by their name, which a superuser could change.
+     */
     private static void requireNoOtherLoginRole(DataSource ds) throws SQLException {
         try (Connection c = ds.getConnection(); Statement s = c.createStatement()) {
             s.execute("SET search_path = pg_catalog, pg_temp"); // so no stored setting can replace pg_roles
             try (ResultSet r = s.executeQuery("SELECT rolname FROM pg_catalog.pg_roles WHERE rolname <> '" + USER
-                    + "' AND rolname NOT LIKE 'pg\\_%'")) {
+                    + "' AND (oid >= 16384 OR rolcanlogin OR rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication"
+                    + " OR rolbypassrls)")) {
                 List<String> others = new ArrayList<>();
                 while (r.next()) {
                     others.add(r.getString(1));

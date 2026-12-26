@@ -929,7 +929,7 @@ The 40 runs were checked against each finding: none of them has any of these fau
   - Right after the change, every other session that was opened while the database was open is ended.
   - A login role that the Rank Lab did not make stops the start, at every start (not only the first), so a role made in the open window is found later too.
   - The owner-only rights are set when the file is made, not after. The file's owner must be the user that runs the Rank Lab (found from a file it has just made), checked before the password is read. On POSIX the state folder is made `rwx------` before the database starts.
-  - At every start, other client sessions are ended, and any role other than `postgres` and the built-in `pg_` roles stops the start, with or without LOGIN. These queries fix `search_path` to `pg_catalog`.
+  - At every start, other client sessions are ended, and any role other than `postgres` stops the start if it was made after `initdb` (OID 16384 and up) or can log in or has a raised right; built-in roles are known by their OID, not their name. These queries fix `search_path` to `pg_catalog`.
   - **Limit:** on Windows the state folder keeps the rights of the folder it is in; another user who can write there could change the database's files. Keep the state folder where only you can write.
 
 ### 2. The TTL panel in the Rank Lab
