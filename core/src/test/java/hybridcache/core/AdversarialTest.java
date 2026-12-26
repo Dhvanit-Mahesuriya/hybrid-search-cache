@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Written by the adversarial review at the end of M1 (an independent subagent tried to break the claim).
+ * Written by the adversarial review at the end of M1 (an independent review tried to break the claim).
  * bug_* tests: defects it confirmed. They now expect a clear IllegalArgumentException for the bad input.
  * probe_* tests tried to break the claim and pass. gap_* tests pin behaviour outside the M1 claim.
  */

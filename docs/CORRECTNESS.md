@@ -88,7 +88,7 @@ Saved run: [`runs/m1-tests.txt`](../runs/m1-tests.txt).
 - **No property-testing library.** jqwik was removed (D2). The seeded random tests remain. A failure prints its seed, and the case is kept as a permanent test.
 
 ## Reviews of M1
-**Adversarial review (an independent subagent, given the brief and the code but not these conclusions):**
+**Adversarial review (an independent review, given the brief and the code but not these conclusions):**
 - It found no sequence of operations that breaks the claim.
 - It confirmed 3 defects, all from inputs that were accepted but not handled:
   - `rrfK = 2,000,000` overflowed the exact comparison.
