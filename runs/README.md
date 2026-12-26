@@ -47,6 +47,7 @@ All data is simulated. Each run folder holds `results.jsonl` (one line per cache
 | [`m7/mutations.txt`](m7/mutations.txt) | M7: the planted bugs of the database password and the TTL panel (D20), and the test fixed after one was missed |
 | [`m7/all-tests.txt`](m7/all-tests.txt) | M7: every test at the end of M7, 409, 0 failures |
 | [`m7/clean-clone.txt`](m7/clean-clone.txt) | M7: the README commands in a fresh clone, and the gap they found |
+| [`m7/check-numbers.txt`](m7/check-numbers.txt) | M7: every number of README.md and docs/RESULTS.md checked against its run, code or rule by `docs/check_numbers.py`, 310 numbers, 0 problems |
 | [`m6/savings-decision-after-attack.txt`](m6/savings-decision-after-attack.txt), [`m6/mutations-after-attack.txt`](m6/mutations-after-attack.txt), [`m6/all-tests-after-attack.txt`](m6/all-tests-after-attack.txt) | M6: the fixed decision program on the 40 runs (equal to the first), the planted bugs of the fixes, and every test after the fixes |
 | `m1-tests.txt`, `m2/*-tests.txt` | Output of the test suite at earlier steps |
 

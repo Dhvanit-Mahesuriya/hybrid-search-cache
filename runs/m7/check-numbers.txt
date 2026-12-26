@@ -1,0 +1,315 @@
+# python docs/check_numbers.py, on the documents of commit b1c1dea (2026-12-26)
+ok   setting  README.md:12:       10  source           10  Pipeline.Settings topK
+ok   measured README.md:13:       96  source      96.1309  smallest saving of the 8 cells, savings-decision.txt
+ok   measured README.md:13:       98  source      98.4945  largest saving of the 8 cells
+ok   measured README.md:13:  100,000  source       100000  products in every results.jsonl
+ok   measured README.md:13:    5,000  source         5000  queries in every results.jsonl
+ok   measured README.md:13:        5  source            5  seeds per cell in runs/m6/savings
+ok   measured README.md:14:     0.70  source          0.7  D19 limit, and every cell below it
+ok   measured README.md:14:        8  source            8  Winning cells: 8 of 8, savings-decision.txt
+ok   measured README.md:14:        8  source            8  Winning cells: 8 of 8, savings-decision.txt
+ok   measured README.md:15:     67.2  source         67.2  reads in check-seed1.txt
+ok   measured README.md:15:  167,200  source       167200  checkedReads over the 40 runs
+ok   measured README.md:15:   27,216  source        27216  answers compared, crash-6-seeds-after-attack.txt
+ok   measured README.md:15:        0  source            0  stale in check-seed1.txt plus failures of the crash tests
+ok   measured README.md:16:  100,000  source       100000  100,000-product cells of drift-esci (median epoch 10,000 changes)
+ok   measured README.md:16:   10,000  source        10000  10,000-product cells: median epoch below the 1,000 changes D14 needs
+ok   measured README.md:16:      130  source          130  normal traffic without changes, 1 to 8 readers, within 10 of 130
+ok   measured README.md:16:        1  source            1  fewest readers measured
+ok   measured README.md:16:        8  source            8  most readers measured
+ok   measured README.md:16:    2,490  source       2488.4  median of 3 repeats, system-summary.txt
+ok   measured README.md:16:    1,742  source       1741.6  counted bytes, system-summary.txt
+ok   measured README.md:20:  100,000  source       100000  products of the M6 runs
+ok   setting  README.md:20:       10  source           10  Pipeline.Settings topK
+ok   setting  README.md:28:    127.0  source          127  listen address in server Main
+ok   rule     README.md:30:        2  source            2  a miss searches both lists, DECISIONS.md
+ok   setting  README.md:31:       10  source           10  Pipeline.Settings topK
+ok   setting  README.md:49:       10  source           10  startRelay in server Main
+ok   setting  README.md:34:       10  source           10  startRelay in server Main
+ok   label    README.md:47:       42  source           42  an example product
+ok   label    README.md:52:       42  source           42  the same example product
+ok   setting  README.md:61:       25  source           25  Java toolchain, core/build.gradle.kts
+ok   label    README.md:61:        3  source            3  the major version of Python
+ok   measured README.md:69:        6  source       5.9833  BUILD SUCCESSFUL time, runs/m6/ci-linux.txt
+ok   setting  README.md:71:       24  source           24  rows of small-catalogue.tsv
+ok   measured README.md:80:  100,000  source       100000  products of the M6 runs
+ok   setting  README.md:80:     1.25  source        1.251  sizes of the 4 files in prepare_esci.py
+ok   setting  README.md:89:    5,000  source         5000  QUERIES in prepare_esci.py
+ok   measured README.md:103:     67.2  source         67.2  check-seed1.txt
+ok   measured README.md:103:        0  source            0  stale in check-seed1.txt
+ok   measured README.md:105:   80,000  source        80000  reads of the two replays in runs/m3/step7
+ok   measured README.md:105:        0  source            0  differences of the two replays
+ok   measured README.md:106:       14  source           14  crash points in crash-6-seeds-after-attack.txt
+ok   measured README.md:106:        3  source            3  kills in kills-and-readers-after-attack.txt
+ok   measured README.md:106:   27,216  source        27216  answers compared
+ok   measured README.md:107:       40  source           40  results.jsonl files in runs/m6/savings
+ok   measured README.md:107:  167,200  source       167200  checkedReads over the runs
+ok   measured README.md:107:        0  source            0  every run finished; a difference stops a run
+ok   measured README.md:114:       96  source      95.9916  reader refresh mean / all three mean, system-summary.txt
+ok   setting  README.md:117:    5,000  source         5000  QUERIES in prepare_esci.py
+ok   source   README.md:148:     2003  source         2003  RELATED_WORK.md
+ok   source   README.md:149:     2010  source         2010  RELATED_WORK.md
+ok   source   README.md:149:     2012  source         2012  RELATED_WORK.md
+ok   source   README.md:150:     2009  source         2009  RELATED_WORK.md
+ok   source   README.md:150:     2009  source         2009  RELATED_WORK.md
+ok   setting  docs/RESULTS.md:17:       10  source           10  Pipeline.Settings topK
+ok   rule     docs/RESULTS.md:23:        2  source            2  DECISIONS.md
+ok   rule     docs/RESULTS.md:23:    5,280  source         5280  D14 size table
+ok   rule     docs/RESULTS.md:23:    1,760  source         1760  D14 size table
+ok   rule     docs/RESULTS.md:26:      384  source          384  main setting of the D14 report
+ok   rule     docs/RESULTS.md:30:       30  source           30  D9
+ok   rule     docs/RESULTS.md:30:        4  source            4  D9
+ok   rule     docs/RESULTS.md:30:        8  source            8  cells per size, D9 report
+ok   rule     docs/RESULTS.md:30:   10,000  source        10000  D9 report
+ok   rule     docs/RESULTS.md:30:  100,000  source       100000  D9 report
+ok   measured docs/RESULTS.md:36:        8  source            8  cells per size, D9 report
+ok   measured docs/RESULTS.md:36:      0.7  source          0.7  C1 and C2 of D9
+ok   measured docs/RESULTS.md:36:     0.69  source        0.688  the one winning cell, D9 report
+ok   measured docs/RESULTS.md:36:   10,000  source        10000  D9 report
+ok   measured docs/RESULTS.md:36:       14  source           14  cells where repair searched more, D9 report
+ok   measured docs/RESULTS.md:36:       16  source           16  D9 report
+ok   measured docs/RESULTS.md:36:      6.5  source       6.5053  largest ratio, D9 report
+ok   rule     docs/RESULTS.md:39:        1  source            1  D9
+ok   rule     docs/RESULTS.md:39:        4  source            4  D9
+ok   rule     docs/RESULTS.md:39:        8  source            8  cells per size
+ok   measured docs/RESULTS.md:41:  100,000  source       100000  DECISIONS.md, Result of D9
+ok   measured docs/RESULTS.md:41:    4,840  source         4844  DECISIONS.md, Result of D9
+ok   measured docs/RESULTS.md:41:    3,440  source         3441  DECISIONS.md
+ok   measured docs/RESULTS.md:41:    1,630  source         1634  DECISIONS.md
+ok   measured docs/RESULTS.md:41:    2,300  source         2302  DECISIONS.md
+ok   measured docs/RESULTS.md:45:       80  source           80  entries in runs/m2/d14
+ok   measured docs/RESULTS.md:47:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:47:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:48:       30  source           30  D14
+ok   measured docs/RESULTS.md:48:        4  source            4  D14 rule
+ok   measured docs/RESULTS.md:48:        8  source            8  cells per size
+ok   measured docs/RESULTS.md:48:        2  source            2  D14 report
+ok   measured docs/RESULTS.md:48:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:48:        0  source            0  D14 report
+ok   measured docs/RESULTS.md:48:  100,000  source       100000  D14 report
+ok   measured docs/RESULTS.md:52:        8  source            8  D14 report: 8 cells per size, 8 won at 100,000
+ok   measured docs/RESULTS.md:52:      0.7  source          0.7  C1 and C2
+ok   measured docs/RESULTS.md:52:        5  source            5  D14 report
+ok   measured docs/RESULTS.md:52:        8  source            8  D14 report: 8 cells per size, 8 won at 100,000
+ok   measured docs/RESULTS.md:52:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:52:        8  source            8  D14 report: 8 cells per size, 8 won at 100,000
+ok   measured docs/RESULTS.md:52:        8  source            8  D14 report: 8 cells per size, 8 won at 100,000
+ok   measured docs/RESULTS.md:52:  100,000  source       100000  D14 report
+ok   measured docs/RESULTS.md:52:     0.21  source       0.2117  smallest ratio, D14 report
+ok   measured docs/RESULTS.md:52:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:52:       10  source           10  rate 10 cells
+ok   measured docs/RESULTS.md:52:    1,000  source         1000  changes per 1,000 reads
+ok   measured docs/RESULTS.md:52:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:52:        4  source            4  D14 report
+ok   measured docs/RESULTS.md:52:      1.3  source       1.2936  largest ratio there, D14 report
+ok   measured docs/RESULTS.md:55:        8  source            8  cells per size
+ok   measured docs/RESULTS.md:57:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:57:  100,000  source       100000  D14 report
+ok   measured docs/RESULTS.md:57:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:57:  100,000  source       100000  D14 report
+ok   measured docs/RESULTS.md:59:        5  source            5  D14 report
+ok   measured docs/RESULTS.md:59:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:59:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:59:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:60:        4  source            4  2,640,000 bytes (500 entries), D14 report
+ok   measured docs/RESULTS.md:60:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:60:        4  source            4  2,640,000 bytes (500 entries), D14 report
+ok   measured docs/RESULTS.md:60:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:61:        1  source            1  792,000 bytes (150 entries), D14 report
+ok   measured docs/RESULTS.md:61:        0  source            0  D14 report
+ok   measured docs/RESULTS.md:61:        1  source            1  792,000 bytes (150 entries), D14 report
+ok   measured docs/RESULTS.md:61:        0  source            0  D14 report
+ok   measured docs/RESULTS.md:62:        8  source            8  D14 report and the 8-byte setting
+ok   measured docs/RESULTS.md:62:       16  source           16  memory model, DECISIONS.md
+ok   measured docs/RESULTS.md:62:        3  source            3  D14 report
+ok   measured docs/RESULTS.md:62:        7  source            7  D14 report
+ok   measured docs/RESULTS.md:62:        8  source            8  D14 report and the 8-byte setting
+ok   measured docs/RESULTS.md:62:        8  source            8  D14 report and the 8-byte setting
+ok   measured docs/RESULTS.md:63:       64  source           64  D14 report
+ok   measured docs/RESULTS.md:63:      384  source          384  D14 report
+ok   measured docs/RESULTS.md:63:        3  source            3  D14 report
+ok   measured docs/RESULTS.md:63:        7  source            7  D14 report
+ok   measured docs/RESULTS.md:63:        8  source            8  D14 report
+ok   measured docs/RESULTS.md:63:        8  source            8  D14 report
+ok   rule     docs/RESULTS.md:69:        5  source            5  D16
+ok   rule     docs/RESULTS.md:69:       10  source           10  topK
+ok   measured docs/RESULTS.md:73:  100,000  source       100000  drift-esci
+ok   measured docs/RESULTS.md:73:   10,000  source        10000  median epoch of every 100,000 cell, and the longest measured
+ok   measured docs/RESULTS.md:73:        5  source            5  seeds per cell in drift-esci
+ok   measured docs/RESULTS.md:73:    5,000  source         5000  worst seed, drift-esci
+ok   measured docs/RESULTS.md:74:   10,000  source        10000  drift-esci
+ok   measured docs/RESULTS.md:74:      200  source          200  smallest median, drift-esci
+ok   measured docs/RESULTS.md:74:      500  source          500  largest median, drift-esci
+ok   measured docs/RESULTS.md:76:   10,000  source        10000  D16
+ok   measured docs/RESULTS.md:76:        3  source            3  D16, from simulator/needed_epoch_length.py
+ok   measured docs/RESULTS.md:76:        8  source            8  cells
+ok   measured docs/RESULTS.md:76:        4  source            4  D14 rule
+ok   measured docs/RESULTS.md:77:  100,000  source       100000  D16
+ok   measured docs/RESULTS.md:77:   10,000  source        10000  D16 default epoch
+ok   measured docs/RESULTS.md:77:        7  source            7  D16
+ok   measured docs/RESULTS.md:77:        8  source            8  cells
+ok   measured docs/RESULTS.md:78:       10  source           10  topK
+ok   measured docs/RESULTS.md:78:   10,000  source        10000  drift-esci
+ok   measured docs/RESULTS.md:78:      5.4  source         5.38  largest share with other products, drift-esci
+ok   measured docs/RESULTS.md:85:  100,000  source       100000  results.jsonl
+ok   measured docs/RESULTS.md:85:    5,000  source         5000  results.jsonl
+ok   measured docs/RESULTS.md:85:       40  source           40  runs/m6/savings
+ok   measured docs/RESULTS.md:85:        8  source            8  savings-decision.txt
+ok   measured docs/RESULTS.md:85:        8  source            8  savings-decision.txt
+ok   measured docs/RESULTS.md:98:    1,000  source         1000  per 1,000 requests, savings-decision.txt
+ok   measured docs/RESULTS.md:98:        5  source            5  seeds per cell [5]
+ok   measured docs/RESULTS.md:100:       96  source      96.1309  savings-decision.txt
+ok   measured docs/RESULTS.md:100:       98  source      98.4945  savings-decision.txt
+ok   measured docs/RESULTS.md:101:    4,500  source         4547  median of the 8 cells' end entries, small-only
+ok   measured docs/RESULTS.md:101:    2,300  source       2285.5  median of the 8 cells' end entries, delete-affected
+ok   measured docs/RESULTS.md:101:     2012  source         2012  RELATED_WORK.md
+ok   measured docs/RESULTS.md:102:        4  source            4  rate 1 cells
+ok   measured docs/RESULTS.md:102:        1  source            1  rate 1
+ok   measured docs/RESULTS.md:102:    1,000  source         1000  per 1,000 requests
+ok   measured docs/RESULTS.md:102:  100,000  source       100000  best TTL of every rate 1 cell is the longest of the sweep
+ok   measured docs/RESULTS.md:102:       16  source           16  TTL values in savings-decision.txt
+ok   measured docs/RESULTS.md:102:      0.9  source          0.9  α of the cells
+ok   measured docs/RESULTS.md:102:     0.62  source        0.621  small/TTL, rate 1, α 0.9
+ok   measured docs/RESULTS.md:102:     0.63  source       0.6322  small/TTL, rate 1, α 0.9
+ok   measured docs/RESULTS.md:102:     0.70  source          0.7  D19 limit; and the α 0.9, rate 1 cells have the largest small/TTL of all 8
+ok   measured docs/RESULTS.md:102:      1.2  source          1.2  α of the cells
+ok   measured docs/RESULTS.md:102:     0.46  source       0.4612  small/TTL, rate 1, α 1.2
+ok   measured docs/RESULTS.md:102:     0.49  source        0.488  small/TTL, rate 1, α 1.2
+ok   measured docs/RESULTS.md:103:       59  source         58.6  short reads, α 0.9 cells
+ok   measured docs/RESULTS.md:103:      0.9  source          0.9  α of the cells
+ok   measured docs/RESULTS.md:103:       65  source           65  short reads, α 1.2 cells
+ok   measured docs/RESULTS.md:103:      1.2  source          1.2  α of the cells
+ok   measured docs/RESULTS.md:103:      100  source          100  L, Pipeline.Settings depthL
+ok   measured docs/RESULTS.md:110:       11  source           11  system-summary.txt
+ok   measured docs/RESULTS.md:110:       25  source           25  system-summary.txt
+ok   measured docs/RESULTS.md:110:        1  source            1  heap 1024 MB, system-summary.txt
+ok   measured docs/RESULTS.md:110:  100,000  source       100000  system-summary.txt
+ok   measured docs/RESULTS.md:114:     0.28  source       0.2799  hit median, µs to ms
+ok   measured docs/RESULTS.md:114:      1.0  source       1.0271  hit p99
+ok   measured docs/RESULTS.md:114:     0.36  source        0.356  hit median, vector module
+ok   measured docs/RESULTS.md:114:     0.87  source       0.8699  hit p99, vector module
+ok   measured docs/RESULTS.md:115:      8.3  source       8.2961  miss median
+ok   measured docs/RESULTS.md:115:      146  source     145.9614  miss p99
+ok   measured docs/RESULTS.md:115:      8.4  source       8.4319  miss median, vector module
+ok   measured docs/RESULTS.md:115:       70  source      69.6259  miss p99, vector module
+ok   measured docs/RESULTS.md:116:        1  source            1  readers
+ok   measured docs/RESULTS.md:116:        8  source            8  readers
+ok   measured docs/RESULTS.md:116:    4,504  source         4504  lock table
+ok   measured docs/RESULTS.md:116:   24,363  source        24363  lock table
+ok   measured docs/RESULTS.md:116:      939  source          939  lock table
+ok   measured docs/RESULTS.md:116:   13,030  source        13030  lock table
+ok   measured docs/RESULTS.md:116:       10  source           10  changes 10/s
+ok   measured docs/RESULTS.md:117:        1  source            1  readers
+ok   measured docs/RESULTS.md:117:        8  source            8  readers
+ok   measured docs/RESULTS.md:117:      123  source          123  lock table
+ok   measured docs/RESULTS.md:117:      138  source          138  lock table
+ok   measured docs/RESULTS.md:118:    2,490  source       2488.4  median of 3 repeats
+ok   measured docs/RESULTS.md:118:    1,742  source       1741.6  counted
+ok   measured docs/RESULTS.md:118:    6,700  source       6700.7  median of 3 repeats
+ok   measured docs/RESULTS.md:118:    3,459  source       3459.2  counted
+ok   measured docs/RESULTS.md:119:       46  source      45.9336  all three, mean
+ok   measured docs/RESULTS.md:119:       96  source      95.9916  reader refresh mean / all three mean
+ok   measured docs/RESULTS.md:123:      130  source          130  within 10 of 130
+ok   measured docs/RESULTS.md:123:        1  source            1  readers
+ok   measured docs/RESULTS.md:123:        2  source            2  readers
+ok   measured docs/RESULTS.md:123:        4  source            4  readers
+ok   measured docs/RESULTS.md:123:        8  source            8  readers
+ok   measured docs/RESULTS.md:124:        8  source            8  readers
+ok   measured docs/RESULTS.md:124:      200  source          200  applied, median of 3 repeats
+ok   measured docs/RESULTS.md:124:      300  source          301  written, median of 3 repeats
+ok   measured docs/RESULTS.md:124:       30  source           30  system-summary.txt
+ok   measured docs/RESULTS.md:125:    2,490  source       2488.4  median of 3 repeats
+ok   measured docs/RESULTS.md:125:    1,742  source       1741.6  counted
+ok   measured docs/RESULTS.md:125:    6,700  source       6700.7  median of 3 repeats
+ok   measured docs/RESULTS.md:125:    3,459  source       3459.2  counted
+ok   label    docs/RESULTS.md:127:       12  source           12  D19 section 12, the results of sections 3 to 6
+ok   measured docs/RESULTS.md:132:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:132:       10  source           10  rate 10
+ok   measured docs/RESULTS.md:132:    1,000  source         1000  per 1,000 reads
+ok   measured docs/RESULTS.md:132:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:132:        4  source            4  D14 report
+ok   measured docs/RESULTS.md:133:        4  source            4  D14 report
+ok   measured docs/RESULTS.md:133:        8  source            8  cells
+ok   measured docs/RESULTS.md:133:   10,000  source        10000  D14 report
+ok   measured docs/RESULTS.md:133:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:133:        8  source            8  cells
+ok   measured docs/RESULTS.md:133:  100,000  source       100000  D14 report
+ok   measured docs/RESULTS.md:133:        1  source            1  D14 report
+ok   measured docs/RESULTS.md:133:        8  source            8  cells
+ok   measured docs/RESULTS.md:133:        0  source            0  D14 report
+ok   measured docs/RESULTS.md:133:        8  source            8  cells
+ok   measured docs/RESULTS.md:134:       64  source           64  D14 report
+ok   measured docs/RESULTS.md:134:        3  source            3  D14 report
+ok   measured docs/RESULTS.md:134:        8  source            8  cells
+ok   measured docs/RESULTS.md:134:   10,000  source        10000  D14 report
+ok   setting  docs/RESULTS.md:136:      100  source          100  L
+ok   measured docs/RESULTS.md:136:       25  source         24.8  smallest share, savings-decision.txt
+ok   measured docs/RESULTS.md:136:       53  source         52.8  largest share
+ok   label    docs/RESULTS.md:146:        1  source            1  step
+ok   label    docs/RESULTS.md:146:       42  source           42  an example change
+ok   label    docs/RESULTS.md:147:        2  source            2  step
+ok   label    docs/RESULTS.md:147:       42  source           42  the example change
+ok   label    docs/RESULTS.md:148:        3  source            3  step
+ok   label    docs/RESULTS.md:148:       42  source           42  the example change
+ok   label    docs/RESULTS.md:150:       42  source           42  the example change
+ok   setting  docs/RESULTS.md:160:        1  source            1  RRF numerator
+ok   setting  docs/RESULTS.md:160:       60  source           60  Pipeline.Settings rrfConstant
+ok   measured docs/RESULTS.md:162:  100,000  source       100000  system-summary.txt
+ok   setting  docs/RESULTS.md:169:       24  source           24  small-catalogue.tsv
+ok   setting  docs/RESULTS.md:172:    5,000  source         5000  prepare_esci.py
+ok   setting  docs/RESULTS.md:173:    127.0  source          127  server Main
+ok   setting  docs/RESULTS.md:177:   10,000  source        10000  TtlPanel.TTL
+ok   demo     docs/RESULTS.md:179:       45  source           45  price set by hand in the demo, shown in docs/assets/rank-lab-ttl.png
+ok   measured docs/RESULTS.md:89:      0.9  source          0.9  α of the cell
+ok   measured docs/RESULTS.md:89:        1  source            1  changes per 1,000 requests
+ok   measured docs/RESULTS.md:89:    1,000  source         1000  per 1,000 requests
+ok   measured docs/RESULTS.md:89:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:89:     76.0  source           76  best TTL, ttl-100000
+ok   measured docs/RESULTS.md:89:    356.8  source      356.792  delete-affected
+ok   measured docs/RESULTS.md:89:     48.0  source       48.049  small-only
+ok   measured docs/RESULTS.md:90:      0.9  source          0.9  α of the cell
+ok   measured docs/RESULTS.md:90:        1  source            1  changes per 1,000 requests
+ok   measured docs/RESULTS.md:90:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:90:     76.0  source           76  best TTL, ttl-100000
+ok   measured docs/RESULTS.md:90:    356.7  source      356.717  delete-affected
+ok   measured docs/RESULTS.md:90:     47.2  source       47.199  small-only
+ok   measured docs/RESULTS.md:91:      0.9  source          0.9  α of the cell
+ok   measured docs/RESULTS.md:91:       10  source           10  changes per 1,000 requests
+ok   measured docs/RESULTS.md:91:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:91:    299.3  source       299.29  best TTL, ttl-20000
+ok   measured docs/RESULTS.md:91:    363.8  source      363.796  delete-affected
+ok   measured docs/RESULTS.md:91:     77.4  source       77.382  small-only
+ok   measured docs/RESULTS.md:92:      0.9  source          0.9  α of the cell
+ok   measured docs/RESULTS.md:92:       10  source           10  changes per 1,000 requests
+ok   measured docs/RESULTS.md:92:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:92:    148.8  source       148.75  best TTL, ttl-50000
+ok   measured docs/RESULTS.md:92:    362.4  source      362.431  delete-affected
+ok   measured docs/RESULTS.md:92:     64.6  source        64.56  small-only
+ok   measured docs/RESULTS.md:93:      1.2  source          1.2  α of the cell
+ok   measured docs/RESULTS.md:93:        1  source            1  changes per 1,000 requests
+ok   measured docs/RESULTS.md:93:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:93:     65.3  source        65.28  best TTL, ttl-100000
+ok   measured docs/RESULTS.md:93:     98.7  source         98.7  delete-affected
+ok   measured docs/RESULTS.md:93:     31.9  source       31.859  small-only
+ok   measured docs/RESULTS.md:94:      1.2  source          1.2  α of the cell
+ok   measured docs/RESULTS.md:94:        1  source            1  changes per 1,000 requests
+ok   measured docs/RESULTS.md:94:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:94:     65.3  source        65.28  best TTL, ttl-100000
+ok   measured docs/RESULTS.md:94:     98.5  source       98.525  delete-affected
+ok   measured docs/RESULTS.md:94:     30.1  source        30.11  small-only
+ok   measured docs/RESULTS.md:95:      1.2  source          1.2  α of the cell
+ok   measured docs/RESULTS.md:95:       10  source           10  changes per 1,000 requests
+ok   measured docs/RESULTS.md:95:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:95:    175.1  source       175.08  best TTL, ttl-20000
+ok   measured docs/RESULTS.md:95:    106.9  source      106.948  delete-affected
+ok   measured docs/RESULTS.md:95:     66.0  source       65.978  small-only
+ok   measured docs/RESULTS.md:96:      1.2  source          1.2  α of the cell
+ok   measured docs/RESULTS.md:96:       10  source           10  changes per 1,000 requests
+ok   measured docs/RESULTS.md:96:    2,000  source         2000  no cache
+ok   measured docs/RESULTS.md:96:    104.2  source       104.21  best TTL, ttl-50000
+ok   measured docs/RESULTS.md:96:    104.6  source      104.625  delete-affected
+ok   measured docs/RESULTS.md:96:     53.1  source       53.146  small-only
+
+numbers in the two documents: 310; covered by a claim: 310; unchecked: 0
+DEMO      docs/RESULTS.md:179: 45 (price set by hand in the demo, shown in docs/assets/rank-lab-ttl.png)
+RESULT: all numbers match their sources
