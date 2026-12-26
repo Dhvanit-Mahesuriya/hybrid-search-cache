@@ -23,7 +23,7 @@ Hybrid product search asks two indexes for every query: a text index (BM25) and 
 This project builds caches that must always return what a fresh search would return, and a simulator that measures whether they are worth building.
 
 > [!NOTE]
-> Research project in progress. The savings come from simulated data and are claimed only for large catalogues (100,000 products). There is no server or demo yet.
+> Research project in progress. The savings come from simulated data and are claimed only for large catalogues (100,000 products). The Rank Lab (below) is a local demo, not a production server.
 
 ## How it works
 
@@ -98,13 +98,37 @@ The savings above were simulated with one epoch for the whole run. How long an e
 
 The rules were written before the run and gave the outcome "danger" because of the small catalogue ([output](runs/m3/drift-esci/summary.txt), [rules](docs/DECISIONS.md)).
 
+### On real products and queries: the claim holds
+
+The savings were measured again on the real Lucene index: 100,000 ESCI products and their 5,000 queries, with real brand filters. Prices, popularity, traffic and changes are simulated, as before. The rules (D19) and the program that decides were fixed before the 40 runs. Small entries only met both conditions in **8 of the 8 settings**.
+
+| Setting | No cache | Best TTL | Delete affected | Small entries only |
+|---|---|---|---|---|
+| α 0.9, 1 change per 1,000 requests, BALANCED | 2,000 | 76.0 | 356.8 | **48.0** |
+| α 0.9, 1 change, PRICE_HEAVY | 2,000 | 76.0 | 356.7 | **47.2** |
+| α 0.9, 10 changes, BALANCED | 2,000 | 299.3 | 363.8 | **77.4** |
+| α 0.9, 10 changes, PRICE_HEAVY | 2,000 | 148.8 | 362.4 | **64.6** |
+| α 1.2, 1 change, BALANCED | 2,000 | 65.3 | 98.7 | **31.9** |
+| α 1.2, 1 change, PRICE_HEAVY | 2,000 | 65.3 | 98.5 | **30.1** |
+| α 1.2, 10 changes, BALANCED | 2,000 | 175.1 | 106.9 | **66.0** |
+| α 1.2, 10 changes, PRICE_HEAVY | 2,000 | 104.2 | 104.6 | **53.1** |
+
+List-searches per 1,000 requests, medians of 5 seeds. Delete affected and small entries only include the cost of new epochs.
+
+- Compared with no cache, small entries only needs 96% to 98% fewer list-searches. Every answer stays exact: it is the answer of a fresh search, checked in every run.
+- Small entries win mostly because about twice as many entries fit in the same budget (about 4,500 against 2,300). This is the effect described by Bai and Junqueira (SIGIR 2012), here measured on real products and queries.
+- In the 4 settings with 1 change per 1,000 requests, the best TTL is the longest value tried (100,000 requests). A longer TTL might search less; the 16 values were fixed before the first simulation and were not extended. These settings have the smallest margins against TTL: 0.62 to 0.63 of its searches, where at most 0.70 is allowed.
+- Of the reads, 59% (α 0.9) and 65% (α 1.2) are of queries whose filtered list has fewer than 100 matches.
+
+The runs, the log and the output of the decision program are in [runs/m6](runs/m6/); the rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), D19.
+
 **Limits of small entries only:**
 
 - With 10,000 products and 10 changes per 1,000 reads, it won only 1 of 4 settings. In two of them it needed more searches than the best simple cache.
 - With a third of the memory it won 4 of 8 settings at 10,000 products and 1 of 8 at 100,000. With a tenth, 1 of 8 and 0 of 8.
 - The verdict depends on large vectors. With 64 dimensions it won only 3 of 8 settings at 10,000 products, which is not enough to pass.
-- The savings were measured on simulated data only, not on real traffic or a real search engine.
-- With real brands, most filtered lists are shorter than 100 products. A cached answer with such a list is deleted by every change of a matching product. What this costs is not measured yet.
+- The savings of the simulation were measured on simulated data. On the real search engine they were measured with real products and queries, but simulated traffic and changes, not real users (see above).
+- With real brands, most filtered lists are shorter than 100 products. A cached answer with such a list is deleted by every change of a matching product. On real products, 25% to 53% of the list-searches of small entries only were made for such queries (D19).
 
 The rules and the result are in [docs/DECISIONS.md](docs/DECISIONS.md), sections D14 and "Result of D14".
 

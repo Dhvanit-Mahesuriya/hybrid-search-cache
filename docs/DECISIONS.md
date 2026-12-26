@@ -827,3 +827,8 @@ What this does and does not show:
 - **Short lists (section 2):** 58.6% (α 0.9) and 65.0% (α 1.2) of the reads are of short queries; 2,706 of the 5,000 queries are short at the start, and 2,555 of the 3,226 filtered text lists (as D16). Of the list-searches of small entries only, 24.8% to 52.8% are made at short reads; of delete-affected, 50.6% to 54.0%. Of the searches caused by a change, 14.7% to 17.4% (small entries) and 14.8% to 19.7% (delete-affected) are at short reads.
 - **Run times are not comparable before and after 10:35:25** (see the note in runs/m6/savings-log.txt): a process not of this work used about one CPU core until then. The seed-501 runs and the checks on seed 500 ran while it was running. No counted number depends on it.
 - 100,000 products, 5,000 queries, one traffic model. Nothing here says anything about other catalogues, other budgets or real users.
+
+Stated by the student after checking the 40 runs (2026-12-26):
+- In the 4 cells with rate 1, the best TTL is the longest value tried (100,000). A longer TTL might search less; the 16 values were fixed in D9 and not extended. These cells have the smallest C1 margins (0.62 to 0.63).
+- Small entries win mostly because about twice as many entries fit in the same budget (about 4,500 against 2,300; 3,846 to 4,549 in the medians), the effect described by Bai and Junqueira (SIGIR 2012), here measured on real products and queries.
+- Compared with no cache, small entries only needs 96% to 98% fewer list-searches (96.1% to 98.5% in the medians); every answer stays exact.
