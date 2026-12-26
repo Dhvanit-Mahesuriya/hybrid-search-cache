@@ -16,9 +16,22 @@ application {
     applicationDefaultJvmArgs = listOf("-Xmx1500m")
 }
 
+// The same PostgreSQL 18.7 as the pipeline and the Rank Lab (D17, D18). No new download: the files are in the cache.
+val postgresBinaries = when {
+    org.gradle.internal.os.OperatingSystem.current().isWindows -> "embedded-postgres-binaries-windows-amd64"
+    org.gradle.internal.os.OperatingSystem.current().isLinux -> "embedded-postgres-binaries-linux-amd64"
+    else -> "embedded-postgres-binaries-darwin-arm64v8"
+}
+
 dependencies {
     implementation(project(":simulator"))
     implementation(project(":search"))
+    implementation(project(":pipeline")) // sections 3 to 6 of D19: the pipeline of M4 as the Rank Lab runs it
+    implementation("org.postgresql:postgresql:42.7.15")
+    implementation("io.zonky.test:embedded-postgres:2.2.3") {
+        exclude(group = "io.zonky.test.postgres")
+    }
+    runtimeOnly("io.zonky.test.postgres:$postgresBinaries:18.7.0")
     implementation("org.apache.lucene:lucene-core") {
         version { strictly("10.6.1") }
     }

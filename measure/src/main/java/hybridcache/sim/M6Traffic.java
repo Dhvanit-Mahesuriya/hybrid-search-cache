@@ -30,6 +30,15 @@ final class M6Traffic implements Iterator<Event> {
     /** The seed streams are those of the simulator: 3 for the traffic, 6 for the order of popularity (Workload). */
     M6Traffic(EsciTraffic traffic, LuceneExact exact, TextAnalysis analysis, double zipfAlpha, int changesPer1000, long seed,
               long requests) {
+        this(traffic, exact, analysis, zipfAlpha, changesPer1000, seed, Workload.subSeed(seed, 3), requests);
+    }
+
+    /**
+     * With its own seed for the draws of the traffic, and the popularity order of {@code seed}. For parallel readers of
+     * D19 section 4: the same popular queries, but not the same sequence in lockstep.
+     */
+    M6Traffic(EsciTraffic traffic, LuceneExact exact, TextAnalysis analysis, double zipfAlpha, int changesPer1000, long seed,
+              long trafficSeed, long requests) {
         this.traffic = traffic;
         this.exact = exact;
         this.analysis = analysis;
@@ -46,7 +55,7 @@ final class M6Traffic implements Iterator<Event> {
             popularityRankToQuery[j] = tmp;
         }
         this.popularity = new Zipf(queries.size(), zipfAlpha);
-        this.trafficRnd = new Random(Workload.subSeed(seed, 3));
+        this.trafficRnd = new Random(trafficSeed);
         this.changesPer1000 = changesPer1000;
         this.requests = requests;
     }
@@ -84,5 +93,10 @@ final class M6Traffic implements Iterator<Event> {
 
     long changes() {
         return changes;
+    }
+
+    /** The query with this popularity rank (0 = the most popular) in this run's order. */
+    Query queryAtRank(int rank) {
+        return queries.get(popularityRankToQuery[rank]);
     }
 }
